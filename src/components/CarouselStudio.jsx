@@ -266,40 +266,50 @@ export function CarouselStudio({
   }, [showDownloadMenu]);
   const handleAddFiles = (files) => {
     if (!files || files.length === 0) return;
+    const fileList = Array.from(files);
     const newItems = [];
     let processed = 0;
 
-    Array.from(files).forEach((file) => {
+    const finalizeBatch = () => {
+      if (newItems.length === 0) return;
+      const updatedGallery = [...gallery, ...newItems];
+      onUpdateGallery(updatedGallery);
+
+      // Auto-assign to current slide if it has no image/video
+      if (!currentSettings.imageId && newItems[0]) {
+        const updatedSettings = {
+          ...slideSettings,
+          [activeSlide]: {
+            ...currentSettings,
+            imageId: newItems[0].id
+          }
+        };
+        onUpdateSlideSettings(updatedSettings);
+        pushStateToHistory(updatedSettings, updatedGallery);
+      } else {
+        pushStateToHistory(slideSettings, updatedGallery);
+      }
+    };
+
+    fileList.forEach((file) => {
       const isVideo = file.type.startsWith('video/') || /\.(mp4|webm|mov|ogg)$/i.test(file.name);
       const reader = new FileReader();
       reader.onload = (e) => {
-        newItems.push({
-          id: (isVideo ? 'vid_' : 'img_') + Date.now() + '_' + Math.random().toString(36).substr(2, 5),
-          dataUrl: e.target.result,
-          name: file.name,
-          type: isVideo ? 'video' : 'image',
-          mimeType: file.type || (isVideo ? 'video/mp4' : 'image/png')
-        });
-        processed++;
-        if (processed === files.length) {
-          const updatedGallery = [...gallery, ...newItems];
-          onUpdateGallery(updatedGallery);
-
-          // Auto-assign to current slide if it has no image/video
-          if (!currentSettings.imageId && newItems[0]) {
-            const updatedSettings = {
-              ...slideSettings,
-              [activeSlide]: {
-                ...currentSettings,
-                imageId: newItems[0].id
-              }
-            };
-            onUpdateSlideSettings(updatedSettings);
-            pushStateToHistory(updatedSettings, updatedGallery);
-          } else {
-            pushStateToHistory(slideSettings, updatedGallery);
-          }
+        if (e.target?.result) {
+          newItems.push({
+            id: (isVideo ? 'vid_' : 'img_') + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            dataUrl: e.target.result,
+            name: file.name,
+            type: isVideo ? 'video' : 'image',
+            mimeType: file.type || (isVideo ? 'video/mp4' : 'image/png')
+          });
         }
+        processed++;
+        if (processed === fileList.length) finalizeBatch();
+      };
+      reader.onerror = () => {
+        processed++;
+        if (processed === fileList.length) finalizeBatch();
       };
       reader.readAsDataURL(file);
     });
@@ -394,7 +404,8 @@ export function CarouselStudio({
     pushStateToHistory(updatedSettings, gallery);
   };
 
-  // Update current slide property
+  // Update current slide property (discrete değişiklikler anında, kaydırıcılar hafif gecikmeli geçmişe eklenir)
+  const historyDebounceRef = useRef(null);
   const handleUpdateSlideProperty = (key, value) => {
     const updatedSettings = {
       ...slideSettings,
@@ -404,15 +415,26 @@ export function CarouselStudio({
       }
     };
     onUpdateSlideSettings(updatedSettings);
+    const isContinuous = key === 'zoom' || key === 'vignette' || key === 'textOffsetY' || key === 'brightness';
+    if (historyDebounceRef.current) clearTimeout(historyDebounceRef.current);
+    if (isContinuous) {
+      historyDebounceRef.current = setTimeout(() => {
+        pushStateToHistory(updatedSettings, gallery);
+      }, 300);
+    } else {
+      pushStateToHistory(updatedSettings, gallery);
+    }
   };
 
-  // Interactive Direct Drag & Pan on the Canvas
+  // Interactive Direct Drag & Pan on the Canvas (Mouse + Touch Pointer desteği, listener churn olmadan)
   const [isDraggingMedia, setIsDraggingMedia] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0, initialX: 0, initialY: 0 });
+  const latestDragStateRef = useRef({ slideSettings, gallery, activeSlide, pushStateToHistory });
+  latestDragStateRef.current = { slideSettings, gallery, activeSlide, pushStateToHistory };
 
-  const handleCanvasMouseDown = (e) => {
+  const handleCanvasPointerDown = (e) => {
     if (!currentSettings.imageId) return;
-    if (e.button !== 0) return; // sol tik
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     setIsDraggingMedia(true);
     dragStartRef.current = {
       x: e.clientX,
@@ -425,34 +447,38 @@ export function CarouselStudio({
   useEffect(() => {
     if (!isDraggingMedia) return;
 
-    const handleMouseMove = (e) => {
+    const handlePointerMove = (e) => {
       const dx = e.clientX - dragStartRef.current.x;
       const dy = e.clientY - dragStartRef.current.y;
       const newX = Math.round(Math.max(-250, Math.min(250, dragStartRef.current.initialX + dx)));
       const newY = Math.round(Math.max(-250, Math.min(250, dragStartRef.current.initialY + dy)));
+      const slideIdx = latestDragStateRef.current.activeSlide;
 
       onUpdateSlideSettings((prev) => ({
         ...prev,
-        [activeSlide]: {
-          ...(prev[activeSlide] || INITIAL_SLIDE_SETTINGS[activeSlide]),
+        [slideIdx]: {
+          ...(prev[slideIdx] || INITIAL_SLIDE_SETTINGS[0]),
           offsetX: newX,
           offsetY: newY
         }
       }));
     };
 
-    const handleMouseUp = () => {
+    const handlePointerUp = () => {
       setIsDraggingMedia(false);
-      pushStateToHistory(slideSettings, gallery);
+      const latest = latestDragStateRef.current;
+      latest.pushStateToHistory(latest.slideSettings, latest.gallery);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
-    window.addEventListener('mouseup', handleMouseUp);
+    window.addEventListener('pointermove', handlePointerMove);
+    window.addEventListener('pointerup', handlePointerUp);
+    window.addEventListener('pointercancel', handlePointerUp);
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
-      window.removeEventListener('mouseup', handleMouseUp);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [isDraggingMedia, activeSlide, slideSettings, gallery, onUpdateSlideSettings, pushStateToHistory]);
+  }, [isDraggingMedia, onUpdateSlideSettings]);
 
   const handleNudge = (dx, dy) => {
     const newX = Math.round(Math.max(-250, Math.min(250, (currentSettings.offsetX || 0) + dx)));
@@ -469,30 +495,34 @@ export function CarouselStudio({
     pushStateToHistory(updated, gallery);
   };
 
-  // Delete image from gallery
+  // Delete image from gallery (immutably so Undo history isn't mutated in place)
   const handleDeleteImage = (imgId, e) => {
     e.stopPropagation();
     const updatedGallery = gallery.filter((item) => item.id !== imgId);
-    const updatedSettings = { ...slideSettings };
-    Object.keys(updatedSettings).forEach((slideIdx) => {
-      if (updatedSettings[slideIdx]?.imageId === imgId) {
-        updatedSettings[slideIdx].imageId = null;
-      }
+    const updatedSettings = {};
+    Object.keys(slideSettings || {}).forEach((slideIdx) => {
+      const entry = slideSettings[slideIdx];
+      updatedSettings[slideIdx] = entry?.imageId === imgId ? { ...entry, imageId: null } : entry;
     });
     onUpdateGallery(updatedGallery);
     onUpdateSlideSettings(updatedSettings);
     pushStateToHistory(updatedSettings, updatedGallery);
   };
 
-  // Export Active Slide (PNG)
+  // Export Active Slide (Tam 1080x1350 PNG)
   const handleDownloadActiveSlide = async () => {
     const currentRef = slideRefsMap.current[activeSlide];
     if (!currentRef) return;
     try {
       setIsExporting(true);
-      const dataUrl = await toPng(currentRef, { quality: 1.0, pixelRatio: 3.0 });
+      const dataUrl = await toPng(currentRef, {
+        quality: 1.0,
+        canvasWidth: 1080,
+        canvasHeight: 1350,
+        pixelRatio: 1080 / 380
+      });
       const link = document.createElement('a');
-      const prefix = post?.projectShortCode || 'POST';
+      const prefix = project?.shortCode || post?.projectShortCode || 'POST';
       link.download = `${prefix}_${post?.category || 'Post'}_${post?.decade || ''}_Slayt_${activeSlide + 1}.png`;
       link.href = dataUrl;
       link.click();
@@ -500,6 +530,8 @@ export function CarouselStudio({
       setTimeout(() => setDownloadSuccess(false), 2000);
     } catch (err) {
       console.error('Slayt indirilemedi:', err);
+      setUndoToast('Slayt indirilemedi: ' + (err?.message || 'Bilinmeyen hata'));
+      setTimeout(() => setUndoToast(null), 3000);
     } finally {
       setIsExporting(false);
     }
@@ -514,13 +546,14 @@ export function CarouselStudio({
       setIsRenderingVideo(true);
       setUndoToast('Video hazırlanıyor (%10)...');
 
-      const prefix = post?.projectShortCode || 'POST';
+      const prefix = project?.shortCode || post?.projectShortCode || 'POST';
       const filename = `${prefix}_${post?.category || 'Post'}_Slayt_${activeSlide + 1}.mp4`;
 
       await exportSlideAsVideo({
         slideElement: currentRef,
         durationSeconds: 6,
         filename,
+        videoSettings: currentSettings,
         onProgress: (percent, msg) => {
           setUndoToast(msg);
         }
@@ -538,7 +571,7 @@ export function CarouselStudio({
     }
   };
 
-  // Export All Slides (PNG)
+  // Export All Slides (Tam 1080x1350 PNG)
   const handleDownloadAllSlides = async () => {
     try {
       setIsExporting(true);
@@ -546,13 +579,22 @@ export function CarouselStudio({
         const ref = slideRefsMap.current[i];
         if (ref) {
           const prevDisplay = ref.style.display;
-          ref.style.display = 'flex';
-          const dataUrl = await toPng(ref, { quality: 1.0, pixelRatio: 3.0 });
-          if (activeSlide !== i) {
-            ref.style.display = prevDisplay;
+          let dataUrl;
+          try {
+            ref.style.display = 'flex';
+            dataUrl = await toPng(ref, {
+              quality: 1.0,
+              canvasWidth: 1080,
+              canvasHeight: 1350,
+              pixelRatio: 1080 / 380
+            });
+          } finally {
+            if (activeSlide !== i) {
+              ref.style.display = prevDisplay;
+            }
           }
           const link = document.createElement('a');
-          const prefix = post?.projectShortCode || 'POST';
+          const prefix = project?.shortCode || post?.projectShortCode || 'POST';
           link.download = `${prefix}_${post?.category || 'Post'}_${post?.decade || ''}_Slayt_${i + 1}.png`;
           link.href = dataUrl;
           link.click();
@@ -563,6 +605,8 @@ export function CarouselStudio({
       setTimeout(() => setDownloadSuccess(false), 2500);
     } catch (err) {
       console.error('Toplu indirme hatası:', err);
+      setUndoToast('Toplu indirme başarısız: ' + (err?.message || 'Hata'));
+      setTimeout(() => setUndoToast(null), 3000);
     } finally {
       setIsExporting(false);
     }
@@ -575,11 +619,21 @@ export function CarouselStudio({
       const ref = slideRefsMap.current[i];
       if (ref) {
         const prevDisplay = ref.style.display;
-        ref.style.display = 'flex';
-        // Meta Content Publishing API kesinlikle JPEG formatı şart koşar (Tam 1080x1350 & %100 stüdyo kalitesi)
-        const dataUrl = await toJpeg(ref, { quality: 1.0, pixelRatio: 3.0, backgroundColor: '#0c0d10' });
-        if (activeSlide !== i) {
-          ref.style.display = prevDisplay;
+        let dataUrl;
+        try {
+          ref.style.display = 'flex';
+          // Meta Content Publishing API kesinlikle JPEG formatı şart koşar (Tam 1080x1350 & %100 stüdyo kalitesi)
+          dataUrl = await toJpeg(ref, {
+            quality: 0.98,
+            canvasWidth: 1080,
+            canvasHeight: 1350,
+            pixelRatio: 1080 / 380,
+            backgroundColor: '#0c0d10'
+          });
+        } finally {
+          if (activeSlide !== i) {
+            ref.style.display = prevDisplay;
+          }
         }
         urls.push(dataUrl);
       }
@@ -732,10 +786,11 @@ export function CarouselStudio({
       }
     };
     onUpdateSlideSettings(updatedSettings);
-    pushStateToHistory(updatedSettings, gallery);
-    setSlideCount(slideCount + 1);
+    const nextCount = slideCount + 1;
+    setSlideCount(nextCount);
     setActiveSlide(newIdx);
-    setUndoToast(`Slayt ${newIdx + 1} eklendi! Toplam: ${slideCount + 1} slayt`);
+    pushStateToHistory(updatedSettings, gallery, nextCount);
+    setUndoToast(`Slayt ${newIdx + 1} eklendi! Toplam: ${nextCount} slayt`);
     setTimeout(() => setUndoToast(null), 2000);
   };
 
@@ -753,10 +808,11 @@ export function CarouselStudio({
         newIdx++;
       }
     }
+    const nextCount = slideCount - 1;
     onUpdateSlideSettings(updatedSettings);
-    pushStateToHistory(updatedSettings, gallery);
-    setSlideCount(slideCount - 1);
-    setActiveSlide((prev) => Math.min(prev, slideCount - 2));
+    setSlideCount(nextCount);
+    setActiveSlide((prev) => Math.min(prev, nextCount - 1));
+    pushStateToHistory(updatedSettings, gallery, nextCount);
     setUndoToast(`Slayt ${idxToRemove + 1} kaldırıldı.`);
     setTimeout(() => setUndoToast(null), 2000);
   };
@@ -770,7 +826,18 @@ export function CarouselStudio({
   return (
     <div
       onPaste={handlePaste}
-      className="bg-[#121318] border border-white/10 rounded-2xl p-6 sm:p-7 shadow-2xl space-y-6 animate-fadeIn relative"
+      onDragOver={(e) => {
+        if (e.dataTransfer?.types?.includes('Files')) {
+          e.preventDefault();
+        }
+      }}
+      onDrop={(e) => {
+        if (e.dataTransfer?.files?.length) {
+          e.preventDefault();
+          handleAddFiles(e.dataTransfer.files);
+        }
+      }}
+      className="bg-[#121318] border border-white/10 rounded-2xl p-4 sm:p-7 shadow-2xl space-y-6 animate-fadeIn relative"
     >
       {/* Undo Toast */}
       {undoToast && (
@@ -1049,11 +1116,12 @@ export function CarouselStudio({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
         
         {/* LEFT COLUMN: THE REAL WYSIWYG CANVAS */}
-        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-black/60 p-4 sm:p-6 rounded-2xl border border-white/5 overflow-hidden">
+        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-black/60 p-3 sm:p-6 rounded-2xl border border-white/5 overflow-x-auto">
           
           <div
-            onMouseDown={handleCanvasMouseDown}
-            className={`relative shadow-2xl overflow-hidden rounded-md border border-white/15 select-none ${
+            onPointerDown={handleCanvasPointerDown}
+            style={{ touchAction: currentSettings.imageId ? 'none' : 'auto' }}
+            className={`relative shadow-2xl overflow-hidden rounded-md border border-white/15 select-none shrink-0 ${
               currentSettings.imageId ? (isDraggingMedia ? 'cursor-grabbing' : 'cursor-grab') : ''
             }`}
           >
@@ -1181,8 +1249,8 @@ export function CarouselStudio({
                       </>
                     ) : isClosing ? (
                       <>
-                        <span className="text-[#e6c280]">KAYDET · PAYLAŞ</span>
-                        <span className="text-[#e6c280]">@{post?.projectShortCode ? `${post.projectShortCode.toUpperCase()}` : 'POSTCREATOR'}</span>
+                        <span style={{ color: slideAccentColor }}>KAYDET · PAYLAŞ</span>
+                        <span style={{ color: slideAccentColor }}>@{(project?.shortCode || post?.projectShortCode || 'POSTCREATOR').toLocaleUpperCase('tr-TR')}</span>
                       </>
                     ) : (
                       <>
@@ -1471,7 +1539,10 @@ export function CarouselStudio({
               type="file"
               multiple
               accept="image/*,video/*"
-              onChange={(e) => handleAddFiles(e.target.files)}
+              onChange={(e) => {
+                handleAddFiles(e.target.files);
+                e.target.value = '';
+              }}
               className="hidden"
             />
 
