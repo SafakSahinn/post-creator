@@ -1243,90 +1243,128 @@ export function CarouselStudio({
                   </button>
                 </div>
 
-                {post?.visualNote && (
-                  <div className="flex items-center justify-between bg-white/5 border border-white/10 rounded-lg p-2 text-xs font-mono text-neutral-300">
-                    <span className="truncate pr-2">{post.visualNote}</span>
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        try {
-                          await navigator.clipboard.writeText(post.visualNote);
-                          setUndoToast('Arama terimi kopyalandı!');
-                          setTimeout(() => setUndoToast(null), 1500);
-                        } catch (e) {}
-                      }}
-                      className="text-[10px] text-[#e6c280] hover:underline shrink-0 cursor-pointer"
-                    >
-                      Kopyala
-                    </button>
-                  </div>
-                )}
+                {(() => {
+                  const pQueries = Array.isArray(post?.pinterestQueries) && post.pinterestQueries.length > 0
+                    ? post.pinterestQueries.filter(Boolean)
+                    : (post?.visualNote ? [post.visualNote] : []);
+                  const primaryQ = pQueries[0] || post?.visualNote || post?.title || '';
+                  const videoQ = post?.videoQuery || primaryQ;
+                  const labels = ['Kapak', 'Detay', 'Atmosfer'];
+                  return (
+                    <>
+                      {pQueries.length > 0 && (
+                        <div className="space-y-1.5">
+                          {pQueries.map((q, idx) => (
+                            <div
+                              key={idx}
+                              className="flex items-center justify-between gap-2 bg-white/5 border border-white/10 rounded-lg p-2 text-xs font-mono text-neutral-300"
+                            >
+                              <div className="min-w-0 flex items-center gap-1.5">
+                                {pQueries.length > 1 && (
+                                  <span className="text-[9px] uppercase text-[#e6c280] shrink-0">
+                                    {labels[idx] || `#${idx + 1}`}
+                                  </span>
+                                )}
+                                <span className="truncate">{q}</span>
+                              </div>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <button
+                                  type="button"
+                                  onClick={async () => {
+                                    try {
+                                      await navigator.clipboard.writeText(q);
+                                      setUndoToast('Arama terimi kopyalandı!');
+                                      setTimeout(() => setUndoToast(null), 1500);
+                                    } catch {}
+                                  }}
+                                  className="text-[10px] text-neutral-400 hover:text-white cursor-pointer"
+                                >
+                                  Kopyala
+                                </button>
+                                <a
+                                  href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-[10px] text-[#ff4f64] hover:underline flex items-center gap-0.5"
+                                  title={`Pinterest'te ara: ${q}`}
+                                >
+                                  <span>Pinterest</span>
+                                  <ExternalLink className="w-2.5 h-2.5" />
+                                </a>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
 
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider flex items-center space-x-1">
-                    <Film className="w-3 h-3 text-sky-400" />
-                    <span>Video Arama (Dikey B-Roll & Sinematik Klip):</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <a
-                      href={`https://www.pexels.com/search/videos/${encodeURIComponent(post?.visualNote || post?.title || '')}/`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
-                      title="Pexels üzerinde ücretsiz dikey HD video ara"
-                    >
-                      <span>Pexels Video</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                    <a
-                      href={`https://www.google.com/search?tbm=vid&q=${encodeURIComponent(post?.visualNote || post?.title || '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
-                      title="Google Videolarda ara"
-                    >
-                      <span>Google Video</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                    <a
-                      href={`https://pixabay.com/videos/search/${encodeURIComponent(post?.visualNote || post?.title || '')}/`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
-                      title="Pixabay üzerinde ücretsiz stok video ara"
-                    >
-                      <span>Pixabay Video</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
+                      <div className="space-y-1.5">
+                        <div className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider flex items-center space-x-1">
+                          <Film className="w-3 h-3 text-sky-400" />
+                          <span>Video Arama (B-Roll{post?.videoQuery ? `: ${videoQ}` : ''}):</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <a
+                            href={`https://www.pexels.com/search/videos/${encodeURIComponent(videoQ)}/`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            title={`Pexels üzerinde ara: ${videoQ}`}
+                          >
+                            <span>Pexels Video</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={`https://www.google.com/search?tbm=vid&q=${encodeURIComponent(primaryQ)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/30 text-purple-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            title={`Google Videolarda ara: ${primaryQ}`}
+                          >
+                            <span>Google Video</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={`https://pixabay.com/videos/search/${encodeURIComponent(videoQ)}/`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            title={`Pixabay üzerinde ara: ${videoQ}`}
+                          >
+                            <span>Pixabay Video</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
 
-                <div className="space-y-1.5 pt-1 border-t border-white/5">
-                  <div className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider flex items-center space-x-1">
-                    <ImageIcon className="w-3.5 h-3.5 text-[#e6c280]" />
-                    <span>Fotoğraf & Arşiv Arama:</span>
-                  </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    <a
-                      href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(post?.visualNote || post?.title || '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded bg-[#e60023]/15 hover:bg-[#e60023]/25 border border-[#e60023]/30 text-[#ff4f64] text-[11px] font-mono flex items-center space-x-1 transition-colors"
-                    >
-                      <span>Pinterest</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                    <a
-                      href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(post?.visualNote || post?.title || '')}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
-                    >
-                      <span>Google Görseller</span>
-                      <ExternalLink className="w-3 h-3" />
-                    </a>
-                  </div>
-                </div>
+                      <div className="space-y-1.5 pt-1 border-t border-white/5">
+                        <div className="text-[10px] font-mono text-neutral-400 uppercase tracking-wider flex items-center space-x-1">
+                          <ImageIcon className="w-3.5 h-3.5 text-[#e6c280]" />
+                          <span>Fotoğraf & Arşiv Arama:</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          <a
+                            href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(primaryQ)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded bg-[#e60023]/15 hover:bg-[#e60023]/25 border border-[#e60023]/30 text-[#ff4f64] text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                          >
+                            <span>Pinterest</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                          <a
+                            href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(primaryQ)}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="px-2.5 py-1 rounded bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/30 text-blue-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                          >
+                            <span>Google Görseller</span>
+                            <ExternalLink className="w-3 h-3" />
+                          </a>
+                        </div>
+                      </div>
+                    </>
+                  );
+                })()}
 
                 <p className="text-[10px] text-neutral-400 font-sans leading-relaxed">
                   💡 İndirdiğiniz video veya görsel dosyasını doğrudan bu alana sürükleyip bırakabilir ya da linkini <strong>"URL ile Ekle"</strong> kutusuna yapıştırabilirsiniz.

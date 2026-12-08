@@ -11,7 +11,7 @@ export function OutputView({
   model
 }) {
   const [copied, setCopied] = useState(false);
-  const [copiedQuery, setCopiedQuery] = useState(false);
+  const [copiedQuery, setCopiedQuery] = useState(null);
 
   if (!post) {
     return (
@@ -40,21 +40,28 @@ export function OutputView({
     }
   };
 
-  const handleCopyQuery = async () => {
+  const pinterestQueries = Array.isArray(post.pinterestQueries) && post.pinterestQueries.length > 0
+    ? post.pinterestQueries.filter(Boolean)
+    : (post.visualNote ? [post.visualNote] : []);
+  const primaryQuery = pinterestQueries[0] || post.visualNote || post.title || '';
+  const videoQuery = post.videoQuery || primaryQuery;
+  const queryLabels = ['Kapak', 'Detay', 'Atmosfer'];
+
+  const handleCopyQuery = async (text = primaryQuery, tag = 'primary') => {
     try {
-      await navigator.clipboard.writeText(post.visualNote);
-      setCopiedQuery(true);
-      setTimeout(() => setCopiedQuery(false), 2000);
+      await navigator.clipboard.writeText(text);
+      setCopiedQuery(tag);
+      setTimeout(() => setCopiedQuery(null), 2000);
     } catch (err) {
       console.error('Kopyalama başarısız:', err);
     }
   };
 
-  const pinterestUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(post.visualNote)}`;
-  const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(post.visualNote)}`;
-  const pexelsVideosUrl = `https://www.pexels.com/search/videos/${encodeURIComponent(post.visualNote)}/`;
-  const googleVideosUrl = `https://www.google.com/search?tbm=vid&q=${encodeURIComponent(post.visualNote)}`;
-  const pixabayVideosUrl = `https://pixabay.com/videos/search/${encodeURIComponent(post.visualNote)}/`;
+  const pinterestUrl = `https://www.pinterest.com/search/pins/?q=${encodeURIComponent(primaryQuery)}`;
+  const googleImagesUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(primaryQuery)}`;
+  const pexelsVideosUrl = `https://www.pexels.com/search/videos/${encodeURIComponent(videoQuery)}/`;
+  const googleVideosUrl = `https://www.google.com/search?tbm=vid&q=${encodeURIComponent(primaryQuery)}`;
+  const pixabayVideosUrl = `https://pixabay.com/videos/search/${encodeURIComponent(videoQuery)}/`;
 
   return (
     <div className="bg-[#121318] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8 animate-fadeIn">
@@ -160,16 +167,72 @@ export function OutputView({
           </div>
           <button
             type="button"
-            onClick={handleCopyQuery}
+            onClick={() => handleCopyQuery(primaryQuery, 'primary')}
             className="text-[11px] font-mono text-neutral-400 hover:text-white flex items-center space-x-1"
           >
-            {copiedQuery ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-            <span>{copiedQuery ? 'Kopyalandı' : 'Kopyala'}</span>
+            {copiedQuery === 'primary' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+            <span>{copiedQuery === 'primary' ? 'Kopyalandı' : 'Kopyala'}</span>
           </button>
         </div>
 
-        <div className="font-mono text-sm text-neutral-200 bg-white/5 p-3 rounded-lg border border-white/5 selection:bg-[#e6c280] selection:text-black">
-          {post.visualNote}
+        <div className="space-y-2">
+          {pinterestQueries.length > 1 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {pinterestQueries.map((q, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white/5 p-2.5 rounded-lg border border-white/10 flex flex-col justify-between gap-2"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#e6c280]">
+                      {queryLabels[idx] || `Sorgu ${idx + 1}`}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyQuery(q, `q-${idx}`)}
+                      className="text-[10px] font-mono text-neutral-400 hover:text-white flex items-center space-x-1 cursor-pointer"
+                      title="Bu sorguyu kopyala"
+                    >
+                      {copiedQuery === `q-${idx}` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                    </button>
+                  </div>
+                  <div className="font-mono text-xs text-neutral-100 leading-snug selection:bg-[#e6c280] selection:text-black">
+                    {q}
+                  </div>
+                  <a
+                    href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center justify-center space-x-1 px-2 py-1 rounded text-[11px] font-mono bg-[#e60023]/15 text-[#ff4f64] border border-[#e60023]/30 hover:bg-[#e60023]/25 transition-colors"
+                    title={`Pinterest'te ara: ${q}`}
+                  >
+                    <span>Pinterest'te Ara</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="font-mono text-sm text-neutral-200 bg-white/5 p-3 rounded-lg border border-white/5 selection:bg-[#e6c280] selection:text-black">
+              {primaryQuery}
+            </div>
+          )}
+
+          {post.videoQuery && post.videoQuery !== primaryQuery && (
+            <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/5">
+              <span>
+                <span className="text-sky-400 uppercase mr-1.5">B-Roll Video:</span>
+                <span className="text-neutral-200">{videoQuery}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => handleCopyQuery(videoQuery, 'video')}
+                className="text-[10px] text-neutral-400 hover:text-white flex items-center space-x-1 cursor-pointer"
+              >
+                {copiedQuery === 'video' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="space-y-3 pt-1">
@@ -214,7 +277,7 @@ export function OutputView({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
-              title="Pexels'te ücretsiz dikey/yatay HD B-roll video ara"
+              title={`Pexels'te ücretsiz HD B-roll ara: ${videoQuery}`}
             >
               <Film className="w-3 h-3" />
               <span>Pexels Video</span>
@@ -226,7 +289,7 @@ export function OutputView({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition-colors"
-              title="Google Videolarda ara"
+              title={`Google Videolarda ara: ${primaryQuery}`}
             >
               <span>Google Video</span>
               <ExternalLink className="w-3 h-3" />
@@ -237,7 +300,7 @@ export function OutputView({
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors"
-              title="Pixabay'de ücretsiz stok video ara"
+              title={`Pixabay'de ücretsiz stok video ara: ${videoQuery}`}
             >
               <span>Pixabay Video</span>
               <ExternalLink className="w-3 h-3" />
