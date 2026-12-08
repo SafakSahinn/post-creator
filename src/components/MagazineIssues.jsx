@@ -200,8 +200,8 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
 
   return (
     <div className="w-full max-w-5xl mx-auto py-4 sm:py-6 flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="min-w-0 flex-1 w-full">
           <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#e6c280]">
             {initialIssue.createdAt ? 'Sayıyı Düzenle' : 'Yeni Sayı'} · SAYI #{String(initialIssue.number).padStart(2, '0')}
           </p>
@@ -210,10 +210,10 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`Sayı başlığı (isteğe bağlı) — örn: Kış Sayısı`}
-            className="mt-1 w-full max-w-md bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+            className="mt-1 w-full sm:max-w-md bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
           />
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onCancel}
@@ -330,7 +330,7 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
           </div>
           <ol className="overflow-y-auto max-h-[55vh] p-2 space-y-1">
             {selectedIds.length === 0 ? (
-              <p className="text-xs text-neutral-500 text-center py-8">Soldan gönderi seçin.</p>
+              <p className="text-xs text-neutral-500 text-center py-8">Arşiv listesinden gönderi seçin.</p>
             ) : (
               selectedIds.map((id, idx) => {
                 const post = postById.get(id);

@@ -48,11 +48,12 @@ export function LoginScreen({ onLoginSuccess, onGuestContinue }) {
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
-  // Preload Google Identity script
+  // Preload Google Identity script (tekil ekleme — StrictMode/re-mount çiftlemesini önler)
   useEffect(() => {
-    if (!window.google?.accounts?.oauth2) {
+    const src = 'https://accounts.google.com/gsi/client';
+    if (!window.google?.accounts?.oauth2 && !document.querySelector(`script[src="${src}"]`)) {
       const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
+      script.src = src;
       script.async = true;
       script.defer = true;
       document.body.appendChild(script);
@@ -61,7 +62,7 @@ export function LoginScreen({ onLoginSuccess, onGuestContinue }) {
 
   const handleGoogleSignIn = async () => {
     setErrorMsg(null);
-    const activeClientId = clientId || tempClientId.trim();
+    const activeClientId = tempClientId.trim() || clientId;
 
     if (!activeClientId) {
       setShowConfig(true);
@@ -89,9 +90,13 @@ export function LoginScreen({ onLoginSuccess, onGuestContinue }) {
     setErrorMsg(null);
     try {
       const token = directToken.trim();
-      setStoredDriveToken(token);
       const user = await fetchAndStoreUserProfile(token);
-      onLoginSuccess(user || { name: 'Google Kullanıcısı', email: 'Drive Bağlı' }, token);
+      if (!user) {
+        setErrorMsg('Geçersiz veya süresi dolmuş Google Drive erişim tokenı.');
+        return;
+      }
+      setStoredDriveToken(token);
+      onLoginSuccess(user, token);
     } catch (err) {
       setErrorMsg('Token doğrulanamadı: ' + err.message);
     } finally {

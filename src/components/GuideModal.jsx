@@ -234,7 +234,7 @@ export function GuideModal({ isOpen, onClose, onOpenSettings, onOpenProjects, on
                         <span>Kritik Gereksinim: İki Varlığı da Atayın!</span>
                       </div>
                       <div>• <strong>Uygulamalar (Apps):</strong> <code>PostCreator</code> &rarr; Tam Kontrol / Yönet</div>
-                      <div>• <strong>Instagram Hesapları:</strong> Sayfanız (örn: <code>timsahgibi</code>) &rarr; İçerik Yönetimi</div>
+                      <div>• <strong>Instagram Hesapları:</strong> Profesyonel Instagram hesabınız &rarr; İçerik Yönetimi</div>
                     </div>
                   </li>
                   <li><strong>Yeni Jeton Oluştur (Generate Token)</strong> butonuna tıklayın:
@@ -339,8 +339,21 @@ export function GuideModal({ isOpen, onClose, onOpenSettings, onOpenProjects, on
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.02] flex items-center justify-between">
-          <div className="flex items-center space-x-2">
+        <div className="px-6 py-4 border-t border-white/10 bg-white/[0.02] flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenSettings();
+                }}
+                className="px-3.5 py-2 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 text-xs font-mono font-semibold flex items-center space-x-1.5 transition-all cursor-pointer"
+              >
+                <Key className="w-3.5 h-3.5" />
+                <span>API Ayarları</span>
+              </button>
+            )}
             {onOpenProjects && (
               <button
                 type="button"

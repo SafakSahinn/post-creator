@@ -143,10 +143,17 @@ export function InputPanel({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2.5">
-          {categories.map((cat) => {
+          {categories.map((cat, idx) => {
             const catId = cat.id || cat.name;
             const Icon = (cat.iconName && ICON_MAP[cat.iconName]) ? ICON_MAP[cat.iconName] : Box;
             const isSelected = selectedCategory === catId;
+            const isFirst = idx === 0;
+            const isLast = idx === categories.length - 1;
+            const tooltipPos = isFirst
+              ? 'left-0'
+              : isLast
+                ? 'right-0'
+                : 'left-1/2 -translate-x-1/2';
 
             return (
               <button
@@ -161,7 +168,7 @@ export function InputPanel({
               >
                 {/* Hover Bilgi Kutusu (Tooltip) */}
                 {cat.tooltip && (
-                  <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 w-64 sm:w-72 p-3 bg-[#0d0e14] border border-[#e6c280]/40 rounded-xl shadow-2xl hidden group-hover:block z-50 text-left">
+                  <div className={`pointer-events-none absolute ${tooltipPos} bottom-full mb-2.5 w-60 sm:w-72 p-3 bg-[#0d0e14] border border-[#e6c280]/40 rounded-xl shadow-2xl hidden group-hover:block z-50 text-left`}>
                     <div className="flex items-center justify-between border-b border-white/10 pb-1.5 mb-1.5">
                       <span className="font-serif font-bold text-xs text-[#e6c280] tracking-wide">
                         {cat.tooltip.title || cat.name}
@@ -230,9 +237,14 @@ export function InputPanel({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-2">
-          {filterOptions.map((opt) => {
+          {filterOptions.map((opt, idx) => {
             const optId = opt.id || opt.label;
             const isSelected = selectedDecade === optId;
+            const tooltipPos = idx === 0
+              ? 'left-0'
+              : idx === filterOptions.length - 1
+                ? 'right-0'
+                : 'left-1/2 -translate-x-1/2';
 
             return (
               <button
@@ -247,7 +259,7 @@ export function InputPanel({
               >
                 {/* Hover Bilgi Kutusu (Tooltip) */}
                 {opt.tooltip && (
-                  <div className="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-2.5 w-64 sm:w-72 p-3 bg-[#0d0e14] border border-[#e6c280]/40 rounded-xl shadow-2xl hidden group-hover:block z-50 text-left">
+                  <div className={`pointer-events-none absolute ${tooltipPos} bottom-full mb-2.5 w-60 sm:w-72 p-3 bg-[#0d0e14] border border-[#e6c280]/40 rounded-xl shadow-2xl hidden group-hover:block z-50 text-left`}>
                     <div className="flex items-center justify-between border-b border-white/10 pb-1.5 mb-1.5">
                       <span className="font-serif font-bold text-xs text-[#e6c280] tracking-wide">
                         {opt.tooltip.title || opt.label}
@@ -343,7 +355,7 @@ export function InputPanel({
             value={customTopic}
             onChange={(e) => onChangeCustomTopic(e.target.value)}
             placeholder="Boş bırakırsanız küratör projeye uygun en çarpıcı konuyu kendisi seçer..."
-            className="w-full bg-[#0a0b0e] border border-white/10 rounded-xl px-4 py-3.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#e6c280] font-sans transition-all shadow-inner"
+            className="w-full bg-[#0a0b0e] border border-white/10 rounded-xl pl-4 pr-20 py-3.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-[#e6c280] font-sans transition-all shadow-inner"
           />
           {customTopic && (
             <button
@@ -362,7 +374,7 @@ export function InputPanel({
         <div className="flex items-center space-x-1.5 text-neutral-400">
           <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.8)]" />
           <span>Kullanılan Model:</span>
-          <span className="text-[#e6c280] font-semibold">{model || 'gemini-2.5-flash'}</span>
+          <span className="text-[#e6c280] font-semibold">{model || 'gemini-4-hydrogen'}</span>
         </div>
         {onOpenSettings && (
           <button

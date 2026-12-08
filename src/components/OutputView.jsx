@@ -328,14 +328,17 @@ export function OutputView({
         </div>
         <div className="flex flex-wrap gap-2">
           {Array.isArray(post.hashtags) &&
-            post.hashtags.map((tag, idx) => (
-              <span
-                key={idx}
-                className="px-3 py-1 rounded-full text-xs font-mono text-neutral-300 bg-white/5 border border-white/10 hover:border-[#e6c280]/40 transition-colors"
-              >
-                {tag.startsWith('#') ? tag : `#${tag}`}
-              </span>
-            ))}
+            post.hashtags
+              .map((t) => String(t || '').trim())
+              .filter(Boolean)
+              .map((tag, idx) => (
+                <span
+                  key={idx}
+                  className="px-3 py-1 rounded-full text-xs font-mono text-neutral-300 bg-white/5 border border-white/10 hover:border-[#e6c280]/40 transition-colors"
+                >
+                  {tag.startsWith('#') ? tag : `#${tag}`}
+                </span>
+              ))}
         </div>
       </div>
 

@@ -72,15 +72,17 @@ export function Header({
       setMetaProfile(getStoredMetaProfile());
     };
     window.addEventListener('lore_quota_updated', handleUpdate);
+    window.addEventListener('lore_meta_profile_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
     return () => {
       window.removeEventListener('lore_quota_updated', handleUpdate);
+      window.removeEventListener('lore_meta_profile_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
     };
   }, []);
   return (
     <header className="border-b border-white/10 bg-[#0c0d11]/80 backdrop-blur-md sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
         
         {/* Brand / Logo (Tıklandığında Boş Çalışma Alanı / Stüdyo Sıfırlama) */}
         <div className="flex items-center gap-3 xl:gap-4 shrink-0">
@@ -138,12 +140,14 @@ export function Header({
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 xl:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 xl:gap-2.5 shrink-0">
           {/* Guide / How to use */}
           <button
+            type="button"
             onClick={onOpenGuide}
-            className="hidden md:flex shrink-0 whitespace-nowrap items-center space-x-1.5 px-2.5 py-2 rounded border border-white/10 text-neutral-300 hover:text-white hover:border-white/20 transition-all text-xs font-mono"
+            className="flex shrink-0 whitespace-nowrap items-center space-x-1.5 px-2 sm:px-2.5 py-2 rounded border border-white/10 text-neutral-300 hover:text-white hover:border-white/20 transition-all text-xs font-mono"
             title="Kullanım Rehberi"
+            aria-label="Kullanım Rehberi"
           >
             <HelpCircle className="w-3.5 h-3.5 text-[#e6c280]" />
             <span className="sr-only">Rehber</span>
@@ -194,7 +198,7 @@ export function Header({
           {/* API Key Status & Quota Display */}
           <button
             onClick={onOpenSettings}
-            title={hasApiKey ? `Model: ${model || 'gemini-2.5-flash'} | Bugün Kalan: ${quota.remaining} / ${quota.dailyLimit} istek` : 'API Anahtarı Tanımlayın'}
+            title={hasApiKey ? `Model: ${model || 'gemini-4-hydrogen'} | Bugün Kalan: ${quota.remaining} / ${quota.dailyLimit} istek` : 'API Anahtarı Tanımlayın'}
             className={`flex shrink-0 whitespace-nowrap items-center space-x-2 px-2.5 py-2 rounded border text-xs font-mono transition-all ${
               hasApiKey
                 ? "border-emerald-500/30 bg-emerald-950/20 text-emerald-300 hover:border-emerald-500/50 hover:bg-emerald-950/30"

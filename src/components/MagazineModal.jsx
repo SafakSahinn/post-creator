@@ -77,11 +77,18 @@ function extractCleanPhotos(post) {
   const photos = [];
   const seenUrls = new Set();
 
+  const isVideoEntry = (entry, url) => (
+    entry?.type === 'video'
+    || /^data:video\//i.test(url || '')
+    || /\.(mp4|webm|mov|ogg)(\?.*)?$/i.test(entry?.name || url || '')
+  );
+
   for (let i = 0; i < slideCount; i++) {
-    // Yalnızca bu slayta fiilen atanmış görseli al (settings veya thumbs)
+    // Yalnızca bu slayta fiilen atanmış görseli al (settings veya thumbs) — videoları <img> içine sokma
     const imgId = settings[i]?.imageId;
     const galleryMatch = imgId ? gallery.find((g) => g.id === imgId) : null;
     const url = galleryMatch?.dataUrl || thumbs[i] || null;
+    if (isVideoEntry(galleryMatch, url)) continue;
     
     // Eğer görsel varsa ve daha önce eklenmemişse (mükerrerliği önle)
     if (url && !seenUrls.has(url)) {
@@ -97,7 +104,12 @@ function extractCleanPhotos(post) {
         url,
         title: isCover ? (post.title || 'Kapak Görseli') : `Slayt #${i + 1} Kadrajı`,
         quote,
-        idea: post.visualIdeas?.[i] || post.visualIdeas?.[i - 1] || (isCover ? 'Kapak editoryal fotoğrafı.' : '90\'lar arşiv detayı.'),
+        idea: post.visualIdeas?.[i]
+          || post.visualIdeas?.[i - 1]
+          || post.magazineDeepDossier?.curatorNote
+          || post.pinterestQueries?.[i]
+          || post.visualNote
+          || (isCover ? 'Kapak editoryal fotoğrafı.' : 'Editoryal arşiv detayı.'),
         filter: settings[i]?.filter || 'normal'
       });
     }
@@ -106,7 +118,7 @@ function extractCleanPhotos(post) {
   // Yedek: Eğer photos hala boşsa (eski arşiv kayıtları için thumbs üzerinden)
   if (photos.length === 0) {
     thumbs.forEach((t, idx) => {
-      if (t && !seenUrls.has(t)) {
+      if (t && !isVideoEntry(null, t) && !seenUrls.has(t)) {
         seenUrls.add(t);
         const isCover = photos.length === 0 || idx === 0;
         photos.push({
@@ -114,7 +126,7 @@ function extractCleanPhotos(post) {
           url: t,
           title: isCover ? (post.title || 'Kapak Görseli') : `Slayt #${idx + 1}`,
           quote: isCover ? (post.hook || post.conceptTitle || post.title || '') : (post.slideQuotes?.[idx - 1] || ''),
-          idea: post.visualIdeas?.[idx] || 'Arşiv görseli.',
+          idea: post.visualIdeas?.[idx] || post.magazineDeepDossier?.curatorNote || post.visualNote || 'Arşiv görseli.',
           filter: 'normal'
         });
       }
@@ -143,7 +155,7 @@ function extractCoverCollageImages(posts, maxCount = 5) {
         url: clean[0].url,
         title: p.title || 'Arşiv',
         category: p.category || 'Kültür',
-        period: p.period || "90'lar",
+        period: p.decade || p.period || "90'lar",
         postIndex: postIdx
       });
     }
@@ -162,7 +174,7 @@ function extractCoverCollageImages(posts, maxCount = 5) {
             url: clean[i].url,
             title: clean[i].quote || p.title || 'Detay Kadraj',
             category: p.category || 'Kadraj',
-            period: p.period || "90'lar",
+            period: p.decade || p.period || "90'lar",
             postIndex: postIdx
           });
         }
@@ -396,15 +408,21 @@ function MagazinePhotoFrame({ url, alt, setting, editing, isPdf, onChange, onCom
     return () => ro.disconnect();
   }, []);
 
-  // Önbellekteki görseller için onLoad kaçabilir; ölçüyü url değişince yeniden al
+  // Önbellekteki görseller için onLoad kaçabilir; ölçüyü url değişince yeniden al (iptal korumalı)
   useEffect(() => {
+    let cancelled = false;
     setImgRatio(0);
     if (!url) return;
     const probe = new Image();
     probe.onload = () => {
-      if (probe.naturalWidth && probe.naturalHeight) setImgRatio(probe.naturalWidth / probe.naturalHeight);
+      if (!cancelled && probe.naturalWidth && probe.naturalHeight) {
+        setImgRatio(probe.naturalWidth / probe.naturalHeight);
+      }
     };
     probe.src = url;
+    return () => {
+      cancelled = true;
+    };
   }, [url]);
 
   // Fare tekerleği ile yakınlaştırma (yalnızca düzenleme modunda)
@@ -611,7 +629,7 @@ function FitTitleProbe({ fitKey, post, preferred, className, reservePx = 0, font
     }
     setState({ phase: 'show', text: chosen });
     onChoose(fitKey, chosen);
-  }, [state.phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [state.phase, rowWidth, fontsVersion, preferred, candidatesSig]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <span
@@ -661,10 +679,11 @@ export function MagazineModal({
   const zoomBeforeInputRef = useRef(100);
   const zoomInputClosedRef = useRef(true);
 
-  // Sayfa değiştiğinde düzenleme modundan çık
+  // Sayfa değiştiğinde düzenleme modundan çık ve eski AI hatasını temizle
   useEffect(() => {
     setEditingPhotoKey(null);
     setIsEditingZoomInput(false);
+    setAiError(null);
   }, [currentPage]);
 
   // Görselin mevcut dergi kadraj ayarını al
@@ -675,12 +694,14 @@ export function MagazineModal({
     return normalizePhotoSetting(targetPost?.magazinePhotoSettings?.[pIdx]);
   };
 
-  // Kadraj ayarını veritabanına ve post nesnesine kaydet (Stüdyoyu etkilemez, dergiye özeldir)
+  // Kadraj ayarını en güncel arşiv kaydı üzerinden veritabanına kaydet (eşzamanlı AI kayıtlarını ezmez)
+  const zoomSaveTimerRef = useRef(null);
   const saveMagazineSettings = async (targetPost, pIdx, newSetting) => {
     if (!targetPost) return;
-    const currentSettings = targetPost.magazinePhotoSettings || {};
+    const freshPost = latestArchivesRef.current.find((a) => a.id === targetPost.id) || targetPost;
+    const currentSettings = freshPost.magazinePhotoSettings || {};
     const updatedPost = {
-      ...targetPost,
+      ...freshPost,
       magazinePhotoSettings: {
         ...currentSettings,
         [pIdx]: newSetting
@@ -688,9 +709,10 @@ export function MagazineModal({
       updatedAt: new Date().toISOString()
     };
     try {
-      await saveArchiveToDb(updatedPost);
       if (onUpdateArchiveItem) {
-        onUpdateArchiveItem(updatedPost);
+        await onUpdateArchiveItem(updatedPost);
+      } else {
+        await saveArchiveToDb(updatedPost);
       }
     } catch (err) {
       console.error('Dergi kadraj ayarı kaydedilemedi:', err);
@@ -702,11 +724,14 @@ export function MagazineModal({
     setPhotoAdjustments((prev) => ({ ...prev, [key]: next }));
   };
 
-  const handleUpdateZoom = async (post, photoIndex, newZoom) => {
+  const handleUpdateZoom = (post, photoIndex, newZoom) => {
     const current = getPhotoSetting(post, photoIndex);
     const updated = { ...current, zoom: clampNum(Math.round(newZoom), ZOOM_MIN, ZOOM_MAX) };
     setLiveSetting(post, photoIndex, updated);
-    await saveMagazineSettings(post, photoIndex, updated);
+    if (zoomSaveTimerRef.current) clearTimeout(zoomSaveTimerRef.current);
+    zoomSaveTimerRef.current = setTimeout(() => {
+      saveMagazineSettings(post, photoIndex, updated);
+    }, 250);
   };
 
   const parseZoomInput = (raw, fallback) => {
@@ -1053,6 +1078,10 @@ export function MagazineModal({
   };
 
   const isPaper = themeMode === 'paper';
+  const frameBorder = isPaper ? 'border-black/80' : 'border-white/25';
+  const subtleBorder = isPaper ? 'border-black/20' : 'border-white/15';
+  const mutedText = isPaper ? 'text-neutral-600' : 'text-neutral-400';
+  const bodyMutedText = isPaper ? 'text-neutral-700' : 'text-neutral-300';
 
   // Günümüz tarihi (90'lar Editoryal Tipografi Formatı)
   // Sayının tarihi: oluşturulduğu ay (eski sayılar her açılışta bugünün tarihini almasın)
@@ -1276,9 +1305,9 @@ export function MagazineModal({
     // ----------------------------------------------------
     if (pageIdx === 1) {
       return (
-        <div className={`relative flex-1 p-5 sm:p-7 lg:p-8 flex flex-col justify-between m-1.5 sm:m-3 border-4 border-black/80`}>
+        <div className={`relative flex-1 p-5 sm:p-7 lg:p-8 flex flex-col justify-between m-1.5 sm:m-3 border-4 ${frameBorder}`}>
           {/* Running Header */}
-          <div className="border-b-2 border-black/80 pb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-600">
+          <div className={`border-b-2 ${frameBorder} pb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>
             <div className="flex items-center space-x-2">
               <span className="font-bold text-red-600">SAYFA 02</span>
               <span>// {brandName} • MANİFESTO</span>
@@ -1320,25 +1349,27 @@ export function MagazineModal({
             </div>
 
             {/* 90's Pull Quote */}
-            <div className="my-3 py-2.5 px-4 border-y-2 border-black/80 text-center font-serif italic text-sm font-bold leading-snug text-red-600">
+            <div className={`my-3 py-2.5 px-4 border-y-2 ${frameBorder} text-center font-serif italic text-sm font-bold leading-snug text-red-600`}>
               “{manifesto.quote}”
             </div>
 
             {/* 90's Colophon Box */}
-            <div className="p-3.5 border-2 border-dashed border-black/40 font-mono text-[10px] space-y-1.5 bg-black/[0.02]">
+            <div className={`p-3.5 border-2 border-dashed font-mono text-[10px] space-y-1.5 ${
+              isPaper ? 'border-black/40 bg-black/[0.02]' : 'border-white/20 bg-white/[0.03]'
+            }`}>
               <span className="font-bold text-red-600 uppercase block">YAYIN KÜNYESİ (COLOPHON)</span>
-              <div className="space-y-1 text-neutral-700">
+              <div className={`space-y-1 ${bodyMutedText}`}>
                 <div><strong>Yayıncı:</strong> Post Creator Editoryal Atölyesi</div>
                 <div><strong>Baskı Tarihi:</strong> {fullDateFormatted}</div>
                 <div><strong>Format:</strong> 90'lar Kuşe Kağıt (Standart A4)</div>
                 <div><strong>Küratör:</strong> {brandName}</div>
-                <div><strong>Tipografi:</strong> Playfair Display / Courier Prime</div>
+                <div><strong>Tipografi:</strong> Playfair Display / JetBrains Mono</div>
               </div>
             </div>
           </div>
 
           {/* Bottom Running Footer */}
-          <div className="border-t-2 border-black/80 pt-2 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+          <div className={`border-t-2 ${frameBorder} pt-2 flex items-center justify-between font-mono text-[10px] ${mutedText}`}>
             <span>BASIM TARİHİ: {fullDateFormatted}</span>
             <div className="flex items-center space-x-2">
               {!isPdf ? (
@@ -1364,9 +1395,9 @@ export function MagazineModal({
     // ----------------------------------------------------
     if (pageIdx === 2) {
       return (
-        <div className={`relative flex-1 p-5 sm:p-7 lg:p-8 flex flex-col justify-between m-1.5 sm:m-3 border-4 border-black/80`}>
+        <div className={`relative flex-1 p-5 sm:p-7 lg:p-8 flex flex-col justify-between m-1.5 sm:m-3 border-4 ${frameBorder}`}>
           {/* Running Header */}
-          <div className="border-b-2 border-black/80 pb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-600">
+          <div className={`border-b-2 ${frameBorder} pb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>
             <div className="flex items-center space-x-2">
               <span className="font-bold text-red-600">SAYFA 03</span>
               <span>// {brandName} • DOSYA DİZİNİ</span>
@@ -1441,7 +1472,7 @@ export function MagazineModal({
           </div>
 
           {/* Bottom Running Footer */}
-          <div className="border-t-2 border-black/80 pt-2 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+          <div className={`border-t-2 ${frameBorder} pt-2 flex items-center justify-between font-mono text-[10px] ${mutedText}`}>
             <span>POST CREATOR EDİTORYAL DİZİNİ</span>
             <span>SAYFA 03 / {totalPages}</span>
           </div>
@@ -1458,9 +1489,9 @@ export function MagazineModal({
     if (pageData.type === 'article') {
       const { post, postIndex, totalPhotos } = pageData;
       return (
-        <div className={`relative flex-1 p-5 sm:p-7 lg:p-8 flex flex-col justify-between m-1.5 sm:m-3 border-4 border-black/80`}>
+        <div className={`relative flex-1 p-5 sm:p-7 lg:p-8 flex flex-col justify-between m-1.5 sm:m-3 border-4 ${frameBorder}`}>
           {/* Running Header */}
-          <div className="border-b-2 border-black/80 pb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-600">
+          <div className={`border-b-2 ${frameBorder} pb-2 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider ${mutedText}`}>
             <div className="flex items-center space-x-2">
               <span className="font-bold text-red-600">SAYFA {String(pageIdx + 1).padStart(2, '0')}</span>
               <span>// {brandName}</span>
@@ -1479,8 +1510,8 @@ export function MagazineModal({
                 <span className="px-2 py-0.5 rounded bg-red-600 text-white font-bold tracking-wider">
                   {post.category || 'KÜLTÜR'}
                 </span>
-                <span className="font-bold tracking-wider text-neutral-500">
-                  {post.period || "90'LAR"} RUHU
+                <span className={`font-bold tracking-wider ${mutedText}`}>
+                  {(post.decade || post.period || "90'LAR").toLocaleUpperCase('tr-TR')}
                 </span>
               </div>
 
@@ -1506,39 +1537,51 @@ export function MagazineModal({
 
             {/* Text with Drop Cap */}
             <div className="space-y-4 text-xs sm:text-[13px] leading-relaxed font-serif text-justify">
-              {Array.isArray(post.lore) && post.lore.length > 0 ? (
-                <div>
-                  <span className="float-left text-5xl sm:text-6xl font-serif font-black leading-none mr-2.5 text-red-600">
-                    {post.lore[0]?.charAt(0) || 'B'}
-                  </span>
-                  <p>{post.lore[0]?.slice(1)}</p>
-                </div>
-              ) : (
+              {Array.isArray(post.lore) && post.lore.length > 0 ? (() => {
+                const dc = splitManifestoDropCap(post.lore[0]);
+                return (
+                  <p>
+                    {dc.letter ? (
+                      dc.prefix ? (
+                        <span className="float-left inline-flex items-baseline leading-none mr-2.5 text-red-600 font-serif font-black">
+                          <span className="text-base sm:text-lg mr-0.5 leading-none">{dc.prefix}</span>
+                          <span className="text-5xl sm:text-6xl leading-none">{dc.letter}</span>
+                        </span>
+                      ) : (
+                        <span className="float-left text-5xl sm:text-6xl font-serif font-black leading-none mr-2.5 text-red-600">
+                          {dc.letter}
+                        </span>
+                      )
+                    ) : null}
+                    {dc.letter ? dc.rest : post.lore[0]}
+                  </p>
+                );
+              })() : (
                 <p>{typeof post.lore === 'string' ? post.lore : 'Editoryal içerik bulunmuyor.'}</p>
               )}
 
               {(post.slideQuotes?.[0] || post.hook) && (
-                <div className="my-4 py-3 px-4 border-y-2 border-black/80 text-center font-serif italic text-sm sm:text-base font-bold leading-snug text-red-600">
+                <div className={`my-4 py-3 px-4 border-y-2 ${frameBorder} text-center font-serif italic text-sm sm:text-base font-bold leading-snug text-red-600`}>
                   “{post.slideQuotes?.[0] || post.hook}”
                 </div>
               )}
 
-              {Array.isArray(post.lore) && post.lore.slice(1, 3).map((para, pIdx) => (
+              {Array.isArray(post.lore) && post.lore.slice(1).map((para, pIdx) => (
                 <p key={pIdx} className="indent-4">
                   {para}
                 </p>
               ))}
             </div>
 
-            {/* 90's Special Dossier Box (PDF'te yalnızca AI derinlik içeriği varsa) */}
+            {/* Special Dossier Box (PDF'te yalnızca AI derinlik içeriği varsa) */}
             {(!isPdf || post.magazineDeepDossier) && (
             <div className={`p-4 rounded border-2 border-dashed space-y-3 font-mono text-[11px] ${
               isPaper ? 'bg-black/[0.03] border-black/40' : 'bg-white/[0.02] border-white/20'
             }`}>
-              <div className="flex items-center justify-between border-b border-black/20 pb-2">
+              <div className={`flex items-center justify-between border-b ${subtleBorder} pb-2`}>
                 <div className="flex items-center space-x-1.5 font-bold uppercase text-red-600">
                   <Info className="w-4 h-4" />
-                  <span>90'LAR ARŞİV DOSYASI & EKSTRA DERİNLİK</span>
+                  <span>ARŞİV DOSYASI & EKSTRA DERİNLİK</span>
                 </div>
                 
                 {!isPdf && (
@@ -1572,14 +1615,19 @@ export function MagazineModal({
                     </div>
                   )}
                   {post.magazineDeepDossier.deepEssay?.map((p, idx) => (
-                    <p key={idx} className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+                    <p key={idx} className={`text-xs leading-relaxed ${bodyMutedText}`}>
                       {p}
                     </p>
                   ))}
+                  {post.magazineDeepDossier.pullQuote && (
+                    <blockquote className={`py-2 px-3 border-l-2 border-red-600 font-serif italic text-xs font-semibold ${bodyMutedText}`}>
+                      “{post.magazineDeepDossier.pullQuote}”
+                    </blockquote>
+                  )}
                   {post.magazineDeepDossier.culturalTrivia?.length > 0 && (
-                    <div className="pt-2 border-t border-black/10 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono">
+                    <div className={`pt-2 border-t ${subtleBorder} grid grid-cols-1 sm:grid-cols-2 gap-2 text-[10px] font-mono`}>
                       {post.magazineDeepDossier.culturalTrivia.map((t, idx) => (
-                        <div key={idx} className="p-2 rounded bg-black/5 border border-black/10">
+                        <div key={idx} className={`p-2 rounded border ${isPaper ? 'bg-black/5 border-black/10' : 'bg-white/5 border-white/10'}`}>
                           <span className="font-bold text-red-600 block">{t.label}:</span>
                           <span>{t.detail}</span>
                         </div>
@@ -1588,13 +1636,13 @@ export function MagazineModal({
                   )}
                 </div>
               ) : (
-                <div className="space-y-2 text-neutral-600 dark:text-neutral-400">
+                <div className={`space-y-2 ${mutedText}`}>
                   <p>
                     <strong>Instagram Kısıtlaması Ötesinde:</strong> Instagram slaytları maksimum 18 kelimelik vurucu kancalara izin verirken, dergi formatımız bu konunun arkasındaki derin tasarım sosyolojisini, kilit yönetmen ve tasarımcılarını eksiksiz belgeler.
                   </p>
                   {!isPdf && (
                     <p className="text-[10px] italic">
-                      Yukarıdaki <strong>"AI ile Derinleştir"</strong> butonuna basarak bu konuya özel 90'lar tarihsel trivia'sını ve dipnotları tek tıkla ekleyebilirsiniz.
+                      Yukarıdaki <strong>"AI ile Derinleştir"</strong> butonuna basarak bu konuya özel tarihsel trivia ve dipnotları tek tıkla ekleyebilirsiniz.
                     </p>
                   )}
                 </div>
@@ -1610,7 +1658,7 @@ export function MagazineModal({
           </div>
 
           {/* Bottom Footer */}
-          <div className="border-t-2 border-black/80 pt-2 flex items-center justify-between font-mono text-[10px] text-neutral-600">
+          <div className={`border-t-2 ${frameBorder} pt-2 flex items-center justify-between font-mono text-[10px] ${mutedText}`}>
             {!isPdf ? (
               <>
                 <button
@@ -1660,9 +1708,9 @@ export function MagazineModal({
       const zoom = setting.zoom || 100;
 
       return (
-        <div className={`relative flex-1 p-4 sm:p-6 flex flex-col justify-between m-1.5 sm:m-3 border-4 border-black/80 box-border`}>
+        <div className={`relative flex-1 p-4 sm:p-6 flex flex-col justify-between m-1.5 sm:m-3 border-4 ${frameBorder} box-border`}>
           {/* Running Header */}
-          <div className="border-b-2 border-black/80 pb-2 mb-2 sm:mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider text-neutral-600 shrink-0">
+          <div className={`border-b-2 ${frameBorder} pb-2 mb-2 sm:mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-wider ${mutedText} shrink-0`}>
             <div className="flex items-center space-x-2">
               <span className="font-bold text-red-600">SAYFA {String(pageIdx + 1).padStart(2, '0')}</span>
               <span>// EDİTORYAL FOTOĞRAF PLAKASI</span>
@@ -1670,7 +1718,7 @@ export function MagazineModal({
             <div className="flex items-center space-x-2">
               <span>DOSYA #{String(postIndex + 1).padStart(2, '0')}</span>
               <span>&bull;</span>
-              <span className="font-bold text-neutral-800 dark:text-neutral-200">
+              <span className={`font-bold ${isPaper ? 'text-neutral-800' : 'text-neutral-200'}`}>
                 KADRAJ {photoIndex + 1}/{totalPhotos}
               </span>
             </div>
@@ -1833,7 +1881,11 @@ export function MagazineModal({
                   <button
                     type="button"
                     onClick={() => setEditingPhotoKey(photoKey)}
-                    className="px-2.5 py-1 rounded bg-black/10 hover:bg-black/20 text-neutral-700 dark:text-neutral-300 text-[10px] font-mono font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer border border-black/15 dark:border-white/15"
+                    className={`px-2.5 py-1 rounded text-[10px] font-mono font-bold uppercase transition-all flex items-center space-x-1.5 cursor-pointer border ${
+                      isPaper
+                        ? 'bg-black/10 hover:bg-black/20 text-neutral-800 border-black/15'
+                        : 'bg-white/10 hover:bg-white/20 text-neutral-200 border-white/15'
+                    }`}
                     title="Bu görseli dergi üzerinde sürükleyerek kadrajını ayarla"
                   >
                     <Move className="w-3 h-3 text-red-600" />
@@ -1845,7 +1897,7 @@ export function MagazineModal({
           </div>
 
           {/* Bottom Footer */}
-          <div className="border-t-2 border-black/80 pt-2 flex items-center justify-between font-mono text-[10px] text-neutral-600 shrink-0">
+          <div className={`border-t-2 ${frameBorder} pt-2 flex items-center justify-between font-mono text-[10px] ${mutedText} shrink-0`}>
             {!isPdf ? (
               <>
                 <button
