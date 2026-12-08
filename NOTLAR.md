@@ -2,7 +2,7 @@
 
 Bu dosya, projeyi devralan agent'ın (başka bir hesap/oturum) hiçbir şey sormadan
 devam edebilmesi için yazıldı. Çalışırken güncel tut.
-Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, projeye özel dergi manifestosu).
+Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, Gemini 4 model sıralaması ve Pinterest/video sorgu iyileştirmesi).
 
 ## 1. Proje nedir
 - **post-creator** (kullanıcı "AI creator" da diyor; uygulama içi marka adı "LORE").
@@ -87,19 +87,34 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
   o da yoksa Gemini'den karakter bütçeli kısa başlık (`post.fitTitles[bütçe]`).
 - **Gemini modelleri:** sabit modeller (2.5-flash vb.) bu hesapta 404 veriyordu →
   canlı model taraması; ayarlarda yalnız çalışan modeller seçilebilir; seçili model
-  ölüyse açılışta en iyi çalışana geçilir. 2026-10-31'de çalışanlar: gemini-3.6-flash,
-  3.5-flash (yavaş), 3.5-flash-lite, flash-lite-latest, 3-flash-preview.
-  Anahtar ücretsiz planda; faturalandırma yok.
+  ölüyse açılışta en iyi çalışana geçilir. 2026-12-08 güncellemesi: `getAvailableModels`
+  sayfalamalı (`pageSize=100` + `nextPageToken`), `PROBE_MAX_MODELS=24`, önbellek `v:2`.
+  Sıralama artık **nesil öncelikli** (`gemini-4-neon` > `gemini-4-hydrogen` >
+  `gemini-4-carbon` > `3.8-flash` > ... > `-latest`) ve **hız duyarlı** (probe ≥10 sn
+  süren yavaşlar hızlıların arkasına gider). Üretim çağrılarında `429 limit: 0` da
+  `deadModels`'a eklenir. `App.jsx` varsayılanı `gemini-4-hydrogen`. `generateDeepMagazineEssay`
+  aktif `project` tonunu kullanır.
+  Not: Mevcut anahtar şu an Free Tier'da (`gemini-4-hydrogen`, `3.5-flash`, `3.5-flash-lite`,
+  `3-flash-preview` çalışıyor; `gemini-4-neon`/`carbon` `429 limit: 0`). Kullanıcının
+  **Google AI Pro** paketi Google AI Studio'da aylık Cloud/API kredisi ("Claim monthly credits")
+  veriyor; bu krediyi anahtarın projesine bağlayıp yeniden taradığında `gemini-4-neon`
+  otomatik #1 seçilecek.
+- **Pinterest ve Video arama sorguları (2026-12-08):** `visualNote` 3–5 kelimelik
+  somut İngilizce Pinterest sorgusu olarak sıkılaştırıldı (`sanitizeVisualQuery`,
+  virgül/nokta/`or`/Midjourney dolgu kelimeleri ayıklanır). Ek olarak 3 odaklı
+  `pinterestQueries` (Kapak/Detay/Atmosfer) ve Pexels/Pixabay için özel isimsiz
+  `videoQuery` eklendi; `OutputView` ve `CarouselStudio` tek tıkla açılan/kopyalanan
+  çipler sunar (eski arşiv kayıtlarıyla geriye dönük uyumlu). Canlı API ile doğrulandı.
 - **Proje oluştur/düzenle/sil hataları** düzeltildi; silme onayında gönderi ve sayı adedi gösteriliyor.
 - **Görsel üretimi kaldırıldı** (kullanıcı isteği). `visualNote` arama linkleri (Pinterest/Google/Pexels/Pixabay) duruyor.
 - **Projeye özel dergi manifestosu (2026-12-08):** `project.manifesto = { eyebrow, title, body, quote }` (tümü isteğe bağlı, `pc_user_projects` içinde saklanır; `resolveProjectManifesto` boş alanları mevcut 90'lar varsayılanına düşürür). Lore Magazine görünümü değişmedi; diğer 3 yerleşik şablona (`tech-ai-radar`, `cinema-visual-cult`, `minimal-living`) temalarına uygun hazır manifesto eklendi. `ProjectModal` üzerinden düzenlenebilir. Drop-cap ilk karakter harf değilse (tırnak/rakam) ilk Unicode harfi büyütür (`toLocaleUpperCase('tr-TR')`) ve öneki bozmadan yanında gösterir.
 
 ## 6. Yarım kalan iş
 - Açık soru: silinen projenin gönderileri arşivde kalıyor ama hiçbir dergide çıkmıyor.
-- Sıradaki aktif konu: Gemini model seçimi ve Pinterest görsel arama sorgusu verimliliği incelemesi (2026-12-08).
+- Kullanıcı işlemi: Google AI Studio'da sohbete yapıştırılan API anahtarının yenilenmesi ve (istenirse) Google AI Pro aylık API kredilerinin etkinleştirilip Ayarlar → "Modelleri Yeniden Tara" yapılması.
 
 ## 7. Sıradaki adımlar
-1. Gemini (`src/services/gemini.js`) model listesi/seçimi ve Pinterest sorgu üretimini gerçek `.env.local` anahtarıyla incele, bulguları kullanıcıya sun ve onay sonrası düzelt.
+1. Google AI Pro aylık API kredisi etkinleştirilirse Ayarlar'dan "Modelleri Yeniden Tara" ile `gemini-4-neon` / `gemini-4-carbon` erişimini canlı doğrula.
 2. Silinen proje gönderilerinin durumu (kullanıcı kararı bekleniyor).
 
 ## 8. Bilinen hatalar / tuzaklar / doğrulanmamışlar
