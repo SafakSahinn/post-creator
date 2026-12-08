@@ -2,7 +2,7 @@
 
 Bu dosya, projeyi devralan agent'ın (başka bir hesap/oturum) hiçbir şey sormadan
 devam edebilmesi için yazıldı. Çalışırken güncel tut.
-Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, ortam ve `NOTLAR.md` doğrulaması).
+Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, projeye özel dergi manifestosu).
 
 ## 1. Proje nedir
 - **post-creator** (kullanıcı "AI creator" da diyor; uygulama içi marka adı "LORE").
@@ -92,16 +92,15 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
   Anahtar ücretsiz planda; faturalandırma yok.
 - **Proje oluştur/düzenle/sil hataları** düzeltildi; silme onayında gönderi ve sayı adedi gösteriliyor.
 - **Görsel üretimi kaldırıldı** (kullanıcı isteği). `visualNote` arama linkleri (Pinterest/Google/Pexels/Pixabay) duruyor.
+- **Projeye özel dergi manifestosu (2026-12-08):** `project.manifesto = { eyebrow, title, body, quote }` (tümü isteğe bağlı, `pc_user_projects` içinde saklanır; `resolveProjectManifesto` boş alanları mevcut 90'lar varsayılanına düşürür). Lore Magazine görünümü değişmedi; diğer 3 yerleşik şablona (`tech-ai-radar`, `cinema-visual-cult`, `minimal-living`) temalarına uygun hazır manifesto eklendi. `ProjectModal` üzerinden düzenlenebilir. Drop-cap ilk karakter harf değilse (tırnak/rakam) ilk Unicode harfi büyütür (`toLocaleUpperCase('tr-TR')`) ve öneki bozmadan yanında gösterir.
 
 ## 6. Yarım kalan iş
-- Commitlenmemiş iş yok (2026-12-08). Kod tarafındaki son özellik commit'i `7ec48f5`, devir notu `5ac708c`.
-- Kullanıcıya önerilmiş, karar verilmemiş: dergi **manifesto** metni hâlâ 90'lar
-  temalı sabit metin, projeye göre değişmiyor.
 - Açık soru: silinen projenin gönderileri arşivde kalıyor ama hiçbir dergide çıkmıyor.
+- Sıradaki aktif konu: Gemini model seçimi ve Pinterest görsel arama sorgusu verimliliği incelemesi (2026-12-08).
 
 ## 7. Sıradaki adımlar
-1. ~~SAFAK2'de `npm install` / `npm run build` / `npm run dev` doğrula.~~ (2026-12-08 doğrulandı; PowerShell'de `npm.cmd` kullan.)
-2. Kullanıcının yeni düzenleme isteklerini al (manifesto metninin projeye özel yapılması, silinen proje gönderilerinin durumu veya yeni özellikler).
+1. Gemini (`src/services/gemini.js`) model listesi/seçimi ve Pinterest sorgu üretimini gerçek `.env.local` anahtarıyla incele, bulguları kullanıcıya sun ve onay sonrası düzelt.
+2. Silinen proje gönderilerinin durumu (kullanıcı kararı bekleniyor).
 
 ## 8. Bilinen hatalar / tuzaklar / doğrulanmamışlar
 - **Tarayıcı verisi hesaba ve Windows kullanıcısına özel:** arşiv (IndexedDB),
@@ -112,7 +111,11 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
 - Gerçek arşivde localStorage kota uyarısı var (IndexedDB'ye düşüyor).
 - Dergi değişikliklerinin çoğu sahte verili test sayfasında doğrulandı; kullanıcının
   gerçek arşiviyle tam denenmedi (doğrulanmadı — SAFAK2'de gerçek arşive erişim yok).
-  Kısa başlıklar gerçek Gemini ile yayındaki sitede doğrulandı.
+  Projeye özel manifesto için `ProjectModal` kayıt + sayfa yenileme kalıcılığı canlı
+  tarayıcıda (`localhost:5179`), `resolveProjectManifesto` ve harf dışı drop-cap
+  durumları Node üzerinden doğrulandı; gerçek gönderili Dergi Sayfa 2 görsel çıktısı
+  canlı arşivle henüz doğrulanmadı. Kısa başlıklar gerçek Gemini ile yayındaki sitede
+  doğrulandı.
 - Sahte Gemini yanıtıyla test, modelin erişilebilir olduğunu doğrulamaz; mümkünse
   gerçek anahtarla model listesi + tek deneme isteği yap.
 - `imagen-3.0-generate-002` çağrısı koddan tamamen kaldırılmış (`7ec48f5`; doğrulandı,
