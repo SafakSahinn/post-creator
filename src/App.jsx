@@ -61,7 +61,7 @@ export function App() {
     return localStorage.getItem('lore_gemini_api_key') || import.meta.env.VITE_GEMINI_API_KEY || '';
   });
   const [model, setModel] = useState(() => {
-    return localStorage.getItem('lore_gemini_model') || 'gemini-2.5-flash';
+    return localStorage.getItem('lore_gemini_model') || 'gemini-4-hydrogen';
   });
 
   // Multi-Project State

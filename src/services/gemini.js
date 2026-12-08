@@ -61,6 +61,14 @@ KRİTİK ANLAM & DİL KURALLARI:
 - "Bir nesne yalnızca pahalı olduğu için değil; kime ait olduğunu fısıldadığı için arzu nesnesine dönüşür." (Tam anlam, tam yüklem, tam 3 satır)
 - "Herkes tasarımı konuşurken, asıl devrim kimsenin fark etmediği o tek bir detayda gizliydi." (Tam anlam, tam yüklem, tam 3 satır)
 
+3. Görsel ve Video Arama Sorguları Kuralları (ÇOK ÖNEMLİ):
+- 'visualNote' ve 'pinterestQueries': Pinterest arama motoru kısa, somut anahtar kelimelerle çalışır; Midjourney görsel üretim cümlesi YAZMA!
+- Her sorgu EN FAZLA 3–5 kelimelik, somut İngilizce arama terimi olmalıdır (gerçek marka/kişi/film/ürün/yer adı + dönem veya sahne).
+- KESİNLİKLE YASAK: virgül, nokta, tırnak, "or" bağlacı ve dolgu sıfatlar (aesthetic, editorial photography, 35mm film grain, high contrast, cinematic, minimalist, vibe, archive photo).
+- 'pinterestQueries' dizisi 3 farklı açıdan kısa sorgu içermelidir: [1: ana konu/kapak karesi, 2: yakın plan ürün/detay/sahne, 3: dönem/ortam/kültür karesi]. 'visualNote' ilk sorguyla aynı olmalıdır.
+- İyi Pinterest sorgusu örnekleri: ["Margiela Tabi boots 1989 runway", "Maison Margiela split toe shoe closeup", "90s Paris avant garde fashion show"], ["Sony Walkman TPS-L2", "vintage cassette player headphones 80s", "Tokyo street style 1980s"].
+- 'videoQuery': Pexels/Pixabay stok video araması için ÖZEL İSİM İÇERMEYEN 2–3 kelimelik genel İngilizce B-roll sorgusu (ör. "fashion runway monochrome", "retro cassette tape", "tokyo night neon").
+
 JSON yapısı:
 {
   "title": "Konuyu özetleyen havalı, dergi kapağı tarzı bir isim",
@@ -76,7 +84,13 @@ JSON yapısı:
     "Slayt 3: Tam 3 satıra sığacak (14-18 kelime), anlamı ve yüklemi eksiksiz, perde arkasını ifşa eden tespit.",
     "Slayt 4: Tam 3 satıra sığacak (14-18 kelime), anlamı ve yüklemi eksiksiz, kültürel miras ve kapanış tespiti."
   ],
-  "visualNote": "Bu içeriğin görseli için Pinterest/Unsplash/Arşiv için en uygun İngilizce estetik arama terimi.",
+  "visualNote": "3-5 kelimelik somut İngilizce ana Pinterest arama sorgusu (virgülsüz, noktasız, dolgu kelimesiz)",
+  "pinterestQueries": [
+    "3-5 kelimelik ana konu/kapak Pinterest sorgusu",
+    "3-5 kelimelik yakın plan detay/ürün Pinterest sorgusu",
+    "3-5 kelimelik dönem/ortam Pinterest sorgusu"
+  ],
+  "videoQuery": "2-3 kelimelik özel isimsiz genel İngilizce stok video B-roll sorgusu",
   "hashtags": ["#etiket1", "#etiket2", "#etiket3", "#etiket4"]
 }
 Önemli: Kesinlikle hiçbir emoji kullanma. Sadece JSON döndür. Slayt cümlelerinin anlamını asla yarım bırakma.
@@ -107,6 +121,11 @@ KRİTİK ANLAM & DİL KURALLARI:
 - "Bir nesne yalnızca pahalı olduğu için değil; kime ait olduğunu fısıldadığı için arzu nesnesine dönüşür." (Tam anlam, tam yüklem, tam 3 satır)
 - "Herkes tasarımı konuşurken, asıl devrim kimsenin fark etmediği o tek bir detayda gizliydi." (Tam anlam, tam yüklem, tam 3 satır)
 
+3. Görsel ve Video Arama Sorguları Kuralları:
+- 'visualNote' ve 'pinterestQueries': En fazla 3–5 kelimelik, somut İngilizce Pinterest arama terimleri (gerçek kişi/marka/nesne/film + dönem). Virgül, nokta, tırnak, "or" ve Midjourney tarzı dolgu kelimeler (aesthetic, editorial photography, 35mm film grain, cinematic, vibe) YASAK.
+- 'pinterestQueries': 3 farklı açıdan kısa sorgu [ana konu/kapak, detay/ürün, dönem/ortam]. 'visualNote' ilk sorguyla aynı olmalıdır.
+- 'videoQuery': Pexels/Pixabay için özel isimsiz 2–3 kelimelik genel İngilizce B-roll sorgusu.
+
 JSON yapısı:
 {
   "title": "Konuyu özetleyen havalı, dergi kapağı tarzı bir isim",
@@ -122,22 +141,40 @@ JSON yapısı:
     "Slayt 3 (Statü Şifresi): Tam 3 satıra sığacak (14-18 kelime), anlamı ve yüklemi eksiksiz, perde arkasını ifşa eden tespit.",
     "Slayt 4 (Kültürel Miras & Kapanış): Tam 3 satıra sığacak (14-18 kelime), anlamı ve yüklemi eksiksiz, kapanış tespiti."
   ],
-  "visualNote": "Bu içeriğin arka planı için internetten bulunması gereken en estetik orijinal karenin İngilizce arama terimi.",
+  "visualNote": "3-5 kelimelik somut İngilizce ana Pinterest arama sorgusu",
+  "pinterestQueries": [
+    "3-5 kelimelik ana konu/kapak Pinterest sorgusu",
+    "3-5 kelimelik yakın plan detay/ürün Pinterest sorgusu",
+    "3-5 kelimelik dönem/ortam Pinterest sorgusu"
+  ],
+  "videoQuery": "2-3 kelimelik özel isimsiz genel İngilizce stok video B-roll sorgusu",
   "hashtags": ["#etiket1", "#etiket2", "#etiket3", "#etiket4"]
 }
 Önemli: Kesinlikle hiçbir emoji kullanma. Sadece JSON döndür. Slayt cümlelerinin anlamını asla yarım bırakma.
 `;
 
 /**
- * Kullanıcının API anahtarına özel aktif modelleri Google'dan sorgular
+ * Kullanıcının API anahtarına özel aktif modelleri Google'dan sorgular (sayfalamalı)
  */
 export async function getAvailableModels(apiKey) {
   if (!apiKey?.trim()) return [];
+  const key = apiKey.trim();
+  const collected = [];
+  let pageToken = '';
   try {
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey.trim()}`);
-    if (!res.ok) return [];
-    const data = await res.json();
-    return (data.models || [])
+    for (let page = 0; page < 5; page++) {
+      const url = new URL('https://generativelanguage.googleapis.com/v1beta/models');
+      url.searchParams.set('pageSize', '100');
+      url.searchParams.set('key', key);
+      if (pageToken) url.searchParams.set('pageToken', pageToken);
+      const res = await fetch(url.toString());
+      if (!res.ok) break;
+      const data = await res.json();
+      collected.push(...(data.models || []));
+      pageToken = data.nextPageToken || '';
+      if (!pageToken) break;
+    }
+    return collected
       .filter((m) => m.supportedGenerationMethods?.includes("generateContent"))
       .map((m) => ({
         id: m.name.replace(/^models\//, ""),
@@ -156,14 +193,20 @@ export async function getAvailableModels(apiKey) {
 // Google'ın model listesi emekliye ayrılmış modelleri (ör. gemini-2.5-flash) hâlâ gösteriyor
 // ama çağrınca 404 "no longer available" dönüyor. Bu yüzden listeye güvenilmez; her metin
 // modeli tek bir küçük istekle denenir ve sonuç anahtar başına 24 saat saklanır.
-//   ok   = cevap verdi (seçilebilir)
+//   ok   = cevap verdi (seçilebilir; 10 sn üstü yavaşlar hızlıların arkasına sıralanır)
 //   busy = geçici yoğunluk / kota (429, 5xx, zaman aşımı) — seçilebilir, "yoğun" diye işaretlenir
-//   dead = 404/400/403 — bu hesapta kullanılamaz, seçilemez ve hiçbir istekte denenmez
+//   dead = 404/400/403 veya 429 "limit: 0" (planda kapalı) — seçilemez ve denenmez
 // ---------------------------------------------------------------------------
 const PROBE_CACHE_KEY = 'lore_gemini_model_probe';
+const PROBE_CACHE_VERSION = 2;
 const PROBE_TTL_MS = 24 * 60 * 60 * 1000;
-const PROBE_MAX_MODELS = 16;
+const PROBE_MAX_MODELS = 24;
+const SLOW_PROBE_MS = 10000;
 const deadModels = new Set();
+
+function isPlanLimitZero(status, bodyText) {
+  return status === 429 && /limit:\s*0\b/.test(bodyText || '');
+}
 
 // Anahtarın kendisini saklamadan hangi anahtara ait olduğunu ayırt etmek için kısa parmak izi
 function keyFingerprint(apiKey) {
@@ -177,27 +220,46 @@ function isTextModelId(id) {
   return !/image|tts|audio|embedding|veo|imagen|aqa|live|omni|nano|customtools|robotics|computer-use|gemma|transcribe|learnlm/i.test(id);
 }
 
-// En yeni sürüm önce; aynı sürümde kararlı > preview; flash > diğerleri.
-// "-latest" takma adları en sona: sık sık 503 (yoğun) veriyorlar.
+// En yeni nesil önce (Gemini 4 > 3.8 > 3.x > 2.5 > -latest).
+// Aynı nesilde tam/hızlı modeller (neon > hydrogen > carbon / flash > pro) lite ve preview'ın önünde.
 function modelRank(id) {
   if (/-latest$/.test(id)) return 0.5;
   return parseFloat((id.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1]) || 0;
+}
+function modelTierRank(id) {
+  const s = String(id || '').toLowerCase();
+  // Gemini 4 serisi: hız + zeka dengesi için neon > hydrogen > carbon
+  if (/gemini-4-neon\b/.test(s)) return 5;
+  if (/gemini-4-hydrogen\b/.test(s)) return 4;
+  if (/gemini-4-carbon\b/.test(s)) return 3;
+  // 3.x ve öncesi: tam flash > pro > flash-lite
+  if (/flash/.test(s) && !/lite/.test(s)) return 4;
+  if (/\bpro\b/.test(s)) return 3;
+  if (/lite/.test(s)) return 1;
+  return 2;
 }
 export function compareModelsNewestFirst(a, b) {
   const ia = a.id || a;
   const ib = b.id || b;
   return (
-    /flash/i.test(ib) - /flash/i.test(ia) ||
     modelRank(ib) - modelRank(ia) ||
+    modelTierRank(ib) - modelTierRank(ia) ||
     /preview/i.test(ia) - /preview/i.test(ib) ||
-    /lite/i.test(ia) - /lite/i.test(ib)
+    /lite/i.test(ia) - /lite/i.test(ib) ||
+    ia.localeCompare(ib)
   );
+}
+
+function probeResultBucket(r) {
+  if (r.status === 'ok') return (r.ms || 0) >= SLOW_PROBE_MS ? 1 : 0;
+  if (r.status === 'busy') return 2;
+  return 3;
 }
 
 function readProbeCache(apiKey) {
   try {
     const c = JSON.parse(localStorage.getItem(PROBE_CACHE_KEY) || 'null');
-    if (!c || c.fp !== keyFingerprint(apiKey) || !Array.isArray(c.results)) return null;
+    if (!c || c.v !== PROBE_CACHE_VERSION || c.fp !== keyFingerprint(apiKey) || !Array.isArray(c.results)) return null;
     if (Date.now() - c.at > PROBE_TTL_MS) return null;
     return c;
   } catch {
@@ -206,7 +268,10 @@ function readProbeCache(apiKey) {
 }
 function writeProbeCache(apiKey, results) {
   try {
-    localStorage.setItem(PROBE_CACHE_KEY, JSON.stringify({ fp: keyFingerprint(apiKey), at: Date.now(), results }));
+    localStorage.setItem(
+      PROBE_CACHE_KEY,
+      JSON.stringify({ v: PROBE_CACHE_VERSION, fp: keyFingerprint(apiKey), at: Date.now(), results })
+    );
   } catch {
     /* depolama dolu: önbelleksiz devam */
   }
@@ -244,8 +309,8 @@ export async function probeModel(apiKey, id, timeoutMs = 20000) {
       deadModels.add(id);
       return { status: 'dead', ms, code: res.status };
     }
-    // 429 "limit: 0" = model ücretsiz planda hiç yok (geçici kota dolması değil) → kapalı say
-    if (res.status === 429 && /limit:\s*0\b/.test(await res.text().catch(() => ''))) {
+    // 429 "limit: 0" = model bu planda hiç yok (geçici kota dolması değil) → kapalı say
+    if (isPlanLimitZero(res.status, await res.text().catch(() => ''))) {
       deadModels.add(id);
       return { status: 'dead', ms, code: 'plan' };
     }
@@ -289,16 +354,21 @@ export async function probeWorkingModels(apiKey, { force = false, onProgress } =
   };
   await Promise.all([worker(), worker(), worker(), worker()]);
 
-  const order = { ok: 0, busy: 1, dead: 2 };
-  results.sort((a, b) => order[a.status] - order[b.status] || compareModelsNewestFirst(a, b));
+  results.sort((a, b) => probeResultBucket(a) - probeResultBucket(b) || compareModelsNewestFirst(a, b));
   writeProbeCache(apiKey, results);
   syncDeadModels(results);
   return results;
 }
 
-/** Tarama sonucundan önerilen model: ilk çalışan, yoksa ilk yoğun */
+/** Tarama sonucundan önerilen model: ilk hızlı çalışan, yoksa ilk çalışan, yoksa ilk yoğun */
 export function pickBestModel(results) {
-  return (results || []).find((r) => r.status === 'ok')?.id || (results || []).find((r) => r.status === 'busy')?.id || null;
+  const list = results || [];
+  return (
+    list.find((r) => r.status === 'ok' && (r.ms || 0) < SLOW_PROBE_MS)?.id ||
+    list.find((r) => r.status === 'ok')?.id ||
+    list.find((r) => r.status === 'busy')?.id ||
+    null
+  );
 }
 
 /**
@@ -353,6 +423,48 @@ export async function resolveModelChain(apiKey, preferred) {
 function extractResponseText(data) {
   const parts = data?.candidates?.[0]?.content?.parts || [];
   return parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
+}
+
+// Pinterest / stok video sorgusunu kısa ve temiz tut (Midjourney cümlelerini ve dolgu sıfatları ayıkla)
+const VISUAL_FILLER_RE = /\b(aesthetic|aesthetics|editorial\s+photography|photography|photoshoot|cinematic|high\s+contrast|35mm\s+film\s+grain|film\s+grain|vibe|vibes|archive\s+photo|minimalist\s+avant-garde)\b/gi;
+export function sanitizeVisualQuery(raw, maxWords = 5) {
+  if (!raw || typeof raw !== 'string') return '';
+  let s = raw
+    .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
+    .split(/[,;.\n]|\s+\bor\b\s+/i)[0]
+    .replace(VISUAL_FILLER_RE, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const words = s.split(' ').filter(Boolean);
+  if (words.length > maxWords) s = words.slice(0, maxWords).join(' ');
+  return s;
+}
+
+export function normalizeVisualQueries(parsed) {
+  const candidates = [];
+  if (Array.isArray(parsed?.pinterestQueries)) {
+    for (const q of parsed.pinterestQueries) {
+      const clean = sanitizeVisualQuery(q, 5);
+      if (clean) candidates.push(clean);
+    }
+  }
+  const primaryFromNote = sanitizeVisualQuery(parsed?.visualNote, 5);
+  if (primaryFromNote && !candidates.some((c) => c.toLowerCase() === primaryFromNote.toLowerCase())) {
+    candidates.unshift(primaryFromNote);
+  }
+  const seen = new Set();
+  const pinterestQueries = [];
+  for (const q of candidates) {
+    const key = q.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      pinterestQueries.push(q);
+    }
+    if (pinterestQueries.length >= 3) break;
+  }
+  const visualNote = pinterestQueries[0] || primaryFromNote || (parsed?.visualNote || '').trim();
+  const videoQuery = sanitizeVisualQuery(parsed?.videoQuery, 4) || visualNote;
+  return { visualNote, pinterestQueries, videoQuery };
 }
 
 // Cümle ayıklayıcı (kısa slayt metni fallback'i - anlamı tam, eksiksiz cümle)
@@ -501,8 +613,14 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
       clearTimeout(timeoutId);
 
       if (!res.ok) {
-        const errorData = await res.json().catch(() => ({}));
-        if (res.status === 404) deadModels.add(shortName);
+        const rawErr = await res.text().catch(() => '');
+        let errorData = {};
+        try {
+          errorData = JSON.parse(rawErr);
+        } catch {
+          /* plain text error */
+        }
+        if (res.status === 404 || isPlanLimitZero(res.status, rawErr)) deadModels.add(shortName);
         const msg = errorData.error?.message || `HTTP ${res.status}: ${res.statusText}`;
         console.warn(`Model ${currentModelFullName} başarısız: ${msg}`);
         throw new Error(msg);
@@ -547,9 +665,13 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
 
       // Gerçek Instagram Açıklama (Caption) formatı (Editoryal Dergi Akışı)
       const formattedCaption = formatInstagramCaption(parsed);
+      const { visualNote, pinterestQueries, videoQuery } = normalizeVisualQueries(parsed);
 
       return {
         ...parsed,
+        visualNote,
+        pinterestQueries,
+        videoQuery,
         lore: Array.isArray(parsed.lore) ? parsed.lore : [parsed.lore],
         slideQuotes,
         category,
@@ -589,31 +711,38 @@ export async function generateDeepMagazineEssay({ post, project, apiKey, model }
     throw new Error('Lütfen Gemini API anahtarınızı tanımlayın.');
   }
 
+  const isLoreProject = !project || project.id === 'lore-magazine';
+  const roleLine = isLoreProject
+    ? "Rol: 1990'ların kült İngiliz ve İtalyan editoryal dergilerinin (The Face, Ray Gun, Dazed, Vogue Italia) Baş Editörü ve Kültür Tarihçisi."
+    : `Rol: "${project.name}" dergisinin Baş Editörü. Yayın yaklaşımı: ${project.editorialTone || project.tagline || 'Derinlikli, entelektüel ve seçkin dergi üslubu.'}`;
+  const periodLabel = post.period || post.decade || (isLoreProject ? "90'lar" : project?.filterCategoryTitle || 'Özel Dosya');
+
   const prompt = `
-Rol: 1990'ların kült İngiliz ve İtalyan editoryal dergilerinin (The Face, Ray Gun, Dazed, Vogue Italia) Baş Editörü ve Kültür Tarihçisi.
+${roleLine}
+Proje: ${project?.name || 'Lore Magazine'}${project?.tagline ? ` (${project.tagline})` : ''}
 Konu: "${post.title || post.conceptTitle}"
-Kategori / Dönem: ${post.category || 'Kültür'} - ${post.period || "90'lar"}
+Kategori / Odak: ${post.category || 'Kültür'} - ${periodLabel}
 Mevcut Instagram Özeti: ${(post.lore || []).join(' ')}
 
 Görev:
-Bu konu için Instagram slaytlarına ve karakter sınırlarına SIĞMAYAN, dergi okuyucusuna derin kültürel tatmin sunacak 90'lar ruhunda bir "Özel Dergi Dosyası" hazırla.
+Bu konu için Instagram slaytlarına ve karakter sınırlarına SIĞMAYAN, dergi okuyucusuna derin tatmin sunacak "Özel Dergi Dosyası" hazırla. Emoji kullanma.
 
 JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
 {
-  "subtitle": "90'lar editoryal dergisi tarzında çarpıcı, edebi bir alt başlık",
+  "subtitle": "Dergi mizanpajına yakışan çarpıcı, edebi bir alt başlık",
   "deepEssay": [
-    "1. Paragraf: Konunun 90'lardaki çıkış noktası, alt kültürdeki yeri ve dönemin ruhunu nasıl yakaladığı.",
-    "2. Paragraf: Tasarım, sinema veya moda arkasındaki gizli mekanizma; neden sıradan bir trend değil bir kırılma noktası olduğu.",
-    "3. Paragraf: Bugünün dijital dünyasından geriye bakıldığında bu konunun bıraktığı analog tortu ve kültürel miras."
+    "1. Paragraf: Konunun çıkış noktası, bağlamı ve dönemin/alanın ruhunu nasıl yakaladığı.",
+    "2. Paragraf: Arkasındaki gizli mekanizma, tasarım veya düşünce kırılması; neden sıradan bir trend değil kalıcı bir eşik olduğu.",
+    "3. Paragraf: Bugünden geriye bakıldığında bıraktığı miras ve gelecekteki yankısı."
   ],
-  "pullQuote": "Sayfanın ortasına büyük harflerle basılacak, 1990'lar dergi estetiğinde ultra vurucu ve sarsıcı bir aforizma veya alıntı.",
+  "pullQuote": "Sayfanın ortasına büyük harflerle basılacak, ultra vurucu ve sarsıcı bir aforizma veya alıntı.",
   "culturalTrivia": [
-    { "label": "Tarihi Dönüm Noktası", "detail": "Konuyla ilgili spesifik bir yıl, olay, skandal veya kırılma anı." },
-    { "label": "Kilit İsimler & Arka Plan", "detail": "İlgili yönetmen, tasarımcı, mimar veya alt kültür hareketi." },
-    { "label": "Analog Estetik & Teknik Detay", "detail": "Kullanılan malzeme, 35mm film estetiği, tipografi veya üretim sırrı." },
-    { "label": "Popüler Kültür Yankısı", "detail": "90'lar gençliği, kulüpleri veya sokak modasındaki somut karşılığı." }
+    { "label": "Dönüm Noktası", "detail": "Konuyla ilgili spesifik bir yıl, olay veya kırılma anı." },
+    { "label": "Kilit İsimler & Arka Plan", "detail": "İlgili tasarımcı, yönetmen, mühendis, mimar veya hareket." },
+    { "label": "Teknik & Estetik Detay", "detail": "Kullanılan malzeme, mimari karar, tipografi veya üretim sırrı." },
+    { "label": "Kültürel Yankı", "detail": "Topluluk, sektör veya sokak kültüründeki somut karşılığı." }
   ],
-  "curatorNote": "Fotoğraf küratörünün 1-2 cümlelik estetik değerlendirmesi ve kadraj notu."
+  "curatorNote": "Görsel küratörünün 1-2 cümlelik estetik değerlendirmesi ve kadraj notu."
 }
 `;
 
@@ -636,8 +765,9 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
       });
 
       if (!res.ok) {
-        if (res.status === 404) deadModels.add(mod);
-        console.warn(`Dergi derinlik üretimi ${mod}: HTTP ${res.status}`, (await res.text().catch(() => '')).slice(0, 300));
+        const errText = await res.text().catch(() => '');
+        if (res.status === 404 || isPlanLimitZero(res.status, errText)) deadModels.add(mod);
+        console.warn(`Dergi derinlik üretimi ${mod}: HTTP ${res.status}`, errText.slice(0, 300));
         continue;
       }
       const data = await res.json();
@@ -704,8 +834,9 @@ Sadece şu JSON yapısını döndür:
         })
       });
       if (!res.ok) {
-        if (res.status === 404) deadModels.add(mod);
-        console.warn(`Kısa başlık üretimi ${mod}: HTTP ${res.status}`, (await res.text().catch(() => '')).slice(0, 300));
+        const errText = await res.text().catch(() => '');
+        if (res.status === 404 || isPlanLimitZero(res.status, errText)) deadModels.add(mod);
+        console.warn(`Kısa başlık üretimi ${mod}: HTTP ${res.status}`, errText.slice(0, 300));
         continue;
       }
       const data = await res.json();

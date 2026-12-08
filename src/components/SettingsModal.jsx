@@ -299,7 +299,9 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
                             {m.code === 'timeout' ? 'Yavaş' : 'Yoğun'}
                           </span>
                         ) : (
-                          <span className="text-[9px] font-mono text-emerald-300 shrink-0">{(m.ms / 1000).toFixed(1)} sn</span>
+                          <span className={`text-[9px] font-mono shrink-0 ${(m.ms || 0) >= 10000 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                            {(m.ms / 1000).toFixed(1)} sn
+                          </span>
                         )}
                       </div>
                     </button>
