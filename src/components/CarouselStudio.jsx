@@ -657,14 +657,14 @@ export function CarouselStudio({
 
   if (!post) {
     return (
-      <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[480px] shadow-sm">
-        <div className="w-16 h-16 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mb-4">
-          <ImageIcon className="w-7 h-7 text-blue-600" />
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[480px] shadow-sm transition-colors">
+        <div className="w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900/70 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-4">
+          <ImageIcon className="w-7 h-7 text-blue-600 dark:text-blue-400" />
         </div>
-        <h3 className="font-serif text-xl font-bold text-slate-900 mb-2 tracking-wide">
+        <h3 className="font-serif text-xl font-bold text-slate-900 dark:text-slate-50 mb-2 tracking-wide">
           Carousel Stüdyosu Beklemede
         </h3>
-        <p className="text-slate-500 text-xs max-w-md font-sans leading-relaxed">
+        <p className="text-slate-500 dark:text-slate-400 text-xs max-w-md font-sans leading-relaxed">
           Bu proje için henüz bir içerik üretilmedi. Sol paneldeki parametreleri belirleyip içeriği ürettiğinizde 4 slaytlık görsel mizanpaj burada açılacaktır.
         </p>
       </div>
@@ -837,7 +837,7 @@ export function CarouselStudio({
           handleAddFiles(e.dataTransfer.files);
         }
       }}
-      className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-7 shadow-sm space-y-6 animate-fadeIn relative"
+      className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-7 shadow-sm space-y-6 animate-fadeIn relative transition-colors"
     >
       {/* Undo Toast */}
       {undoToast && (
@@ -847,13 +847,13 @@ export function CarouselStudio({
       )}
 
       {/* Header & Global Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200 dark:border-slate-800">
         <div>
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-600 font-semibold flex items-center space-x-1.5">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-600 dark:text-blue-400 font-semibold flex items-center space-x-1.5">
             <Layers className="w-3.5 h-3.5" />
             <span>Birleşik Instagram Carousel & Görsel Stüdyosu</span>
           </div>
-          <p className="text-xs text-slate-500 font-sans mt-0.5">
+          <p className="text-xs text-slate-500 dark:text-slate-400 font-sans mt-0.5">
             İstediğiniz slayta istediğiniz görseli atayın, filtreleyin ve tek tıkla Instagram'a indirin.
           </p>
         </div>
@@ -865,7 +865,7 @@ export function CarouselStudio({
             disabled={historyIndex <= 0}
             onClick={handleUndo}
             title="Geri Al (Ctrl + Z)"
-            className="p-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-35 border border-slate-200 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
+            className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white disabled:opacity-35 border border-slate-200 dark:border-slate-700 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
           >
             <Undo2 className="w-4 h-4" />
           </button>
@@ -875,7 +875,7 @@ export function CarouselStudio({
             disabled={historyIndex >= history.length - 1}
             onClick={handleRedo}
             title="İleri Al (Ctrl + Y)"
-            className="p-2 rounded-lg bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 disabled:opacity-35 border border-slate-200 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
+            className="p-2 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white disabled:opacity-35 border border-slate-200 dark:border-slate-700 transition-colors shrink-0 cursor-pointer disabled:cursor-not-allowed"
           >
             <Redo2 className="w-4 h-4" />
           </button>
@@ -883,10 +883,10 @@ export function CarouselStudio({
           <button
             type="button"
             onClick={handleRefreshAllQuotesFromLore}
-            className="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-mono font-medium transition-all flex items-center space-x-1.5 cursor-pointer shrink-0"
+            className="px-3 py-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-xs font-mono font-medium transition-all flex items-center space-x-1.5 cursor-pointer shrink-0"
             title="Yapay zeka hikayesinden 3 satırlık tam anlamlı cümleleri çıkar ve tüm slaytlara uygula"
           >
-            <Sparkles className="w-3.5 h-3.5 text-blue-600" />
+            <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
             <span className="whitespace-nowrap">Metinleri Yenile</span>
           </button>
 
@@ -896,12 +896,12 @@ export function CarouselStudio({
               onClick={handleSaveOrUpdate}
               className={`px-3 py-2 rounded-lg border text-xs font-mono transition-all flex items-center space-x-1.5 cursor-pointer shrink-0 ${
                 isSaved
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:border-emerald-300'
-                  : 'border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900'
+                  ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 hover:border-emerald-300'
+                  : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white'
               }`}
               title={isSaved ? "Metin, görsel veya logo değişikliklerini arşive kaydet / güncelle" : "Görsellerle birlikte yerel arşive kaydet"}
             >
-              {isSaved ? <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Bookmark className="w-3.5 h-3.5 text-blue-600" />}
+              {isSaved ? <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> : <Bookmark className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />}
               <span className="whitespace-nowrap">{isSaved ? 'Arşivi Güncelle' : 'Arşive Kaydet'}</span>
             </button>
           )}
@@ -912,7 +912,7 @@ export function CarouselStudio({
               type="button"
               disabled={isExporting}
               onClick={() => setShowDownloadMenu((prev) => !prev)}
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-1.5 shadow-sm shadow-blue-600/20 cursor-pointer disabled:opacity-40"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-1.5 shadow-sm shadow-blue-600/20 cursor-pointer disabled:opacity-40"
               title="Slaytları PNG veya MP4 video olarak indir"
             >
               {downloadSuccess ? (
@@ -936,7 +936,7 @@ export function CarouselStudio({
 
             {/* Dropdown Seçenekleri */}
             {showDownloadMenu && (
-              <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-white border border-slate-200 shadow-xl shadow-slate-900/10 p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="absolute right-0 top-full mt-2 w-64 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-xl shadow-slate-900/10 dark:shadow-black/50 p-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
                 <button
                   type="button"
                   disabled={isExporting}
@@ -944,16 +944,16 @@ export function CarouselStudio({
                     setShowDownloadMenu(false);
                     handleDownloadActiveSlide();
                   }}
-                  className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-mono text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors flex items-center justify-between group cursor-pointer"
+                  className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-mono text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-between group cursor-pointer"
                 >
                   <div className="flex items-center space-x-2">
-                    <Download className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700" />
+                    <Download className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white" />
                     <span className="whitespace-nowrap">Slayt {activeSlide + 1}'i İndir</span>
                   </div>
-                  <span className="text-[10px] text-slate-400 uppercase font-sans">PNG</span>
+                  <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase font-sans">PNG</span>
                 </button>
 
-                <div className="h-px bg-slate-100 my-1" />
+                <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
 
                 <button
                   type="button"
@@ -962,7 +962,7 @@ export function CarouselStudio({
                     setShowDownloadMenu(false);
                     handleDownloadAllSlides();
                   }}
-                  className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-mono text-blue-700 hover:text-white hover:bg-blue-600 transition-colors flex items-center justify-between font-semibold group cursor-pointer"
+                  className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-mono text-blue-700 dark:text-blue-400 hover:text-white hover:bg-blue-600 transition-colors flex items-center justify-between font-semibold group cursor-pointer"
                 >
                   <div className="flex items-center space-x-2">
                     <Download className="w-3.5 h-3.5" />
@@ -971,7 +971,7 @@ export function CarouselStudio({
                   <span className="text-[10px] uppercase font-sans opacity-80">({slideCount} PNG)</span>
                 </button>
 
-                <div className="h-px bg-slate-100 my-1" />
+                <div className="h-px bg-slate-100 dark:bg-slate-800 my-1" />
 
                 {/* Video Olarak İndir (Reel / MP4) */}
                 <button
@@ -981,14 +981,14 @@ export function CarouselStudio({
                     setShowDownloadMenu(false);
                     handleDownloadActiveSlideAsVideo();
                   }}
-                  className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-mono text-sky-700 hover:text-sky-900 hover:bg-sky-50 border border-transparent hover:border-sky-200 transition-colors flex items-center justify-between group cursor-pointer"
+                  className="w-full text-left px-3 py-2.5 rounded-lg text-xs font-mono text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white hover:bg-sky-50 dark:hover:bg-sky-950/60 border border-transparent hover:border-sky-200 dark:hover:border-sky-800 transition-colors flex items-center justify-between group cursor-pointer"
                   title="Slaytı 1080x1350 video (Reel / MP4) olarak dışa aktar"
                 >
                   <div className="flex items-center space-x-2">
-                    <Film className="w-3.5 h-3.5 text-sky-600" />
+                    <Film className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
                     <span className="whitespace-nowrap">Slaytı Video İndir</span>
                   </div>
-                  <span className="text-[10px] uppercase font-sans text-sky-700 font-bold bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">MP4 REEL</span>
+                  <span className="text-[10px] uppercase font-sans text-sky-700 dark:text-sky-300 font-bold bg-sky-50 dark:bg-sky-950/80 px-1.5 py-0.5 rounded border border-sky-200 dark:border-sky-800">MP4 REEL</span>
                 </button>
               </div>
             )}
@@ -1020,10 +1020,10 @@ export function CarouselStudio({
             <button
               type="button"
               onClick={onOpenMagazine}
-              className="px-3 py-2 rounded-lg border border-blue-200 bg-blue-50 hover:bg-blue-100 text-blue-700 hover:text-blue-900 text-xs font-mono font-bold transition-all flex items-center space-x-1.5 cursor-pointer shrink-0"
+              className="px-3 py-2 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 hover:text-blue-900 dark:hover:text-white text-xs font-mono font-bold transition-all flex items-center space-x-1.5 cursor-pointer shrink-0"
               title="Bu gönderiyi ve tüm arşivi 90'lar Editoryal Dergisi ve temiz fotoğraflar eşliğinde oku"
             >
-              <BookOpen className="w-3.5 h-3.5 text-blue-600" />
+              <BookOpen className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span className="hidden sm:inline">90'lar Dergisi</span>
             </button>
           )}
@@ -1031,7 +1031,7 @@ export function CarouselStudio({
       </div>
 
       {/* Slayt Seçici Sekmeler */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
           {Array.from({ length: slideCount }).map((_, idx) => {
             const media = getImageForSlide(idx);
@@ -1047,12 +1047,12 @@ export function CarouselStudio({
                 className={`h-8 px-3 rounded-lg text-xs font-mono transition-all flex items-center space-x-1.5 cursor-pointer ${
                   activeSlide === idx
                     ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/20'
-                    : 'bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-slate-200'
+                    : 'bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700'
                 }`}
               >
                 <span>{label}</span>
                 {isVid ? (
-                  <Video className={`w-3 h-3 ${activeSlide === idx ? 'text-white' : 'text-sky-600'}`} />
+                  <Video className={`w-3 h-3 ${activeSlide === idx ? 'text-white' : 'text-sky-600 dark:text-sky-400'}`} />
                 ) : media ? (
                   <span
                     className={`w-1.5 h-1.5 rounded-full ${
@@ -1068,7 +1068,7 @@ export function CarouselStudio({
             <button
               type="button"
               onClick={handleAddSlide}
-              className="h-8 px-2.5 rounded-lg text-xs font-mono border border-dashed border-slate-300 text-slate-500 hover:text-blue-700 hover:border-blue-400 hover:bg-blue-50 transition-all flex items-center space-x-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg text-xs font-mono border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 hover:border-blue-400 dark:hover:border-blue-500 hover:bg-blue-50 dark:hover:bg-blue-950/50 transition-all flex items-center space-x-1 cursor-pointer"
               title="Yeni slayt ekle (Maksimum 10 slayt)"
             >
               <Plus className="w-3.5 h-3.5" />
@@ -1082,7 +1082,7 @@ export function CarouselStudio({
             <button
               type="button"
               onClick={() => handleRemoveSlide(activeSlide)}
-              className="h-8 px-2.5 rounded-lg text-[11px] font-mono text-red-600 hover:text-red-700 hover:bg-red-50 border border-red-200 hover:border-red-300 transition-colors flex items-center space-x-1 cursor-pointer"
+              className="h-8 px-2.5 rounded-lg text-[11px] font-mono text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/50 border border-red-200 dark:border-red-800/70 hover:border-red-300 transition-colors flex items-center space-x-1 cursor-pointer"
               title={`Slayt ${activeSlide + 1}'i kaldır`}
             >
               <Trash2 className="w-3 h-3" />
@@ -1090,21 +1090,21 @@ export function CarouselStudio({
             </button>
           )}
 
-          <div className="flex items-center space-x-1 bg-slate-50 p-0.5 rounded-lg border border-slate-200">
+          <div className="flex items-center space-x-1 bg-slate-50 dark:bg-slate-800 p-0.5 rounded-lg border border-slate-200 dark:border-slate-700">
             <button
               type="button"
               onClick={() => setActiveSlide((prev) => Math.max(0, prev - 1))}
               disabled={activeSlide === 0}
-              className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-white disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
-            <span className="text-[11px] font-mono text-slate-600 px-1 font-semibold">{activeSlide + 1} / {slideCount}</span>
+            <span className="text-[11px] font-mono text-slate-600 dark:text-slate-300 px-1 font-semibold">{activeSlide + 1} / {slideCount}</span>
             <button
               type="button"
               onClick={() => setActiveSlide((prev) => Math.min(slideCount - 1, prev + 1))}
               disabled={activeSlide === slideCount - 1}
-              className="p-1 rounded text-slate-500 hover:text-slate-900 hover:bg-white disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="p-1 rounded text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white dark:hover:bg-slate-700 disabled:opacity-30 transition-colors cursor-pointer disabled:cursor-not-allowed"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -1116,12 +1116,12 @@ export function CarouselStudio({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
         
         {/* LEFT COLUMN: THE REAL WYSIWYG CANVAS */}
-        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-slate-100 p-3 sm:p-6 rounded-2xl border border-slate-200 overflow-x-auto">
+        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-950/70 p-3 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-x-auto">
           
           <div
             onPointerDown={handleCanvasPointerDown}
             style={{ touchAction: currentSettings.imageId ? 'none' : 'auto' }}
-            className={`relative shadow-xl shadow-slate-900/20 overflow-hidden rounded-md border border-slate-300 select-none shrink-0 ${
+            className={`relative shadow-xl shadow-slate-900/20 dark:shadow-black/60 overflow-hidden rounded-md border border-slate-300 dark:border-slate-700 select-none shrink-0 ${
               currentSettings.imageId ? (isDraggingMedia ? 'cursor-grabbing' : 'cursor-grab') : ''
             }`}
           >
@@ -1264,14 +1264,14 @@ export function CarouselStudio({
             })}
           </div>
 
-          <div className="text-[10px] font-mono text-slate-500 mt-3 flex items-center space-x-2">
+          <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 mt-3 flex items-center space-x-2">
             <span>Slayt {activeSlide + 1} / {slideCount}</span>
             <span>·</span>
             <span>Instagram 4:5 Portre (1080x1350)</span>
             {currentSettings.imageId && (
               <>
                 <span>·</span>
-                <span className="text-blue-600 font-medium flex items-center space-x-1">
+                <span className="text-blue-600 dark:text-blue-400 font-medium flex items-center space-x-1">
                   <Move className="w-2.5 h-2.5" />
                   <span>Sürükleyerek Kaydır</span>
                 </span>
@@ -1286,8 +1286,8 @@ export function CarouselStudio({
           {/* 1. Medya Havuzu / Tray (Foto & Video) */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <label className="text-xs font-mono uppercase tracking-wider text-slate-700 font-semibold flex items-center space-x-1.5">
-                <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+              <label className="text-xs font-mono uppercase tracking-wider text-slate-700 dark:text-slate-200 font-semibold flex items-center space-x-1.5">
+                <ImageIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                 <span>Medya Havuzu ({gallery.length})</span>
               </label>
               
@@ -1301,12 +1301,12 @@ export function CarouselStudio({
                   }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center space-x-1.5 border transition-all cursor-pointer ${
                     showMediaSearch
-                      ? 'bg-sky-50 border-sky-400 text-sky-700 font-bold shadow-sm'
-                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                      ? 'bg-sky-50 dark:bg-sky-950/70 border-sky-400 dark:border-sky-600 text-sky-700 dark:text-sky-300 font-bold shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title="Pexels, Google veya Pinterest üzerinde konuya uygun video ve fotoğraf ara"
                 >
-                  <Video className="w-3 h-3 text-sky-600" />
+                  <Video className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                   <span>Video / Görsel Ara</span>
                 </button>
 
@@ -1319,12 +1319,12 @@ export function CarouselStudio({
                   }}
                   className={`px-2.5 py-1 rounded-lg text-[10px] font-mono flex items-center space-x-1.5 border transition-all cursor-pointer ${
                     showUrlInput
-                      ? 'bg-blue-50 border-blue-500 text-blue-700 font-bold shadow-sm'
-                      : 'bg-slate-50 hover:bg-slate-100 border-slate-200 text-slate-600 hover:text-slate-900'
+                      ? 'bg-blue-50 dark:bg-blue-950/70 border-blue-500 text-blue-700 dark:text-blue-300 font-bold shadow-sm'
+                      : 'bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                   }`}
                   title="Görsel veya video linki yapıştırarak doğrudan indir"
                 >
-                  <LinkIcon className="w-3 h-3 text-blue-600" />
+                  <LinkIcon className="w-3 h-3 text-blue-600 dark:text-blue-400" />
                   <span>URL ile Ekle</span>
                 </button>
               </div>
@@ -1332,16 +1332,16 @@ export function CarouselStudio({
 
             {/* Video & Görsel Arama Çekmecesi */}
             {showMediaSearch && (
-              <div className="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200 space-y-3 animate-fadeIn shadow-sm">
+              <div className="p-3.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/35 border border-sky-200 dark:border-sky-800/80 space-y-3 animate-fadeIn shadow-sm">
                 <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="flex items-center space-x-1.5 text-sky-700 font-semibold">
+                  <span className="flex items-center space-x-1.5 text-sky-700 dark:text-sky-300 font-semibold">
                     <Video className="w-3.5 h-3.5" />
                     <span>Arşiv Video & Görsel Arama</span>
                   </span>
                   <button
                     type="button"
                     onClick={() => setShowMediaSearch(false)}
-                    className="text-slate-400 hover:text-slate-700 text-xs font-mono p-0.5 cursor-pointer"
+                    className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs font-mono p-0.5 cursor-pointer"
                   >
                     ✕
                   </button>
@@ -1361,11 +1361,11 @@ export function CarouselStudio({
                           {pQueries.map((q, idx) => (
                             <div
                               key={idx}
-                              className="flex items-center justify-between gap-2 bg-white border border-slate-200 rounded-lg p-2 text-xs font-mono text-slate-700"
+                              className="flex items-center justify-between gap-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs font-mono text-slate-700 dark:text-slate-200"
                             >
                               <div className="min-w-0 flex items-center gap-1.5">
                                 {pQueries.length > 1 && (
-                                  <span className="text-[9px] uppercase text-blue-700 font-semibold shrink-0">
+                                  <span className="text-[9px] uppercase text-blue-700 dark:text-blue-400 font-semibold shrink-0">
                                     {labels[idx] || `#${idx + 1}`}
                                   </span>
                                 )}
@@ -1381,7 +1381,7 @@ export function CarouselStudio({
                                       setTimeout(() => setUndoToast(null), 1500);
                                     } catch {}
                                   }}
-                                  className="text-[10px] text-slate-500 hover:text-blue-700 cursor-pointer"
+                                  className="text-[10px] text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 cursor-pointer"
                                 >
                                   Kopyala
                                 </button>
@@ -1389,7 +1389,7 @@ export function CarouselStudio({
                                   href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-[10px] text-rose-600 hover:underline flex items-center gap-0.5 font-medium"
+                                  className="text-[10px] text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-0.5 font-medium"
                                   title={`Pinterest'te ara: ${q}`}
                                 >
                                   <span>Pinterest</span>
@@ -1402,8 +1402,8 @@ export function CarouselStudio({
                       )}
 
                       <div className="space-y-1.5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center space-x-1">
-                          <Film className="w-3 h-3 text-sky-600" />
+                        <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+                          <Film className="w-3 h-3 text-sky-600 dark:text-sky-400" />
                           <span>Video Arama (B-Roll{post?.videoQuery ? `: ${videoQ}` : ''}):</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -1411,7 +1411,7 @@ export function CarouselStudio({
                             href={`https://www.pexels.com/search/videos/${encodeURIComponent(videoQ)}/`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1 rounded bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            className="px-2.5 py-1 rounded bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
                             title={`Pexels üzerinde ara: ${videoQ}`}
                           >
                             <span>Pexels Video</span>
@@ -1421,7 +1421,7 @@ export function CarouselStudio({
                             href={`https://www.google.com/search?tbm=vid&q=${encodeURIComponent(primaryQ)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1 rounded bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-700 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            className="px-2.5 py-1 rounded bg-indigo-50 dark:bg-indigo-950/50 hover:bg-indigo-100 dark:hover:bg-indigo-950/80 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
                             title={`Google Videolarda ara: ${primaryQ}`}
                           >
                             <span>Google Video</span>
@@ -1431,7 +1431,7 @@ export function CarouselStudio({
                             href={`https://pixabay.com/videos/search/${encodeURIComponent(videoQ)}/`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1 rounded bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            className="px-2.5 py-1 rounded bg-amber-50 dark:bg-amber-950/50 hover:bg-amber-100 dark:hover:bg-amber-950/80 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
                             title={`Pixabay üzerinde ara: ${videoQ}`}
                           >
                             <span>Pixabay Video</span>
@@ -1440,9 +1440,9 @@ export function CarouselStudio({
                         </div>
                       </div>
 
-                      <div className="space-y-1.5 pt-1 border-t border-sky-200/70">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase tracking-wider flex items-center space-x-1">
-                          <ImageIcon className="w-3.5 h-3.5 text-blue-600" />
+                      <div className="space-y-1.5 pt-1 border-t border-sky-200/70 dark:border-sky-800/60">
+                        <div className="text-[10px] font-mono text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center space-x-1">
+                          <ImageIcon className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                           <span>Fotoğraf & Arşiv Arama:</span>
                         </div>
                         <div className="flex flex-wrap gap-1.5">
@@ -1450,7 +1450,7 @@ export function CarouselStudio({
                             href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(primaryQ)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1 rounded bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            className="px-2.5 py-1 rounded bg-rose-50 dark:bg-rose-950/50 hover:bg-rose-100 dark:hover:bg-rose-950/80 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
                           >
                             <span>Pinterest</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1459,7 +1459,7 @@ export function CarouselStudio({
                             href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(primaryQ)}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[11px] font-mono flex items-center space-x-1 transition-colors"
+                            className="px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 text-[11px] font-mono flex items-center space-x-1 transition-colors"
                           >
                             <span>Google Görseller</span>
                             <ExternalLink className="w-3 h-3" />
@@ -1470,7 +1470,7 @@ export function CarouselStudio({
                   );
                 })()}
 
-                <p className="text-[10px] text-slate-600 font-sans leading-relaxed">
+                <p className="text-[10px] text-slate-600 dark:text-slate-300 font-sans leading-relaxed">
                   💡 İndirdiğiniz video veya görsel dosyasını doğrudan bu alana sürükleyip bırakabilir ya da linkini <strong>"URL ile Ekle"</strong> kutusuna yapıştırabilirsiniz.
                 </p>
               </div>
@@ -1478,9 +1478,9 @@ export function CarouselStudio({
 
             {/* URL İndirme Çekmecesi (Pinterest, Web, Video) */}
             {showUrlInput && (
-              <div className="p-3 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 animate-fadeIn shadow-sm">
-                <div className="flex items-center justify-between text-[11px] font-mono text-slate-700">
-                  <span className="flex items-center space-x-1.5 text-blue-700 font-semibold">
+              <div className="p-3 rounded-xl bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800/80 space-y-2 animate-fadeIn shadow-sm">
+                <div className="flex items-center justify-between text-[11px] font-mono text-slate-700 dark:text-slate-200">
+                  <span className="flex items-center space-x-1.5 text-blue-700 dark:text-blue-300 font-semibold">
                     <Globe className="w-3.5 h-3.5" />
                     <span>Görsel veya Video URL'si İndir</span>
                   </span>
@@ -1490,7 +1490,7 @@ export function CarouselStudio({
                       setShowUrlInput(false);
                       setUrlError(null);
                     }}
-                    className="text-slate-400 hover:text-slate-700 text-xs font-mono p-0.5 cursor-pointer"
+                    className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs font-mono p-0.5 cursor-pointer"
                   >
                     ✕
                   </button>
@@ -1503,13 +1503,13 @@ export function CarouselStudio({
                     onChange={(e) => setInputUrl(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleImportFromUrl()}
                     placeholder="https://i.pinimg.com/... veya https://..."
-                    className="flex-1 bg-white border border-slate-200 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 font-mono"
+                    className="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500 font-mono"
                   />
                   <button
                     type="button"
                     disabled={isDownloadingUrl || !inputUrl.trim()}
                     onClick={() => handleImportFromUrl()}
-                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs font-mono transition-all disabled:opacity-40 flex items-center space-x-1 shrink-0 cursor-pointer shadow-sm"
+                    className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 dark:hover:bg-blue-500 text-white font-semibold text-xs font-mono transition-all disabled:opacity-40 flex items-center space-x-1 shrink-0 cursor-pointer shadow-sm"
                   >
                     {isDownloadingUrl ? (
                       <>
@@ -1523,13 +1523,13 @@ export function CarouselStudio({
                 </div>
 
                 {urlError && (
-                  <div className="text-[10px] text-red-700 font-mono bg-red-50 p-1.5 rounded border border-red-200">
+                  <div className="text-[10px] text-red-700 dark:text-red-300 font-mono bg-red-50 dark:bg-red-950/50 p-1.5 rounded border border-red-200 dark:border-red-800/80">
                     {urlError}
                   </div>
                 )}
 
-                <p className="text-[10px] text-slate-600 font-sans leading-relaxed pt-0.5">
-                  💡 <strong>En Pratik Yol:</strong> Pinterest veya Google Görseller'de beğendiğiniz görsele sağ tıklayıp <em>"Resmi Kopyala"</em> dedikten sonra doğrudan bu sayfada <kbd className="bg-white border border-slate-200 px-1 py-0.5 rounded text-[9px] font-mono text-blue-700">Ctrl + V</kbd> yaparsanız indirme linkine gerek kalmadan anında eklenir!
+                <p className="text-[10px] text-slate-600 dark:text-slate-300 font-sans leading-relaxed pt-0.5">
+                  💡 <strong>En Pratik Yol:</strong> Pinterest veya Google Görseller'de beğendiğiniz görsele sağ tıklayıp <em>"Resmi Kopyala"</em> dedikten sonra doğrudan bu sayfada <kbd className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1 py-0.5 rounded text-[9px] font-mono text-blue-700 dark:text-blue-300">Ctrl + V</kbd> yaparsanız indirme linkine gerek kalmadan anında eklenir!
                 </p>
               </div>
             )}
@@ -1552,12 +1552,12 @@ export function CarouselStudio({
                 onClick={() => handleAssignImage(null)}
                 className={`h-20 rounded-xl border flex flex-col items-center justify-center text-[10px] font-mono transition-all cursor-pointer ${
                   !currentSettings.imageId
-                    ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold ring-1 ring-blue-600/25'
-                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:border-slate-300'
+                    ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold ring-1 ring-blue-600/25 dark:ring-blue-500/35'
+                    : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-slate-300 dark:hover:border-slate-600'
                 }`}
               >
                 <span>Sade</span>
-                <span className="text-[9px] text-slate-400">(Siyah)</span>
+                <span className="text-[9px] text-slate-400 dark:text-slate-500">(Siyah)</span>
               </button>
 
               {gallery.map((media) => {
@@ -1569,8 +1569,8 @@ export function CarouselStudio({
                     onClick={() => handleAssignImage(media.id)}
                     className={`relative h-20 rounded-xl border overflow-hidden cursor-pointer group transition-all ${
                       isAssigned
-                        ? 'border-blue-600 ring-2 ring-blue-600 shadow-sm'
-                        : 'border-slate-200 opacity-85 hover:opacity-100 hover:border-blue-400'
+                        ? 'border-blue-600 dark:border-blue-500 ring-2 ring-blue-600 dark:ring-blue-500 shadow-sm'
+                        : 'border-slate-200 dark:border-slate-700 opacity-85 hover:opacity-100 hover:border-blue-400'
                     }`}
                   >
                     {isVid ? (
@@ -1608,23 +1608,23 @@ export function CarouselStudio({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="h-20 rounded-xl border border-dashed border-slate-300 hover:border-blue-500 hover:bg-blue-50/60 text-slate-500 hover:text-blue-700 flex flex-col items-center justify-center text-[10px] font-mono transition-all space-y-0.5 cursor-pointer"
+                className="h-20 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 flex flex-col items-center justify-center text-[10px] font-mono transition-all space-y-0.5 cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 <span>+ Medya</span>
-                <span className="text-[8px] text-slate-400">Foto / Video</span>
+                <span className="text-[8px] text-slate-400 dark:text-slate-500">Foto / Video</span>
               </button>
             </div>
 
-            <p className="text-[10px] text-slate-500 font-mono">
-              İpucu: Fotoğraf veya MP4 / WebM video yükleyebilir, doğrudan <kbd className="bg-slate-100 border border-slate-200 px-1 py-0.5 rounded text-[9px] text-slate-700">Ctrl+V</kbd> ile de yapıştırabilirsiniz.
+            <p className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+              İpucu: Fotoğraf veya MP4 / WebM video yükleyebilir, doğrudan <kbd className="bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-1 py-0.5 rounded text-[9px] text-slate-700 dark:text-slate-200">Ctrl+V</kbd> ile de yapıştırabilirsiniz.
             </p>
           </div>
 
           {/* Tipografi & Yazı Tipi Seçici */}
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-            <div className="flex items-center space-x-1.5 text-xs font-mono uppercase text-blue-700 font-semibold">
-              <Type className="w-3.5 h-3.5 text-blue-600" />
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-2.5">
+            <div className="flex items-center space-x-1.5 text-xs font-mono uppercase text-blue-700 dark:text-blue-400 font-semibold">
+              <Type className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>Tipografi & Yazı Tipi</span>
             </div>
 
@@ -1643,8 +1643,8 @@ export function CarouselStudio({
                     }}
                     className={`h-14 rounded-xl border flex flex-col items-center justify-center p-1 transition-all cursor-pointer select-none ${
                       isSelected
-                        ? 'border-blue-600 bg-blue-50 text-blue-700 font-bold ring-1 ring-blue-600/30 shadow-xs'
-                        : 'border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:border-blue-300'
+                        ? 'border-blue-600 dark:border-blue-500 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 font-bold ring-1 ring-blue-600/30 dark:ring-blue-500/40 shadow-xs'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-blue-300 dark:hover:border-blue-500/70'
                     }`}
                     title={`${f.name} - ${f.label}`}
                   >
@@ -1661,9 +1661,9 @@ export function CarouselStudio({
           </div>
 
           {/* 2. Aktif Slayt Ayarları */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-mono uppercase text-blue-700 font-semibold">
+              <span className="text-xs font-mono uppercase text-blue-700 dark:text-blue-400 font-semibold">
                 Slayt {activeSlide + 1} Mizanpaj Ayarları
               </span>
               
@@ -1672,8 +1672,8 @@ export function CarouselStudio({
                 onClick={() => handleUpdateSlideProperty('showText', !currentSettings.showText)}
                 className={`px-2 py-0.5 rounded text-[10px] font-mono border transition-all cursor-pointer ${
                   currentSettings.showText
-                    ? 'border-blue-200 text-blue-700 bg-blue-50 font-medium'
-                    : 'border-slate-200 bg-white text-slate-500'
+                    ? 'border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 font-medium'
+                    : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400'
                 }`}
               >
                 {currentSettings.showText ? 'Metin Açık' : 'Yalnızca Medya'}
@@ -1686,15 +1686,15 @@ export function CarouselStudio({
               const isVid = currentMedia && (currentMedia.type === 'video' || currentMedia.dataUrl?.startsWith('data:video'));
               if (!isVid) return null;
               return (
-                <div className="p-2.5 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-between text-xs font-mono">
-                  <div className="flex items-center space-x-2 text-sky-800">
-                    <Video className="w-4 h-4 text-sky-600 shrink-0" />
+                <div className="p-2.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800 flex items-center justify-between text-xs font-mono">
+                  <div className="flex items-center space-x-2 text-sky-800 dark:text-sky-300">
+                    <Video className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
                     <span className="text-[11px]">Video Slayt (Sonsuz Döngü)</span>
                   </div>
                   <a
                     href={currentMedia.dataUrl}
                     download={currentMedia.name || `Slayt_${activeSlide + 1}_video.mp4`}
-                    className="px-2 py-1 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-700 text-[10px] flex items-center space-x-1 transition-colors"
+                    className="px-2 py-1 rounded bg-white dark:bg-slate-900 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-700 text-sky-700 dark:text-sky-300 text-[10px] flex items-center space-x-1 transition-colors"
                   >
                     <Download className="w-3 h-3" />
                     <span>Videoyu İndir</span>
@@ -1705,13 +1705,13 @@ export function CarouselStudio({
 
             {/* Metin Dikey İnce Ayarı */}
             {currentSettings.showText && (
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5">
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-700 flex items-center space-x-1.5">
-                    <MoveVertical className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
+                    <MoveVertical className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Dikey Metin Konumu</span>
                   </span>
-                  <span className="text-blue-700 font-bold">
+                  <span className="text-blue-700 dark:text-blue-400 font-bold">
                     {currentSettings.textOffsetY > 0
                       ? `+${currentSettings.textOffsetY}px`
                       : currentSettings.textOffsetY < 0
@@ -1727,12 +1727,12 @@ export function CarouselStudio({
                   onChange={(e) => handleUpdateSlideProperty('textOffsetY', Number(e.target.value))}
                   className="w-full accent-blue-600 cursor-pointer"
                 />
-                <div className="flex justify-between items-center text-[9px] font-mono text-slate-400 pt-0.5">
+                <div className="flex justify-between items-center text-[9px] font-mono text-slate-400 dark:text-slate-500 pt-0.5">
                   <span>&uarr; Yukarı (-70px)</span>
                   <button
                     type="button"
                     onClick={() => handleUpdateSlideProperty('textOffsetY', 0)}
-                    className="text-slate-500 hover:text-blue-700 flex items-center space-x-0.5 cursor-pointer"
+                    className="text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center space-x-0.5 cursor-pointer"
                     title="Standart Alt Konum"
                   >
                     <RotateCcw className="w-2.5 h-2.5" />
@@ -1745,27 +1745,27 @@ export function CarouselStudio({
 
             {/* Slayt Metni Düzenleme (2-3 Satırlık Vurucu Cümle) */}
             {currentSettings.showText && activeSlide > 0 && (
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5">
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-mono">
-                  <span className="text-slate-700 flex items-center space-x-1.5">
-                    <Edit3 className="w-3.5 h-3.5 text-blue-600" />
+                  <span className="text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
+                    <Edit3 className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                     <span>Slayt Metni (2-3 Satır)</span>
                   </span>
                   <div className="flex items-center space-x-2">
                     <button
                       type="button"
                       onClick={() => handleRefreshSingleQuote(activeSlide)}
-                      className="text-[9px] text-blue-600 hover:underline flex items-center space-x-0.5 cursor-pointer font-medium"
+                      className="text-[9px] text-blue-600 dark:text-blue-400 hover:underline flex items-center space-x-0.5 cursor-pointer font-medium"
                       title="Bu slaytın metnini hikayeden tam cümle olarak yeniden çek"
                     >
-                      <Sparkles className="w-2.5 h-2.5 text-blue-600" />
+                      <Sparkles className="w-2.5 h-2.5 text-blue-600 dark:text-blue-400" />
                       <span>Metinden Yenile</span>
                     </button>
                     {currentSettings.customQuote !== null && currentSettings.customQuote !== undefined && (
                       <button
                         type="button"
                         onClick={() => handleUpdateSlideProperty('customQuote', null)}
-                        className="text-[9px] text-slate-500 hover:text-blue-700 flex items-center space-x-0.5 cursor-pointer"
+                        className="text-[9px] text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center space-x-0.5 cursor-pointer"
                         title="Yapay zekanın orijinal metnine geri dön"
                       >
                         <RotateCcw className="w-2.5 h-2.5" />
@@ -1779,9 +1779,9 @@ export function CarouselStudio({
                   value={currentSettings.customQuote ?? getQuoteForSlide(activeSlide)}
                   onChange={(e) => handleUpdateSlideProperty('customQuote', e.target.value)}
                   placeholder="2-3 satırlık vurucu bir editoryal tespit girin..."
-                  className={`w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 ${activeFontClass} italic`}
+                  className={`w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-2 text-xs text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:bg-white dark:focus:bg-slate-800 focus:border-blue-500 ${activeFontClass} italic`}
                 />
-                <div className="flex justify-between items-center text-[9px] font-mono text-slate-400">
+                <div className="flex justify-between items-center text-[9px] font-mono text-slate-400 dark:text-slate-500">
                   <span>En net okuma için 10-15 kelimelik tek cümle</span>
                   <span>
                     {(currentSettings.customQuote ?? getQuoteForSlide(activeSlide)).split(/\s+/).filter(Boolean).length} kelime
@@ -1792,14 +1792,14 @@ export function CarouselStudio({
 
             {/* Siyah Karartma Filtresi: Aç / Kapat & Ayar (Tüm sayfalarda kontrol edilebilir) */}
             {currentSettings.imageId && (
-              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-2">
+              <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-2">
-                    <span className="text-[11px] font-mono text-slate-700">Siyah Karartma (Vignette)</span>
+                    <span className="text-[11px] font-mono text-slate-700 dark:text-slate-200">Siyah Karartma (Vignette)</span>
                     <span className={`text-[9px] font-mono px-1.5 py-0.2 rounded border ${
                       (currentSettings.vignette ?? 75) > 0 
-                        ? 'text-emerald-700 border-emerald-200 bg-emerald-50' 
-                        : 'text-slate-500 border-slate-200 bg-slate-50'
+                        ? 'text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50' 
+                        : 'text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800'
                     }`}>
                       {(currentSettings.vignette ?? 75) > 0 ? `%${currentSettings.vignette} Açık` : 'Kapalı (Net Fotoğraf)'}
                     </span>
@@ -1810,8 +1810,8 @@ export function CarouselStudio({
                     onClick={() => handleUpdateSlideProperty('vignette', (currentSettings.vignette ?? 75) > 0 ? 0 : 75)}
                     className={`px-2 py-0.5 rounded text-[10px] font-mono border transition-all cursor-pointer ${
                       (currentSettings.vignette ?? 75) > 0
-                        ? 'border-blue-200 text-blue-700 bg-blue-50 hover:bg-blue-100'
-                        : 'border-slate-200 text-slate-600 hover:text-slate-900 bg-slate-50'
+                        ? 'border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60'
+                        : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-slate-50 dark:bg-slate-800'
                     }`}
                   >
                     {(currentSettings.vignette ?? 75) > 0 ? 'Filtreyi Kaldır' : 'Filtreyi Aç'}
@@ -1828,7 +1828,7 @@ export function CarouselStudio({
                       onChange={(e) => handleUpdateSlideProperty('vignette', Number(e.target.value))}
                       className="w-full accent-blue-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[9px] font-mono text-slate-400">
+                    <div className="flex justify-between text-[9px] font-mono text-slate-400 dark:text-slate-500">
                       <span>Hafif (%10)</span>
                       <span>Koyu (%95)</span>
                     </div>
@@ -1842,10 +1842,10 @@ export function CarouselStudio({
               <>
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <label className="text-[11px] font-mono text-slate-600">
+                    <label className="text-[11px] font-mono text-slate-600 dark:text-slate-300">
                       Renk & Film Filtresi
                     </label>
-                    <span className="text-[10px] font-mono text-blue-700 font-semibold">
+                    <span className="text-[10px] font-mono text-blue-700 dark:text-blue-400 font-semibold">
                       {FILTERS.find((f) => f.id === (currentSettings.filter || 'none'))?.name}
                     </span>
                   </div>
@@ -1860,7 +1860,7 @@ export function CarouselStudio({
                           className={`py-1.5 px-1 rounded text-[9px] font-mono truncate transition-all text-center cursor-pointer ${
                             isSelected
                               ? 'bg-blue-600 text-white font-bold shadow-xs'
-                              : 'bg-white border border-slate-200 text-slate-600 hover:text-slate-900 hover:border-blue-300'
+                              : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:border-blue-300 dark:hover:border-blue-500/70'
                           }`}
                         >
                           {f.name}
@@ -1871,9 +1871,9 @@ export function CarouselStudio({
                 </div>
 
                 <div>
-                  <div className="flex justify-between text-[10px] font-mono text-slate-600 mb-1">
+                  <div className="flex justify-between text-[10px] font-mono text-slate-600 dark:text-slate-300 mb-1">
                     <span>Fotoğraf Yakınlaştırma (Zoom)</span>
-                    <span className="text-blue-700 font-semibold">%{currentSettings.zoom}</span>
+                    <span className="text-blue-700 dark:text-blue-400 font-semibold">%{currentSettings.zoom}</span>
                   </div>
                   <input
                     type="range"
@@ -1886,10 +1886,10 @@ export function CarouselStudio({
                 </div>
 
                 {/* Görsel / Video Konumlandırma (Kaydır: Sağa / Sola / Yukarı / Aşağı) */}
-                <div className="p-3 rounded-xl bg-white border border-slate-200 space-y-3">
+                <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-mono text-slate-700 flex items-center space-x-1.5 font-semibold">
-                      <Move className="w-3.5 h-3.5 text-blue-600" />
+                    <span className="text-[11px] font-mono text-slate-700 dark:text-slate-200 flex items-center space-x-1.5 font-semibold">
+                      <Move className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       <span>Görsel Konumu (Kaydır)</span>
                     </span>
                     <button
@@ -1906,7 +1906,7 @@ export function CarouselStudio({
                         onUpdateSlideSettings(updated);
                         pushStateToHistory(updated, gallery);
                       }}
-                      className="text-[9px] font-mono text-slate-500 hover:text-blue-700 flex items-center space-x-1 transition-colors cursor-pointer"
+                      className="text-[9px] font-mono text-slate-500 dark:text-slate-400 hover:text-blue-700 dark:hover:text-blue-300 flex items-center space-x-1 transition-colors cursor-pointer"
                       title="Görseli merkeze al"
                     >
                       <RotateCcw className="w-2.5 h-2.5" />
@@ -1921,20 +1921,20 @@ export function CarouselStudio({
                       <button
                         type="button"
                         onClick={() => handleNudge(0, -15)}
-                        className="p-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 flex items-center justify-center border border-slate-200 hover:border-blue-300 text-xs active:scale-95 transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 text-xs active:scale-95 transition-all cursor-pointer"
                         title="Yukarı Kaydır"
                       >
-                        <ChevronUp className="w-3.5 h-3.5 text-blue-600" />
+                        <ChevronUp className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
                       <div />
 
                       <button
                         type="button"
                         onClick={() => handleNudge(-15, 0)}
-                        className="p-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 flex items-center justify-center border border-slate-200 hover:border-blue-300 text-xs active:scale-95 transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 text-xs active:scale-95 transition-all cursor-pointer"
                         title="Sola Kaydır"
                       >
-                        <ChevronLeft className="w-3.5 h-3.5 text-blue-600" />
+                        <ChevronLeft className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
                       <button
                         type="button"
@@ -1950,7 +1950,7 @@ export function CarouselStudio({
                           onUpdateSlideSettings(updated);
                           pushStateToHistory(updated, gallery);
                         }}
-                        className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-700 flex items-center justify-center border border-blue-200 text-[10px] font-mono active:scale-95 transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-600 hover:text-white text-blue-700 dark:text-blue-300 flex items-center justify-center border border-blue-200 dark:border-blue-800 text-[10px] font-mono active:scale-95 transition-all cursor-pointer"
                         title="Ortala"
                       >
                         ●
@@ -1958,31 +1958,31 @@ export function CarouselStudio({
                       <button
                         type="button"
                         onClick={() => handleNudge(15, 0)}
-                        className="p-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 flex items-center justify-center border border-slate-200 hover:border-blue-300 text-xs active:scale-95 transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 text-xs active:scale-95 transition-all cursor-pointer"
                         title="Sağa Kaydır"
                       >
-                        <ChevronRight className="w-3.5 h-3.5 text-blue-600" />
+                        <ChevronRight className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
 
                       <div />
                       <button
                         type="button"
                         onClick={() => handleNudge(0, 15)}
-                        className="p-1.5 rounded-lg bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-blue-700 flex items-center justify-center border border-slate-200 hover:border-blue-300 text-xs active:scale-95 transition-all cursor-pointer"
+                        className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-600 dark:text-slate-300 hover:text-blue-700 dark:hover:text-blue-300 flex items-center justify-center border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 text-xs active:scale-95 transition-all cursor-pointer"
                         title="Aşağı Kaydır"
                       >
-                        <ChevronDown className="w-3.5 h-3.5 text-blue-600" />
+                        <ChevronDown className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       </button>
                       <div />
                     </div>
                   </div>
 
                   {/* Hassas Sürgüler */}
-                  <div className="space-y-2 pt-1 border-t border-slate-100">
+                  <div className="space-y-2 pt-1 border-t border-slate-100 dark:border-slate-800">
                     <div>
-                      <div className="flex justify-between text-[10px] font-mono text-slate-500 mb-0.5">
+                      <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 mb-0.5">
                         <span>Yatay Konum (X)</span>
-                        <span className="text-blue-700 font-bold">
+                        <span className="text-blue-700 dark:text-blue-400 font-bold">
                           {(currentSettings.offsetX || 0) > 0 ? `+${currentSettings.offsetX}px (Sağ)` : (currentSettings.offsetX || 0) < 0 ? `${currentSettings.offsetX}px (Sol)` : '0px'}
                         </span>
                       </div>
@@ -1997,9 +1997,9 @@ export function CarouselStudio({
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-[10px] font-mono text-slate-500 mb-0.5">
+                      <div className="flex justify-between text-[10px] font-mono text-slate-500 dark:text-slate-400 mb-0.5">
                         <span>Dikey Konum (Y)</span>
-                        <span className="text-blue-700 font-bold">
+                        <span className="text-blue-700 dark:text-blue-400 font-bold">
                           {(currentSettings.offsetY || 0) > 0 ? `+${currentSettings.offsetY}px (Aşağı)` : (currentSettings.offsetY || 0) < 0 ? `${currentSettings.offsetY}px (Yukarı)` : '0px'}
                         </span>
                       </div>
@@ -2014,8 +2014,8 @@ export function CarouselStudio({
                     </div>
                   </div>
 
-                  <p className="text-[9px] font-mono text-slate-400 text-center">
-                    Görseli soldaki önizleme üzerinden <strong className="text-slate-600">mouse ile sürükleyerek</strong> de serbestçe kaydırabilirsiniz.
+                  <p className="text-[9px] font-mono text-slate-400 dark:text-slate-500 text-center">
+                    Görseli soldaki önizleme üzerinden <strong className="text-slate-600 dark:text-slate-300">mouse ile sürükleyerek</strong> de serbestçe kaydırabilirsiniz.
                   </p>
                 </div>
               </>
@@ -2024,9 +2024,9 @@ export function CarouselStudio({
           </div>
 
           {/* Hızlı Kısayol Bilgisi */}
-          <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-[10px] font-mono text-slate-500 flex items-center justify-between">
-            <span>Geri Alma: <kbd className="text-blue-700 font-bold">Ctrl + Z</kbd></span>
-            <span>İleri Alma: <kbd className="text-blue-700 font-bold">Ctrl + Y</kbd></span>
+          <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 text-[10px] font-mono text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <span>Geri Alma: <kbd className="text-blue-700 dark:text-blue-400 font-bold">Ctrl + Z</kbd></span>
+            <span>İleri Alma: <kbd className="text-blue-700 dark:text-blue-400 font-bold">Ctrl + Y</kbd></span>
           </div>
 
         </div>
