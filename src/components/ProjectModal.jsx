@@ -239,20 +239,25 @@ export function ProjectModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-3xl max-h-[90vh] bg-[#121319] border border-white/10 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/45 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
+      <div className="relative w-full max-w-3xl max-h-[90vh] bg-white border border-slate-200 rounded-2xl shadow-2xl shadow-slate-900/15 flex flex-col overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-white/10 bg-white/[0.02]">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 bg-slate-50/70">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 rounded-lg bg-[#e6c280]/20 border border-[#e6c280]/30 flex items-center justify-center text-[#e6c280]">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
               <Layers className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-serif text-base font-bold text-white tracking-wide">
+              <h3 className="font-serif text-base font-bold text-slate-900 tracking-wide">
                 {view === 'list' ? 'Post Creator Projeleri' : view === 'create' ? 'Yeni Proje Oluştur' : 'Projeyi Düzenle'}
               </h3>
-              <p className="text-[11px] font-mono text-neutral-400">
+              <p className="text-[11px] font-mono text-slate-500">
                 {view === 'list'
                   ? 'Farklı konseptlerde içerik stüdyoları arasında geçiş yapın veya yenisini ekleyin'
                   : 'Kategorileri, filtreleri ve yayıncılık üslubunu belirleyin'}
@@ -263,7 +268,7 @@ export function ProjectModal({
             type="button"
             onClick={handleClose}
             aria-label="Proje penceresini kapat"
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors"
+            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-200/70 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -276,13 +281,13 @@ export function ProjectModal({
               
               {/* Top Action Bar */}
               <div className="flex items-center justify-between">
-                <span className="text-xs font-mono uppercase tracking-wider text-neutral-400">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold">
                   Mevcut Projeler ({projects.length})
                 </span>
                 <button
                   type="button"
                   onClick={() => handleStartCreate(null)}
-                  className="px-3 py-1.5 rounded-lg bg-[#e6c280] text-black font-semibold font-mono text-xs flex items-center space-x-1.5 hover:bg-[#d4b06e] transition-all shadow-md"
+                  className="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold font-mono text-xs flex items-center space-x-1.5 hover:bg-blue-700 transition-all shadow-sm shadow-blue-600/20 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Yeni Proje Oluştur</span>
@@ -300,20 +305,13 @@ export function ProjectModal({
                       key={proj.id}
                       className={`p-4 rounded-xl border transition-all text-left flex flex-col justify-between relative group ${
                         isActive
-                          ? 'border-[#e6c280] bg-[#e6c280]/10 shadow-[0_0_20px_rgba(230,194,128,0.15)] ring-1 ring-[#e6c280]/30'
-                          : 'border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.04]'
+                          ? 'border-blue-600 bg-blue-50/70 shadow-sm ring-1 ring-blue-600/25'
+                          : 'border-slate-200 bg-white hover:border-blue-300 hover:bg-slate-50/70'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <span
-                            className="text-[9px] font-mono px-2 py-0.5 rounded border font-semibold tracking-wider uppercase"
-                            style={{
-                              borderColor: `${proj.accentColor || '#e6c280'}40`,
-                              backgroundColor: `${proj.accentColor || '#e6c280'}15`,
-                              color: proj.accentColor || '#e6c280'
-                            }}
-                          >
+                          <span className="text-[9px] font-mono px-2 py-0.5 rounded border border-blue-200 bg-blue-50 text-blue-700 font-semibold tracking-wider uppercase">
                             {proj.badge || proj.shortCode}
                           </span>
                           
@@ -325,7 +323,7 @@ export function ProjectModal({
                                 handleStartCreate(proj);
                               }}
                               title="Bu projeyi şablon olarak çoğalt"
-                              className="p-1 rounded text-neutral-400 hover:text-white hover:bg-white/10 text-xs"
+                              className="p-1 rounded text-slate-400 hover:text-slate-800 hover:bg-slate-100 text-xs cursor-pointer"
                             >
                               <Copy className="w-3.5 h-3.5" />
                             </button>
@@ -336,7 +334,7 @@ export function ProjectModal({
                                 handleStartEdit(proj);
                               }}
                               title="Projeyi düzenle"
-                              className="p-1 rounded text-neutral-400 hover:text-[#e6c280] hover:bg-white/10 text-xs"
+                              className="p-1 rounded text-slate-400 hover:text-blue-700 hover:bg-blue-50 text-xs cursor-pointer"
                             >
                               <Edit3 className="w-3.5 h-3.5" />
                             </button>
@@ -357,7 +355,7 @@ export function ProjectModal({
                                   }
                                 }}
                                 title="Projeyi sil"
-                                className="p-1 rounded text-neutral-400 hover:text-red-400 hover:bg-red-500/10 text-xs"
+                                className="p-1 rounded text-slate-400 hover:text-red-600 hover:bg-red-50 text-xs cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>
@@ -365,15 +363,15 @@ export function ProjectModal({
                           </div>
                         </div>
 
-                        <h4 className="font-serif font-bold text-base text-white tracking-wide mb-1 flex items-center space-x-2">
+                        <h4 className="font-serif font-bold text-base text-slate-900 tracking-wide mb-1 flex items-center space-x-2">
                           <span>{proj.name}</span>
                           {isActive && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                               Aktif
                             </span>
                           )}
                         </h4>
-                        <p className="text-[11px] font-sans text-neutral-400 line-clamp-2 mb-3">
+                        <p className="text-[11px] font-sans text-slate-500 line-clamp-2 mb-3">
                           {proj.tagline || proj.editorialTone}
                         </p>
 
@@ -382,7 +380,7 @@ export function ProjectModal({
                           {proj.categories?.slice(0, 4).map((c, i) => (
                             <span
                               key={i}
-                              className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-black/40 text-neutral-300 border border-white/5"
+                              className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200"
                             >
                               {c.name || c.id}
                             </span>
@@ -399,10 +397,10 @@ export function ProjectModal({
                           }
                           handleClose();
                         }}
-                        className={`w-full py-2 rounded-lg font-mono text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all ${
+                        className={`w-full py-2 rounded-lg font-mono text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-[#e6c280] text-black shadow-sm'
-                            : 'bg-white/5 hover:bg-white/10 text-neutral-200 border border-white/10'
+                            ? 'bg-blue-600 text-white shadow-sm'
+                            : 'bg-slate-100 hover:bg-blue-600 text-slate-700 hover:text-white border border-slate-200 hover:border-blue-600'
                         }`}
                       >
                         {isActive ? (
@@ -420,8 +418,8 @@ export function ProjectModal({
               </div>
 
               {/* Ready Preset Templates */}
-              <div className="pt-4 border-t border-white/10">
-                <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 block mb-2.5">
+              <div className="pt-4 border-t border-slate-200">
+                <span className="text-xs font-mono uppercase tracking-wider text-slate-500 font-semibold block mb-2.5">
                   Hazır Proje Şablonlarından Başlat:
                 </span>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -430,10 +428,10 @@ export function ProjectModal({
                       key={bp.id}
                       type="button"
                       onClick={() => handleStartCreate(bp)}
-                      className="p-2.5 rounded-lg border border-white/10 bg-black/40 hover:border-[#e6c280]/40 text-left transition-all"
+                      className="p-2.5 rounded-lg border border-slate-200 bg-slate-50 hover:border-blue-400 hover:bg-blue-50/60 text-left transition-all cursor-pointer"
                     >
-                      <div className="text-[11px] font-semibold text-white truncate">{bp.name}</div>
-                      <div className="text-[9px] font-mono text-[#e6c280] truncate mt-0.5">{bp.badge}</div>
+                      <div className="text-[11px] font-semibold text-slate-900 truncate">{bp.name}</div>
+                      <div className="text-[9px] font-mono text-blue-600 truncate mt-0.5">{bp.badge}</div>
                     </button>
                   ))}
                 </div>
@@ -445,28 +443,28 @@ export function ProjectModal({
             <form onSubmit={handleSubmit} className="space-y-6">
               
               {/* Back to list button */}
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                 <button
                   type="button"
                   onClick={() => setView('list')}
-                  className="text-xs font-mono text-neutral-400 hover:text-white flex items-center space-x-1"
+                  className="text-xs font-mono text-slate-500 hover:text-blue-700 flex items-center space-x-1 cursor-pointer"
                 >
                   <span>&larr; Proje Listesine Dön</span>
                 </button>
-                <span className="text-[10px] font-mono text-[#e6c280]">
+                <span className="text-[10px] font-mono text-blue-700 font-semibold">
                   {view === 'create' ? 'Yeni Proje Oluşturuluyor' : 'Proje Düzenleniyor'}
                 </span>
               </div>
 
               {/* 1. Temel Proje Bilgileri */}
               <div className="space-y-3">
-                <span className="text-xs font-mono uppercase tracking-wider text-[#e6c280] block font-semibold">
+                <span className="text-xs font-mono uppercase tracking-wider text-blue-700 block font-semibold">
                   1. Proje Kimliği & Marka
                 </span>
                 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Proje Adı *</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Proje Adı *</label>
                     <input
                       type="text"
                       required
@@ -482,12 +480,12 @@ export function ProjectModal({
                         }));
                       }}
                       placeholder="Örn: Cinema Scope veya Tech Radar"
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Kısa Kod (Kapak)</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Kısa Kod (Kapak)</label>
                     <input
                       type="text"
                       maxLength={6}
@@ -497,14 +495,14 @@ export function ProjectModal({
                         setFormData({ ...formData, shortCode: e.target.value.toLocaleUpperCase('tr-TR') });
                       }}
                       placeholder="Örn: CINE"
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white uppercase font-mono placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 uppercase font-mono placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-[#e6c280] block mb-1 font-semibold flex items-center justify-between">
+                    <label className="text-[10px] font-mono text-blue-700 block mb-1 font-semibold flex items-center justify-between">
                       <span>Slayt Köşe Logosu *</span>
-                      <span className="text-[9px] text-neutral-400 font-normal">Tüm slaytlarda çıkar</span>
+                      <span className="text-[9px] text-slate-500 font-normal">Tüm slaytlarda çıkar</span>
                     </label>
                     <input
                       type="text"
@@ -515,13 +513,13 @@ export function ProjectModal({
                         setFormData({ ...formData, watermark: e.target.value.toLocaleUpperCase('tr-TR') });
                       }}
                       placeholder="Örn: LORE veya TECH"
-                      className="w-full bg-black/50 border border-[#e6c280]/40 rounded-lg px-3 py-2 text-xs text-[#e6c280] font-bold tracking-widest uppercase font-serif placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-blue-50/60 border border-blue-300 rounded-lg px-3 py-2 text-xs text-blue-900 font-bold tracking-widest uppercase font-serif placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600"
                     />
                   </div>
                 </div>
 
-                {/* Slayt Köşe Logosu Canlı Önizleme */}
-                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-black/40 border border-white/10">
+                {/* Slayt Köşe Logosu Canlı Önizleme (Koyu Slayt Üzerinde Görünüm) */}
+                <div className="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-[#0b0c10] border border-slate-300">
                   <div className="flex items-center space-x-2">
                     <span className="text-[10px] font-mono text-neutral-400">Slayt Başlık Logosu Önizleme:</span>
                     <span
@@ -529,41 +527,41 @@ export function ProjectModal({
                       style={{
                         color: formData.accentColor || '#e6c280',
                         borderColor: `${formData.accentColor || '#e6c280'}40`,
-                        backgroundColor: `${formData.accentColor || '#e6c280'}10`
+                        backgroundColor: `${formData.accentColor || '#e6c280'}15`
                       }}
                     >
                       {formData.watermark || formData.shortCode || formData.name || 'LOGO'}
                     </span>
                   </div>
-                  <span className="text-[10px] font-mono text-neutral-500 hidden sm:inline">01 / 04</span>
+                  <span className="text-[10px] font-mono text-neutral-400 hidden sm:inline">01 / 04</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Slogan / Alt Başlık</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Slogan / Alt Başlık</label>
                     <input
                       type="text"
                       value={formData.tagline}
                       onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
                       placeholder="Örn: Auteur Sineması & Sahne Analizleri"
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Üret Butonu Metni</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Üret Butonu Metni</label>
                     <input
                       type="text"
                       value={formData.buttonText}
                       onChange={(e) => setFormData({ ...formData, buttonText: e.target.value })}
                       placeholder="Örn: Sinema Postunu Üret"
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-mono text-neutral-400 block mb-1">
+                  <label className="text-[10px] font-mono text-slate-600 block mb-1">
                     Yapay Zeka Editoryal Persona & Üslup (Sistem Direktifi)
                   </label>
                   <textarea
@@ -571,24 +569,24 @@ export function ProjectModal({
                     value={formData.editorialTone}
                     onChange={(e) => setFormData({ ...formData, editorialTone: e.target.value })}
                     placeholder="Yapay zekanın nasıl bir ses tonu ve entelektüel derinlikle içerik üreteceğini tanımlayın..."
-                    className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280] font-sans"
+                    className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 font-sans"
                   />
                 </div>
 
                 {/* Dergi Manifestosu (İsteğe Bağlı) */}
-                <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+                <div className="p-3.5 rounded-xl bg-blue-50/60 border border-blue-100 space-y-2.5">
                   <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#e6c280] font-semibold">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-blue-700 font-semibold">
                       Dergi Manifestosu (İsteğe Bağlı)
                     </span>
-                    <span className="text-[10px] font-mono text-neutral-500">
+                    <span className="text-[10px] font-mono text-slate-500">
                       Boş bırakılan alanlarda mevcut 90'lar varsayılanı kullanılır
                     </span>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div>
-                      <label className="text-[10px] font-mono text-neutral-400 block mb-1">Üst Etiket</label>
+                      <label className="text-[10px] font-mono text-slate-600 block mb-1">Üst Etiket</label>
                       <input
                         type="text"
                         value={formData.manifesto?.eyebrow || ''}
@@ -597,11 +595,11 @@ export function ProjectModal({
                           manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, eyebrow: e.target.value }
                         }))}
                         placeholder={DEFAULT_MAGAZINE_MANIFESTO.eyebrow}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                       />
                     </div>
                     <div>
-                      <label className="text-[10px] font-mono text-neutral-400 block mb-1">Manifesto Başlığı</label>
+                      <label className="text-[10px] font-mono text-slate-600 block mb-1">Manifesto Başlığı</label>
                       <input
                         type="text"
                         value={formData.manifesto?.title || ''}
@@ -610,13 +608,13 @@ export function ProjectModal({
                           manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, title: e.target.value }
                         }))}
                         placeholder={DEFAULT_MAGAZINE_MANIFESTO.title}
-                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                        className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">
                       Manifesto Metni (Yeni satır = yeni paragraf)
                     </label>
                     <textarea
@@ -627,12 +625,12 @@ export function ProjectModal({
                         manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, body: e.target.value }
                       }))}
                       placeholder={DEFAULT_MAGAZINE_MANIFESTO.body}
-                      className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280] font-sans"
+                      className="w-full bg-white border border-slate-200 rounded-lg p-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 font-sans"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Alıntı / Aforizma (Pull Quote)</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Alıntı / Aforizma (Pull Quote)</label>
                     <input
                       type="text"
                       value={formData.manifesto?.quote || ''}
@@ -641,26 +639,26 @@ export function ProjectModal({
                         manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, quote: e.target.value }
                       }))}
                       placeholder={DEFAULT_MAGAZINE_MANIFESTO.quote}
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500"
                     />
                   </div>
                 </div>
               </div>
 
               {/* 2. Kategori Tanımları (Görselinizdeki 01 / Kategori) */}
-              <div className="space-y-3 pt-3 border-t border-white/10">
+              <div className="space-y-3 pt-3 border-t border-slate-200">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[#e6c280] block font-semibold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-blue-700 block font-semibold">
                     2. Kontrol Panelindeki 4 Kategori (01 / KATEGORİ)
                   </span>
-                  <span className="text-[10px] font-mono text-neutral-500">Mizanpajda 4 blok olarak görünür</span>
+                  <span className="text-[10px] font-mono text-slate-500">Mizanpajda 4 blok olarak görünür</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {formData.categories.map((cat, idx) => (
-                    <div key={idx} className="p-3 rounded-lg bg-black/40 border border-white/10 space-y-2">
+                    <div key={idx} className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono text-neutral-400 font-semibold">
+                        <span className="text-[10px] font-mono text-slate-600 font-semibold">
                           Kategori 0{idx + 1}
                         </span>
                         <input
@@ -668,42 +666,42 @@ export function ProjectModal({
                           value={cat.badge || ''}
                           onChange={(e) => handleCategoryChange(idx, 'badge', e.target.value)}
                           placeholder="Rozet (Örn: Giyim)"
-                          className="w-24 bg-black/60 border border-white/10 rounded px-1.5 py-0.5 text-[9px] font-mono text-[#e6c280] focus:outline-none focus:border-[#e6c280]"
+                          className="w-24 bg-white border border-slate-200 rounded px-1.5 py-0.5 text-[9px] font-mono text-blue-700 focus:outline-none focus:border-blue-500"
                         />
                       </div>
 
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label className="text-[9px] font-mono text-neutral-500 block">Başlık</label>
+                          <label className="text-[9px] font-mono text-slate-500 block">Başlık</label>
                           <input
                             type="text"
                             value={cat.name}
                             onChange={(e) => handleCategoryChange(idx, 'name', e.target.value)}
                             placeholder="Örn: Dolap"
-                            className="w-full bg-black/60 border border-white/10 rounded px-2 py-1 text-xs text-white font-semibold focus:outline-none focus:border-[#e6c280]"
+                            className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs text-slate-900 font-semibold focus:outline-none focus:border-blue-500"
                           />
                         </div>
 
                         <div>
-                          <label className="text-[9px] font-mono text-neutral-500 block">Alt Metin</label>
+                          <label className="text-[9px] font-mono text-slate-500 block">Alt Metin</label>
                           <input
                             type="text"
                             value={cat.sublabel}
                             onChange={(e) => handleCategoryChange(idx, 'sublabel', e.target.value)}
                             placeholder="Örn: Moda & Stil"
-                            className="w-full bg-black/60 border border-white/10 rounded px-2 py-1 text-xs text-neutral-300 focus:outline-none focus:border-[#e6c280]"
+                            className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs text-slate-700 focus:outline-none focus:border-blue-500"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="text-[9px] font-mono text-neutral-500 block">Hover Açıklaması (Tooltip)</label>
+                        <label className="text-[9px] font-mono text-slate-500 block">Hover Açıklaması (Tooltip)</label>
                         <input
                           type="text"
                           value={cat.tooltip?.description || ''}
                           onChange={(e) => handleCategoryChange(idx, 'description', e.target.value)}
                           placeholder="Kullanıcı fareyi üzerine getirdiğinde çıkan açıklama..."
-                          className="w-full bg-black/60 border border-white/10 rounded px-2 py-1 text-[11px] text-neutral-400 focus:outline-none focus:border-[#e6c280]"
+                          className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-[11px] text-slate-600 focus:outline-none focus:border-blue-500"
                         />
                       </div>
                     </div>
@@ -712,54 +710,54 @@ export function ProjectModal({
               </div>
 
               {/* 3. Filtre / Dönem / Odak Seçenekleri (Görselinizdeki 02 / DÖNEM RUHU) */}
-              <div className="space-y-3 pt-3 border-t border-white/10">
+              <div className="space-y-3 pt-3 border-t border-slate-200">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-mono uppercase tracking-wider text-[#e6c280] block font-semibold">
+                  <span className="text-xs font-mono uppercase tracking-wider text-blue-700 block font-semibold">
                     3. İkinci Aşama Filtresi (02 / DÖNEM VEYA ODAK)
                   </span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Bölüm 2 Başlık Metni</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Bölüm 2 Başlık Metni</label>
                     <input
                       type="text"
                       value={formData.filterTypeLabel}
                       onChange={(e) => setFormData({ ...formData, filterTypeLabel: e.target.value })}
                       placeholder="Örn: 02 / DÖNEM RUHUNU BELİRLE veya 02 / ANALİZ DERİNLİĞİ"
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
                     />
                   </div>
 
                   <div>
-                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Sağ Üst Küçük Etiket</label>
+                    <label className="text-[10px] font-mono text-slate-600 block mb-1">Sağ Üst Küçük Etiket</label>
                     <input
                       type="text"
                       value={formData.filterCategoryTitle}
                       onChange={(e) => setFormData({ ...formData, filterCategoryTitle: e.target.value })}
                       placeholder="Örn: Kronoloji, Format, Derinlik"
-                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-[#e6c280]"
+                      className="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-blue-500"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                   {formData.filterOptions.map((opt, idx) => (
-                    <div key={idx} className="p-2.5 rounded-lg bg-black/40 border border-white/10 space-y-1.5">
-                      <span className="text-[9px] font-mono text-neutral-500 block">Seçenek 0{idx + 1}</span>
+                    <div key={idx} className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 space-y-1.5">
+                      <span className="text-[9px] font-mono text-slate-500 block">Seçenek 0{idx + 1}</span>
                       <input
                         type="text"
                         value={opt.label}
                         onChange={(e) => handleFilterOptionChange(idx, 'label', e.target.value)}
                         placeholder="Örn: 80'ler"
-                        className="w-full bg-black/60 border border-white/10 rounded px-2 py-1 text-xs text-white font-semibold focus:outline-none focus:border-[#e6c280]"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-xs text-slate-900 font-semibold focus:outline-none focus:border-blue-500"
                       />
                       <input
                         type="text"
                         value={opt.sublabel}
                         onChange={(e) => handleFilterOptionChange(idx, 'sublabel', e.target.value)}
                         placeholder="Örn: Analog Parlaklık..."
-                        className="w-full bg-black/60 border border-white/10 rounded px-2 py-1 text-[10px] text-neutral-400 focus:outline-none focus:border-[#e6c280]"
+                        className="w-full bg-white border border-slate-200 rounded px-2 py-1 text-[10px] text-slate-600 focus:outline-none focus:border-blue-500"
                       />
                     </div>
                   ))}
@@ -767,17 +765,17 @@ export function ProjectModal({
               </div>
 
               {/* Action Buttons */}
-              <div className="pt-4 border-t border-white/10 flex items-center justify-end space-x-3">
+              <div className="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
                 <button
                   type="button"
                   onClick={() => setView('list')}
-                  className="px-4 py-2 rounded-lg border border-white/10 text-neutral-400 hover:text-white text-xs font-mono"
+                  className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-mono cursor-pointer"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2.5 rounded-lg bg-[#e6c280] text-black font-semibold text-xs font-mono uppercase tracking-wider hover:bg-[#d4b06e] transition-all shadow-md flex items-center space-x-2"
+                  className="px-5 py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-xs font-mono uppercase tracking-wider hover:bg-blue-700 transition-all shadow-sm shadow-blue-600/20 flex items-center space-x-2 cursor-pointer"
                 >
                   <Check className="w-4 h-4" />
                   <span>Projeyi Kaydet & Başlat</span>

@@ -152,20 +152,25 @@ export function InstagramPublishModal({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-4 sm:pt-8 overflow-y-auto">
-      <div className="bg-[#121318] border border-white/10 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl animate-fadeIn text-neutral-200 my-2 sm:my-0">
+    <div
+      className="fixed inset-0 z-[100] bg-slate-900/45 backdrop-blur-sm flex items-start justify-center p-3 sm:p-6 pt-4 sm:pt-8 overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget && !isSubmitting) onClose();
+      }}
+    >
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl max-h-[92vh] overflow-y-auto shadow-2xl shadow-slate-900/15 animate-fadeIn text-slate-800 my-2 sm:my-0">
         
         {/* Header */}
-        <div className="flex items-center justify-between p-6 border-b border-white/10 sticky top-0 bg-[#121318] z-10">
+        <div className="flex items-center justify-between p-6 border-b border-slate-200 sticky top-0 bg-white z-10">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center text-white shadow-lg shadow-pink-500/20">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#f09433] via-[#dc2743] to-[#bc1888] flex items-center justify-center text-white shadow-sm">
               <InstagramIcon className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h2 className="font-serif text-lg font-bold text-white tracking-wide">
+              <h2 className="font-serif text-lg font-bold text-slate-900 tracking-wide">
                 Instagram'da Yayınla veya Planla
               </h2>
-              <p className="text-xs text-neutral-400 font-mono">
+              <p className="text-xs text-slate-500 font-mono">
                 Resmi Meta Graph API · {slideDataUrls.length} Slaytlık Carousel Yayını
               </p>
             </div>
@@ -175,7 +180,7 @@ export function InstagramPublishModal({
             disabled={isSubmitting}
             onClick={onClose}
             aria-label="Kapat"
-            className="text-neutral-400 hover:text-white p-1 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+            className="text-slate-400 hover:text-slate-900 hover:bg-slate-100 p-1 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -186,10 +191,10 @@ export function InstagramPublishModal({
 
           {/* Account Status Card */}
           {isConnected && profile ? (
-            <div className="p-3.5 rounded-xl bg-black/60 border border-white/10 flex items-center justify-between">
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
               <div className="flex items-center space-x-3">
                 {profile.picture ? (
-                  <img src={profile.picture} alt="" className="w-9 h-9 rounded-full border border-emerald-400 object-cover" />
+                  <img src={profile.picture} alt="" className="w-9 h-9 rounded-full border border-emerald-500 object-cover" />
                 ) : (
                   <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-pink-500 to-amber-500 flex items-center justify-center text-white font-bold text-sm">
                     {profile.username?.[0]?.toUpperCase()}
@@ -197,34 +202,34 @@ export function InstagramPublishModal({
                 )}
                 <div>
                   <div className="flex items-center space-x-1.5">
-                    <span className="text-xs font-bold text-white">@{profile.username}</span>
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <span className="text-xs font-bold text-slate-900">@{profile.username}</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-400">Meta Bağlantısı Hazır</span>
+                  <span className="text-[10px] font-mono text-emerald-700">Meta Bağlantısı Hazır</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 onClick={onOpenMetaConnect}
-                className="text-[11px] font-mono text-[#e6c280] hover:underline"
+                className="text-[11px] font-mono text-blue-600 hover:text-blue-800 hover:underline cursor-pointer"
               >
                 Hesap Değiştir
               </button>
             </div>
           ) : (
-            <div className="p-4 rounded-xl bg-gradient-to-r from-pink-950/30 via-black to-neutral-900 border border-pink-500/30 flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-gradient-to-r from-pink-50 via-white to-blue-50/70 border border-pink-200 flex items-center justify-between gap-3">
               <div className="flex items-center space-x-3">
-                <InstagramIcon className="w-6 h-6 text-pink-400 shrink-0" />
+                <InstagramIcon className="w-6 h-6 text-pink-600 shrink-0" />
                 <div>
-                  <div className="text-xs font-bold text-white">Meta / Instagram Hesabı Bağlı Değil</div>
-                  <div className="text-[10px] text-neutral-400">Otomatik paylaşım yapabilmek için önce hesabınızı bağlayın.</div>
+                  <div className="text-xs font-bold text-slate-900">Meta / Instagram Hesabı Bağlı Değil</div>
+                  <div className="text-[10px] text-slate-600">Otomatik paylaşım yapabilmek için önce hesabınızı bağlayın.</div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={onOpenMetaConnect}
-                className="px-3.5 py-1.5 rounded-lg bg-white text-black font-semibold text-xs font-mono transition-all hover:bg-neutral-200"
+                className="px-3.5 py-1.5 rounded-lg bg-blue-600 text-white font-semibold text-xs font-mono transition-all hover:bg-blue-700 shrink-0 cursor-pointer"
               >
                 Hesabı Bağla
               </button>
@@ -233,15 +238,15 @@ export function InstagramPublishModal({
 
           {/* Success Screen */}
           {resultData ? (
-            <div className="p-6 rounded-2xl bg-emerald-950/30 border border-emerald-500/40 text-center space-y-4 animate-fadeIn">
-              <div className="w-16 h-16 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto border border-emerald-400/40 shadow-lg">
+            <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center space-y-4 animate-fadeIn">
+              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-300 shadow-xs">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
               <div>
-                <h3 className="font-serif text-xl font-bold text-white">
+                <h3 className="font-serif text-xl font-bold text-slate-900">
                   {resultData.scheduled ? 'Gönderi Başarıyla Planlandı!' : 'Instagram Profilinizde Yayınlandı!'}
                 </h3>
-                <p className="text-xs text-neutral-300 font-sans mt-1 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-slate-600 font-sans mt-1 max-w-md mx-auto leading-relaxed">
                   {resultData.scheduled
                     ? `Gönderiniz Meta sunucularına aktarıldı. Belirlediğiniz ${resultData.scheduledTime} zamanında Instagram hesabınızda otomatik olarak paylaşılacaktır.`
                     : `4 slaytlık carousel ve açıklama metniniz @${profile?.username || 'hesabınızda'} başarıyla akışa verildi.`}
@@ -252,7 +257,7 @@ export function InstagramPublishModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="px-6 py-2.5 rounded-lg bg-[#e6c280] hover:bg-[#d4b06e] text-black font-semibold text-xs font-mono uppercase tracking-wider transition-all shadow-md"
+                  className="px-6 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all shadow-sm cursor-pointer"
                 >
                   Tamamla ve Kapat
                 </button>
@@ -262,7 +267,7 @@ export function InstagramPublishModal({
             <>
               {/* Mode Selector: Anında Paylaş / Zamanla */}
               <div className="space-y-3">
-                <label className="text-xs font-mono uppercase tracking-wider text-neutral-300 block">
+                <label className="text-xs font-mono uppercase tracking-wider text-slate-700 font-semibold block">
                   Yayınlama Tercihi
                 </label>
                 <div className="grid grid-cols-2 gap-3">
@@ -271,16 +276,16 @@ export function InstagramPublishModal({
                     onClick={() => setPublishMode('immediate')}
                     className={`p-3.5 rounded-xl border text-left transition-all flex items-center space-x-3 cursor-pointer ${
                       publishMode === 'immediate'
-                        ? 'border-[#e6c280] bg-[#e6c280]/15 text-white shadow-lg ring-1 ring-[#e6c280]/40'
-                        : 'border-white/10 bg-white/[0.02] text-neutral-400 hover:border-white/20'
+                        ? 'border-blue-600 bg-blue-50/80 text-slate-900 shadow-xs ring-1 ring-blue-600/25'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-lg bg-amber-500/20 text-[#e6c280] flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
                       <Send className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">Hemen Şimdi Yayınla</div>
-                      <div className="text-[10px] text-neutral-400">Gönderi anında profilinizde paylaşılır</div>
+                      <div className="text-xs font-bold text-slate-900">Hemen Şimdi Yayınla</div>
+                      <div className="text-[10px] text-slate-500">Gönderi anında profilinizde paylaşılır</div>
                     </div>
                   </button>
 
@@ -289,16 +294,16 @@ export function InstagramPublishModal({
                     onClick={() => setPublishMode('schedule')}
                     className={`p-3.5 rounded-xl border text-left transition-all flex items-center space-x-3 cursor-pointer ${
                       publishMode === 'schedule'
-                        ? 'border-[#e6c280] bg-[#e6c280]/15 text-white shadow-lg ring-1 ring-[#e6c280]/40'
-                        : 'border-white/10 bg-white/[0.02] text-neutral-400 hover:border-white/20'
+                        ? 'border-blue-600 bg-blue-50/80 text-slate-900 shadow-xs ring-1 ring-blue-600/25'
+                        : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300'
                     }`}
                   >
-                    <div className="w-8 h-8 rounded-lg bg-pink-500/20 text-pink-400 flex items-center justify-center shrink-0">
+                    <div className="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center shrink-0">
                       <Calendar className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-xs font-bold text-white">İleri Bir Tarihe Planla</div>
-                      <div className="text-[10px] text-neutral-400">Meta otomatik olarak zamanında paylaşır</div>
+                      <div className="text-xs font-bold text-slate-900">İleri Bir Tarihe Planla</div>
+                      <div className="text-[10px] text-slate-500">Meta otomatik olarak zamanında paylaşır</div>
                     </div>
                   </button>
                 </div>
@@ -306,16 +311,16 @@ export function InstagramPublishModal({
 
               {/* Schedule Date & Time Picker */}
               {publishMode === 'schedule' && (
-                <div className="p-4 rounded-xl bg-black/60 border border-white/10 space-y-3 animate-fadeIn">
-                  <div className="flex items-center justify-between text-xs font-mono text-neutral-300">
-                    <span className="flex items-center space-x-1.5 text-[#e6c280]">
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3 animate-fadeIn">
+                  <div className="flex items-center justify-between text-xs font-mono text-slate-700">
+                    <span className="flex items-center space-x-1.5 text-blue-700 font-semibold">
                       <Clock className="w-3.5 h-3.5" />
                       <span>Yayınlanma Tarihi ve Saati:</span>
                     </span>
-                    <span className="text-[10px] text-neutral-500">En az 10 dakika sonrası</span>
+                    <span className="text-[10px] text-slate-500">En az 10 dakika sonrası</span>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-200 font-sans leading-relaxed">
+                  <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-sans leading-relaxed">
                     <strong>Meta API Sınırlaması:</strong> Instagram Graph API, Carousel gönderileri için doğrudan ileri tarihli zamanlamayı desteklemez. Anında paylaşım için <em>Hemen Şimdi Yayınla</em> modunu, ileri tarihli planlama için slaytları indirip <strong>Meta Business Suite</strong>'i kullanın.
                   </div>
 
@@ -325,37 +330,37 @@ export function InstagramPublishModal({
                     min={toLocalDateTimeInputValue(new Date(Date.now() + 15 * 60 * 1000))}
                     max={toLocalDateTimeInputValue(new Date(Date.now() + 74 * 24 * 60 * 60 * 1000))}
                     onChange={(e) => setScheduledDateTime(e.target.value)}
-                    className="w-full bg-[#0a0a0d] border border-white/15 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#e6c280] font-mono cursor-pointer"
+                    className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:border-blue-500 font-mono cursor-pointer"
                   />
 
                   {/* Quick Shortcut Buttons */}
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="text-[10px] font-mono text-neutral-500 self-center mr-1">Hızlı Seç:</span>
+                    <span className="text-[10px] font-mono text-slate-500 self-center mr-1">Hızlı Seç:</span>
                     <button
                       type="button"
                       onClick={() => setQuickTime(0, 20, 0)}
-                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-neutral-300"
+                      className="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                     >
                       Bu Akşam (20:00)
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime(24, 12, 30)}
-                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-neutral-300"
+                      className="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                     >
                       Yarın Öğlen (12:30)
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime(24, 19, 30)}
-                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-[#e6c280] border-[#e6c280]/30"
+                      className="px-2 py-1 rounded bg-blue-50 hover:bg-blue-100 border border-blue-200 text-[10px] font-mono text-blue-700 font-semibold cursor-pointer"
                     >
                       Yarın Akşam (19:30)
                     </button>
                     <button
                       type="button"
                       onClick={() => setQuickTime(48, 20, 0)}
-                      className="px-2 py-1 rounded bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-mono text-neutral-300"
+                      className="px-2 py-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                     >
                       2 Gün Sonra (20:00)
                     </button>
@@ -365,12 +370,12 @@ export function InstagramPublishModal({
 
               {/* Slayt Önizlemeleri */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-neutral-300">
-                  <span className="flex items-center space-x-1.5">
-                    <Layers className="w-3.5 h-3.5 text-[#e6c280]" />
+                <div className="flex items-center justify-between text-xs font-mono text-slate-700">
+                  <span className="flex items-center space-x-1.5 font-semibold">
+                    <Layers className="w-3.5 h-3.5 text-blue-600" />
                     <span>Carousel Slaytları ({slideDataUrls.length} Slayt)</span>
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-400">1080x1350 Portre</span>
+                  <span className="text-[10px] font-mono text-emerald-700 font-medium">1080x1350 Portre</span>
                 </div>
 
                 <div className="grid grid-cols-4 gap-2">
@@ -379,7 +384,7 @@ export function InstagramPublishModal({
                       key={idx}
                       type="button"
                       onClick={() => setZoomedSlideIndex(idx)}
-                      className="relative aspect-[4/5] rounded-lg border border-white/10 overflow-hidden bg-black/60 shadow-md group cursor-pointer hover:border-[#e6c280] hover:scale-[1.03] transition-all text-left focus:outline-none focus:ring-1 focus:ring-[#e6c280]"
+                      className="relative aspect-[4/5] rounded-lg border border-slate-200 overflow-hidden bg-slate-100 shadow-xs group cursor-pointer hover:border-blue-500 hover:scale-[1.03] transition-all text-left focus:outline-none focus:ring-2 focus:ring-blue-500"
                       title={`Slayt ${idx + 1} - Büyütmek için tıklayın`}
                     >
                       <img
@@ -387,11 +392,11 @@ export function InstagramPublishModal({
                         alt={`Slayt ${idx + 1}`}
                         className="w-full h-full object-cover group-hover:opacity-90 transition-opacity"
                       />
-                      <div className="absolute top-1 left-1 bg-black/80 text-[9px] font-mono px-1.5 py-0.5 rounded text-white font-bold border border-white/10">
+                      <div className="absolute top-1 left-1 bg-slate-900/80 text-[9px] font-mono px-1.5 py-0.5 rounded text-white font-bold border border-white/10">
                         {idx + 1}
                       </div>
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <span className="p-1.5 rounded-full bg-black/80 text-[#e6c280] shadow border border-[#e6c280]/40">
+                      <div className="absolute inset-0 bg-slate-900/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span className="p-1.5 rounded-full bg-white text-blue-600 shadow border border-blue-200">
                           <Maximize2 className="w-3.5 h-3.5" />
                         </span>
                       </div>
@@ -402,12 +407,12 @@ export function InstagramPublishModal({
 
               {/* Caption (Açıklama) Düzenleme */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-xs font-mono text-neutral-300">
-                  <span className="flex items-center space-x-1.5">
-                    <Edit3 className="w-3.5 h-3.5 text-[#e6c280]" />
+                <div className="flex items-center justify-between text-xs font-mono text-slate-700">
+                  <span className="flex items-center space-x-1.5 font-semibold">
+                    <Edit3 className="w-3.5 h-3.5 text-blue-600" />
                     <span>Instagram Açıklama Metni (Caption)</span>
                   </span>
-                  <span className="text-[10px] font-mono text-neutral-500">
+                  <span className="text-[10px] font-mono text-slate-500">
                     {customCaption.length} karakter
                   </span>
                 </div>
@@ -416,37 +421,37 @@ export function InstagramPublishModal({
                   value={customCaption}
                   onChange={(e) => setCustomCaption(e.target.value)}
                   placeholder="Instagram gönderi açıklaması..."
-                  className="w-full bg-[#0a0a0d] border border-white/10 rounded-lg p-3 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280] font-sans leading-relaxed"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 font-sans leading-relaxed"
                 />
               </div>
 
               {/* Feedback & Loading State */}
               {isSubmitting && (
-                <div className="p-3.5 rounded-xl bg-black/60 border border-[#e6c280]/30 space-y-2 animate-fadeIn">
-                  <div className="flex items-center space-x-2 text-xs font-mono text-[#e6c280]">
+                <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 space-y-2 animate-fadeIn">
+                  <div className="flex items-center space-x-2 text-xs font-mono text-blue-700 font-medium">
                     <Loader2 className="w-4 h-4 animate-spin shrink-0" />
                     <span>{progressMsg || 'Meta API ile iletişim kuruluyor...'}</span>
                   </div>
-                  <div className="w-full h-1.5 bg-white/10 rounded-full overflow-hidden">
-                    <div className="h-full bg-gradient-to-r from-[#e6c280] to-pink-500 animate-pulse w-3/4 rounded-full" />
+                  <div className="w-full h-1.5 bg-blue-100 rounded-full overflow-hidden">
+                    <div className="h-full bg-gradient-to-r from-blue-600 to-pink-500 animate-pulse w-3/4 rounded-full" />
                   </div>
                 </div>
               )}
 
               {errorMsg && (
-                <div className="p-3 rounded-lg bg-red-950/40 border border-red-500/30 text-red-200 text-xs flex items-start space-x-2 animate-fadeIn">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start space-x-2 animate-fadeIn">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
                   <span>{errorMsg}</span>
                 </div>
               )}
 
               {/* Action Buttons */}
-              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-white/10">
+              <div className="flex items-center justify-end space-x-2.5 pt-3 border-t border-slate-200">
                 <button
                   type="button"
                   onClick={onClose}
                   disabled={isSubmitting}
-                  className="px-4 py-2 rounded text-xs font-mono text-neutral-400 hover:text-white transition-colors disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg text-xs font-mono text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   Vazgeç
                 </button>
@@ -455,7 +460,7 @@ export function InstagramPublishModal({
                   type="button"
                   disabled={isSubmitting || !isConnected}
                   onClick={handleStartPublish}
-                  className="px-6 py-2.5 rounded-lg bg-gradient-to-r from-[#e6c280] via-[#f59e0b] to-[#ec4899] hover:opacity-90 text-black font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-2 shadow-[0_0_20px_rgba(230,194,128,0.25)] disabled:opacity-50 cursor-pointer"
+                  className="px-6 py-2.5 rounded-lg bg-gradient-to-r from-blue-600 via-indigo-600 to-pink-600 hover:opacity-95 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-2 shadow-sm shadow-indigo-600/20 disabled:opacity-50 cursor-pointer"
                 >
                   {isSubmitting ? (
                     <>
@@ -485,26 +490,26 @@ export function InstagramPublishModal({
       {/* Full-Screen Zoom Lightbox Overlay */}
       {zoomedSlideIndex !== null && slideDataUrls[zoomedSlideIndex] && (
         <div
-          className="fixed inset-0 z-[200] bg-black/95 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6 animate-fadeIn"
+          className="fixed inset-0 z-[200] bg-slate-950/90 backdrop-blur-md flex flex-col items-center justify-between p-4 sm:p-6 animate-fadeIn"
           onClick={() => setZoomedSlideIndex(null)}
         >
           {/* Top Bar */}
           <div
-            className="w-full max-w-4xl flex items-center justify-between text-neutral-300 font-mono text-xs z-10 py-1"
+            className="w-full max-w-4xl flex items-center justify-between text-slate-200 font-mono text-xs z-10 py-1"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center space-x-2">
               <span className="text-white font-bold bg-white/10 px-2.5 py-1 rounded-md border border-white/15">
                 Slayt {zoomedSlideIndex + 1} / {slideDataUrls.length}
               </span>
-              <span className="text-[#e6c280] hidden sm:inline text-[11px]">
+              <span className="text-sky-300 hidden sm:inline text-[11px]">
                 1080x1350 Portre · En Üst Çözünürlük
               </span>
             </div>
             <button
               type="button"
               onClick={() => setZoomedSlideIndex(null)}
-              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-neutral-300 hover:text-white transition-all cursor-pointer flex items-center space-x-1"
+              className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 hover:text-white transition-all cursor-pointer flex items-center space-x-1"
             >
               <X className="w-5 h-5" />
               <span className="text-[11px] pr-1 hidden sm:inline">Kapat (Esc)</span>
@@ -525,7 +530,7 @@ export function InstagramPublishModal({
                     prev > 0 ? prev - 1 : slideDataUrls.length - 1
                   )
                 }
-                className="absolute left-2 sm:-left-16 p-2 sm:p-3 rounded-full bg-black/75 hover:bg-[#e6c280] text-white hover:text-black border border-white/20 hover:border-[#e6c280] transition-all cursor-pointer shadow-xl z-10"
+                className="absolute left-2 sm:-left-16 p-2 sm:p-3 rounded-full bg-slate-900/80 hover:bg-blue-600 text-white border border-white/20 hover:border-blue-500 transition-all cursor-pointer shadow-xl z-10"
                 title="Önceki Slayt (Sol Ok)"
               >
                 <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -547,7 +552,7 @@ export function InstagramPublishModal({
                     prev < slideDataUrls.length - 1 ? prev + 1 : 0
                   )
                 }
-                className="absolute right-2 sm:-right-16 p-2 sm:p-3 rounded-full bg-black/75 hover:bg-[#e6c280] text-white hover:text-black border border-white/20 hover:border-[#e6c280] transition-all cursor-pointer shadow-xl z-10"
+                className="absolute right-2 sm:-right-16 p-2 sm:p-3 rounded-full bg-slate-900/80 hover:bg-blue-600 text-white border border-white/20 hover:border-blue-500 transition-all cursor-pointer shadow-xl z-10"
                 title="Sonraki Slayt (Sağ Ok)"
               >
                 <ChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -567,7 +572,7 @@ export function InstagramPublishModal({
                 onClick={() => setZoomedSlideIndex(tIdx)}
                 className={`relative w-10 sm:w-11 h-12 sm:h-14 rounded-md overflow-hidden border transition-all cursor-pointer ${
                   tIdx === zoomedSlideIndex
-                    ? 'border-[#e6c280] ring-2 ring-[#e6c280]/60 scale-105'
+                    ? 'border-blue-400 ring-2 ring-blue-500/60 scale-105'
                     : 'border-white/20 opacity-50 hover:opacity-100 hover:border-white/50'
                 }`}
               >

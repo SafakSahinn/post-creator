@@ -122,41 +122,41 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/45 backdrop-blur-sm animate-fadeIn overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#121319] border border-white/10 rounded-xl p-5 sm:p-8 shadow-2xl my-auto">
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-white border border-slate-200 rounded-2xl p-5 sm:p-8 shadow-2xl shadow-slate-900/15 my-auto">
         
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
           aria-label="Ayarları kapat"
-          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1 text-neutral-400 hover:text-white transition-colors"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Title */}
         <div className="flex items-center space-x-3 mb-6">
-          <div className="p-2.5 rounded-lg bg-[#e6c280]/10 border border-[#e6c280]/30 text-[#e6c280]">
+          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-600">
             <Key className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="font-serif text-xl font-bold text-white tracking-wide">
+            <h3 className="font-serif text-xl font-bold text-slate-900 tracking-wide">
               Gemini API Ayarları
             </h3>
-            <p className="text-xs text-neutral-400 font-mono">
+            <p className="text-xs text-slate-500 font-mono">
               Kişisel ve Ücretsiz Yapay Zeka Motoru
             </p>
           </div>
         </div>
 
         {/* Explanation */}
-        <div className="mb-5 p-4 rounded-lg bg-neutral-900/80 border border-white/5 text-xs text-neutral-300 space-y-2">
-          <div className="flex items-center space-x-2 text-[#e6c280] font-semibold">
+        <div className="mb-5 p-4 rounded-xl bg-blue-50/70 border border-blue-100 text-xs text-slate-700 space-y-2">
+          <div className="flex items-center space-x-2 text-blue-700 font-semibold">
             <ShieldCheck className="w-4 h-4" />
             <span>%100 Ücretsiz ve Güvenli</span>
           </div>
@@ -167,7 +167,7 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
             href="https://aistudio.google.com/app/apikey"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center space-x-1.5 text-[#e6c280] hover:underline pt-1 font-mono"
+            className="inline-flex items-center space-x-1.5 text-blue-600 hover:text-blue-800 hover:underline pt-1 font-mono font-medium"
           >
             <span>Google AI Studio'dan Ücretsiz Anahtar Al</span>
             <ExternalLink className="w-3 h-3" />
@@ -175,58 +175,58 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
         </div>
 
         {/* Kalan İstek Hakkı & Kota Kartı */}
-        <div className="mb-5 p-4 rounded-xl bg-gradient-to-br from-emerald-950/30 via-[#0e1017] to-black border border-emerald-500/25 space-y-3">
+        <div className="mb-5 p-4 rounded-xl bg-gradient-to-br from-emerald-50/80 via-white to-blue-50/70 border border-emerald-200 space-y-3">
           <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 text-emerald-400 font-mono text-xs font-semibold">
+            <div className="flex items-center space-x-2 text-emerald-700 font-mono text-xs font-semibold">
               <Gauge className="w-4 h-4" />
               <span>Google AI Studio Kota & İstek Durumu</span>
             </div>
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100/80 text-emerald-800 border border-emerald-200">
               Ücretsiz Tier
             </span>
           </div>
 
           <div className="grid grid-cols-3 gap-2 py-1">
-            <div className="p-2.5 rounded-lg bg-black/60 border border-white/5 text-center">
-              <span className="text-[10px] font-mono text-neutral-400 block">Kalan İstek</span>
-              <span className="text-base font-mono font-bold text-emerald-400 block">
+            <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-center shadow-xs">
+              <span className="text-[10px] font-mono text-slate-500 block">Kalan İstek</span>
+              <span className="text-base font-mono font-bold text-emerald-600 block">
                 {quotaStats.remaining.toLocaleString('tr-TR')}
               </span>
-              <span className="text-[9px] font-mono text-neutral-500 block">/ {quotaStats.dailyLimit} Günlük</span>
+              <span className="text-[9px] font-mono text-slate-400 block">/ {quotaStats.dailyLimit} Günlük</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-black/60 border border-white/5 text-center">
-              <span className="text-[10px] font-mono text-neutral-400 block">Bugün Kullanılan</span>
-              <span className="text-base font-mono font-bold text-white block">
+            <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-center shadow-xs">
+              <span className="text-[10px] font-mono text-slate-500 block">Bugün Kullanılan</span>
+              <span className="text-base font-mono font-bold text-slate-900 block">
                 {quotaStats.used.toLocaleString('tr-TR')}
               </span>
-              <span className="text-[9px] font-mono text-neutral-500 block">istek üretildi</span>
+              <span className="text-[9px] font-mono text-slate-400 block">istek üretildi</span>
             </div>
 
-            <div className="p-2.5 rounded-lg bg-black/60 border border-white/5 text-center">
-              <span className="text-[10px] font-mono text-neutral-400 block">Hız Limiti</span>
-              <span className="text-base font-mono font-bold text-[#e6c280] block">
+            <div className="p-2.5 rounded-lg bg-white border border-slate-200 text-center shadow-xs">
+              <span className="text-[10px] font-mono text-slate-500 block">Hız Limiti</span>
+              <span className="text-base font-mono font-bold text-blue-600 block">
                 {quotaStats.rpmLimit} RPM
               </span>
-              <span className="text-[9px] font-mono text-neutral-500 block">istek / dakika</span>
+              <span className="text-[9px] font-mono text-slate-400 block">istek / dakika</span>
             </div>
           </div>
 
           {/* Progress Bar */}
           <div className="space-y-1">
-            <div className="flex justify-between text-[10px] font-mono text-neutral-400">
+            <div className="flex justify-between text-[10px] font-mono text-slate-500">
               <span>Günlük Kullanım: %{quotaStats.percentUsed}</span>
-              <span className="text-emerald-400 font-bold">%{quotaStats.percentRemaining} Kullanılabilir</span>
+              <span className="text-emerald-700 font-bold">%{quotaStats.percentRemaining} Kullanılabilir</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
               <div 
-                className="h-full bg-gradient-to-r from-emerald-500 to-[#e6c280] rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-emerald-500 to-blue-600 rounded-full transition-all duration-300"
                 style={{ width: `${Math.max(3, quotaStats.percentRemaining)}%` }}
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[9px] font-mono text-neutral-500 pt-0.5">
+          <div className="flex items-center justify-between text-[9px] font-mono text-slate-500 pt-0.5">
             <span>Kota her gün 00:00'da sıfırlanır (ücretsiz).</span>
             <button
               type="button"
@@ -234,7 +234,7 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
                 resetQuotaStats();
                 setQuotaStats(getQuotaStats());
               }}
-              className="text-neutral-400 hover:text-emerald-400 flex items-center space-x-1 transition-colors"
+              className="text-slate-500 hover:text-emerald-700 flex items-center space-x-1 transition-colors cursor-pointer"
               title="Günlük sayacı sıfırla"
             >
               <RotateCcw className="w-2.5 h-2.5" />
@@ -246,7 +246,7 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
         {/* API Key Input */}
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-1.5">
+            <label className="block text-xs font-mono uppercase tracking-wider text-slate-700 font-semibold mb-1.5">
               Google Gemini API Anahtarı
             </label>
             <div className="relative">
@@ -255,12 +255,12 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
                 value={tempKey}
                 onChange={(e) => setTempKey(e.target.value)}
                 placeholder="AIzaSy..."
-                className="w-full bg-[#0a0a0d] border border-white/10 rounded-lg px-4 py-2.5 pr-20 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280] font-mono transition-colors"
+                className="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 pr-20 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500 font-mono transition-colors"
               />
               <button
                 type="button"
                 onClick={() => setShowKey(!showKey)}
-                className="absolute right-3 top-2.5 text-xs text-neutral-400 hover:text-white font-mono"
+                className="absolute right-3 top-2.5 text-xs text-slate-500 hover:text-blue-700 font-mono cursor-pointer"
               >
                 {showKey ? 'Gizle' : 'Göster'}
               </button>
@@ -269,13 +269,13 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
 
           {/* Model selection */}
           <div>
-            <label className="block text-xs font-mono uppercase tracking-wider text-neutral-300 mb-1.5 flex items-center justify-between">
+            <label className="block text-xs font-mono uppercase tracking-wider text-slate-700 font-semibold mb-1.5 flex items-center justify-between">
               <span>Yapay Zeka Modeli</span>
               <button
                 type="button"
                 disabled={probe.loading || !tempKey.trim()}
                 onClick={() => runProbe(tempKey, true)}
-                className="text-[10px] font-normal normal-case tracking-normal text-neutral-400 hover:text-white disabled:opacity-40 flex items-center space-x-1 transition-colors"
+                className="text-[10px] font-normal normal-case tracking-normal text-blue-600 hover:text-blue-800 disabled:opacity-40 flex items-center space-x-1 transition-colors cursor-pointer"
                 title="Hesabındaki modelleri yeniden dene"
               >
                 <RefreshCw className={`w-3 h-3 ${probe.loading ? 'animate-spin' : ''}`} />
@@ -284,15 +284,15 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
             </label>
 
             {!tempKey.trim() ? (
-              <p className="text-[11px] text-neutral-500 font-mono py-2">Modelleri görmek için önce API anahtarını girin.</p>
+              <p className="text-[11px] text-slate-500 font-mono py-2">Modelleri görmek için önce API anahtarını girin.</p>
             ) : probe.loading && !probe.results ? (
-              <p className="text-[11px] text-neutral-400 font-mono py-2">
+              <p className="text-[11px] text-slate-600 font-mono py-2">
                 Hesabındaki modeller tek tek deneniyor{probe.total ? ` (${probe.done}/${probe.total})` : ''}… yalnızca cevap verenler listelenecek.
               </p>
             ) : probe.error && !probe.results ? (
-              <p className="text-[11px] text-red-300 font-mono py-2">{probe.error}</p>
+              <p className="text-[11px] text-red-600 font-mono py-2">{probe.error}</p>
             ) : keyChanged ? (
-              <p className="text-[11px] text-neutral-400 font-mono py-2">Yeni anahtarın modellerini görmek için "Modelleri Yeniden Tara" ya da "Doğrula ve Kaydet".</p>
+              <p className="text-[11px] text-slate-600 font-mono py-2">Yeni anahtarın modellerini görmek için "Modelleri Yeniden Tara" ya da "Doğrula ve Kaydet".</p>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-2 mb-2 max-h-52 overflow-y-auto pr-1">
@@ -302,23 +302,23 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
                       type="button"
                       onClick={() => setTempModel(m.id)}
                       title={m.status === 'busy' ? (m.code === 'timeout' ? 'Denemede 20 sn içinde cevap vermedi; seçilebilir ama yavaş olabilir' : `Şu an yoğun (${m.code}); seçilebilir ama başarısız olabilir`) : `${m.id} — ${(m.ms / 1000).toFixed(1)} sn'de cevap verdi`}
-                      className={`p-2.5 rounded-lg border text-left transition-all ${
+                      className={`p-2.5 rounded-lg border text-left transition-all cursor-pointer ${
                         tempModel === m.id
-                          ? 'border-[#e6c280] bg-[#e6c280]/10 text-white shadow-[0_0_12px_rgba(230,194,128,0.15)] ring-1 ring-[#e6c280]/40'
-                          : 'border-white/10 bg-neutral-900/40 text-neutral-400 hover:border-white/20'
+                          ? 'border-blue-600 bg-blue-50/80 text-slate-900 shadow-xs ring-1 ring-blue-600/25'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-white'
                       }`}
                     >
-                      <div className="text-xs font-semibold text-white truncate">{m.displayName}</div>
+                      <div className="text-xs font-semibold text-slate-900 truncate">{m.displayName}</div>
                       <div className="mt-1 flex items-center justify-between gap-1">
-                        <span className="text-[9px] font-mono text-neutral-500 truncate">{m.id}</span>
+                        <span className="text-[9px] font-mono text-slate-500 truncate">{m.id}</span>
                         {m.id === recommendedId ? (
-                          <span className="text-[9px] font-mono text-[#e6c280] border border-[#e6c280]/30 px-1 rounded shrink-0">Önerilen</span>
+                          <span className="text-[9px] font-mono text-blue-700 bg-blue-100/80 border border-blue-200 px-1 rounded shrink-0">Önerilen</span>
                         ) : m.status === 'busy' ? (
-                          <span className="text-[9px] font-mono text-amber-300 border border-amber-400/30 px-1 rounded shrink-0">
+                          <span className="text-[9px] font-mono text-amber-800 bg-amber-50 border border-amber-200 px-1 rounded shrink-0">
                             {m.code === 'timeout' ? 'Yavaş' : 'Yoğun'}
                           </span>
                         ) : (
-                          <span className={`text-[9px] font-mono shrink-0 ${(m.ms || 0) >= 10000 ? 'text-amber-300' : 'text-emerald-300'}`}>
+                          <span className={`text-[9px] font-mono shrink-0 font-medium ${(m.ms || 0) >= 10000 ? 'text-amber-700' : 'text-emerald-700'}`}>
                             {(m.ms / 1000).toFixed(1)} sn
                           </span>
                         )}
@@ -326,14 +326,14 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
                     </button>
                   ))}
                 </div>
-                <p className="text-[10px] font-mono text-neutral-500">
+                <p className="text-[10px] font-mono text-slate-500">
                   {selectable.length} model çalışıyor
                   {deadCount > 0 && ` · ${deadCount} model bu hesapta kapalı, listede gösterilmiyor`}
                   {probe.at && ` · son tarama ${new Date(probe.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`}
                   {probe.loading && probe.total ? ` · yenileniyor ${probe.done}/${probe.total}` : ''}
                 </p>
                 {tempModel && !isSelectable(tempModel) && (
-                  <p className="text-[10px] font-mono text-amber-300 mt-1">
+                  <p className="text-[10px] font-mono text-amber-700 mt-1">
                     Kayıtlı model ({tempModel}) bu hesapta çalışmıyor; listeden bir model seç.
                   </p>
                 )}
@@ -346,32 +346,32 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
             <div
               className={`p-3 rounded-lg text-xs flex items-start space-x-2 ${
                 testResult.success
-                  ? 'bg-emerald-950/40 border border-emerald-500/30 text-emerald-200'
-                  : 'bg-red-950/40 border border-red-500/30 text-red-200'
+                  ? 'bg-emerald-50 border border-emerald-200 text-emerald-800'
+                  : 'bg-red-50 border border-red-200 text-red-700'
               }`}
             >
               {testResult.success ? (
-                <Check className="w-4 h-4 shrink-0 text-emerald-400 mt-0.5" />
+                <Check className="w-4 h-4 shrink-0 text-emerald-600 mt-0.5" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+                <AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
               )}
               <span>{testResult.message}</span>
             </div>
           )}
 
           {/* Action Buttons */}
-          <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5">
+          <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-3.5 py-2 rounded text-xs font-mono text-neutral-400 hover:text-white transition-colors"
+              className="px-3.5 py-2 rounded-lg text-xs font-mono text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             >
               Vazgeç
             </button>
             <button
               type="button"
               onClick={handleDirectSave}
-              className="px-4 py-2 rounded bg-white/10 hover:bg-white/15 text-neutral-200 hover:text-white font-mono text-xs transition-colors border border-white/10"
+              className="px-4 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 font-mono text-xs transition-colors border border-slate-200 cursor-pointer"
               title="Test yapmadan doğrudan kaydet"
             >
               Doğrudan Kaydet
@@ -380,11 +380,11 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
               type="button"
               disabled={testing}
               onClick={handleTestAndSave}
-              className="px-5 py-2.5 rounded bg-[#e6c280] hover:bg-[#d4b06e] text-black font-semibold text-xs font-mono uppercase tracking-wider transition-all disabled:opacity-50 flex items-center space-x-2 shadow-[0_0_15px_rgba(230,194,128,0.2)]"
+              className="px-5 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all disabled:opacity-50 flex items-center space-x-2 shadow-sm shadow-blue-600/20 cursor-pointer"
             >
               {testing ? (
                 <>
-                  <div className="w-3.5 h-3.5 border-2 border-black border-t-transparent rounded-full animate-spin" />
+                  <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   <span>Hızlı Doğrulanıyor...</span>
                 </>
               ) : (

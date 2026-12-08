@@ -321,27 +321,28 @@ export function ArchiveDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/45 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="relative w-full max-w-lg bg-[#121319] border-l border-white/10 h-full p-5 sm:p-6 flex flex-col shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-lg bg-white border-l border-slate-200 h-full p-5 sm:p-6 flex flex-col shadow-2xl shadow-slate-900/20 overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
+        <div className="flex items-center justify-between pb-4 border-b border-slate-200 shrink-0">
           <div className="flex items-center space-x-2">
-            <Bookmark className="w-4 h-4 text-[#e6c280]" />
-            <h3 className="font-serif text-lg font-bold text-white tracking-wide">
+            <Bookmark className="w-4 h-4 text-blue-600" />
+            <h3 className="font-serif text-lg font-bold text-slate-900 tracking-wide">
               Kayıtlı İçerik Arşivi
             </h3>
-            <span className="text-xs font-mono px-2 py-0.5 rounded bg-white/5 text-neutral-400">
+            <span className="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100 font-semibold">
               {archives.length}
             </span>
           </div>
           <button
             onClick={onClose}
-            className="text-neutral-400 hover:text-white transition-colors"
+            aria-label="Arşivi kapat"
+            className="p-1 rounded-lg text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -351,16 +352,16 @@ export function ArchiveDrawer({
         <div className="flex-1 overflow-y-auto pr-1 flex flex-col">
 
         {/* Google Drive Status Bar & Quick Sync */}
-        <div className="mt-3 p-3 rounded-xl bg-gradient-to-r from-emerald-950/20 via-black to-neutral-900 border border-emerald-500/20 text-xs font-mono space-y-2.5 shrink-0">
+        <div className="mt-3 p-3 rounded-xl bg-gradient-to-r from-emerald-50/80 via-white to-blue-50/70 border border-emerald-200 text-xs font-mono space-y-2.5 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <Cloud className={`w-4 h-4 ${driveToken ? 'text-emerald-400' : 'text-neutral-500'}`} />
-              <span className="text-neutral-200 font-semibold">Google Drive Depolama</span>
+              <Cloud className={`w-4 h-4 ${driveToken ? 'text-emerald-600' : 'text-slate-400'}`} />
+              <span className="text-slate-800 font-semibold">Google Drive Depolama</span>
               <span
                 className={`text-[9px] px-1.5 py-0.2 rounded border ${
                   driveToken
-                    ? 'text-emerald-400 border-emerald-500/30 bg-emerald-950/40'
-                    : 'text-neutral-500 border-white/10'
+                    ? 'text-emerald-700 border-emerald-200 bg-emerald-50'
+                    : 'text-slate-500 border-slate-200 bg-slate-50'
                 }`}
               >
                 {driveToken ? 'Google Drive Bağlı' : 'Bağlı Değil'}
@@ -370,7 +371,7 @@ export function ArchiveDrawer({
             <button
               type="button"
               onClick={() => setShowDriveConfig(!showDriveConfig)}
-              className="text-[10px] text-[#e6c280] hover:underline"
+              className="text-[10px] text-blue-600 hover:text-blue-800 hover:underline font-medium cursor-pointer"
             >
               {showDriveConfig ? 'Kapat' : driveToken ? 'Hesap Ayarları' : 'Giriş Yap'}
             </button>
@@ -378,20 +379,20 @@ export function ArchiveDrawer({
 
           {/* Logged in User Card */}
           {googleUser && (
-            <div className="flex items-center justify-between p-2 rounded-lg bg-black/50 border border-emerald-500/20">
+            <div className="flex items-center justify-between p-2 rounded-lg bg-white border border-emerald-200">
               <div className="flex items-center space-x-2.5">
                 {googleUser.picture ? (
-                  <img src={googleUser.picture} alt="" className="w-6 h-6 rounded-full border border-emerald-400/40" />
+                  <img src={googleUser.picture} alt="" className="w-6 h-6 rounded-full border border-emerald-300" />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-emerald-500/20 flex items-center justify-center text-[10px] text-emerald-400 font-bold">
+                  <div className="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-[10px] text-emerald-700 font-bold">
                     G
                   </div>
                 )}
                 <div className="leading-tight">
-                  <div className="text-[11px] font-sans font-semibold text-white">
+                  <div className="text-[11px] font-sans font-semibold text-slate-900">
                     {googleUser.name || 'Google Hesabı'}
                   </div>
-                  <div className="text-[9px] font-mono text-neutral-400">
+                  <div className="text-[9px] font-mono text-slate-500">
                     {googleUser.email || 'Drive Bağlantısı Aktif'}
                   </div>
                 </div>
@@ -406,7 +407,7 @@ export function ArchiveDrawer({
                   setDriveStatusMsg('Google oturumu kapatıldı.');
                   setTimeout(() => setDriveStatusMsg(null), 2000);
                 }}
-                className="text-[9px] font-mono text-neutral-400 hover:text-red-400 transition-colors px-1 py-0.5"
+                className="text-[9px] font-mono text-slate-500 hover:text-red-600 transition-colors px-1 py-0.5 cursor-pointer"
               >
                 Çıkış
               </button>
@@ -415,22 +416,22 @@ export function ArchiveDrawer({
 
           {/* Drive Quota Preview */}
           {driveQuota && (
-            <div className="flex items-center justify-between text-[10px] text-neutral-400 pt-0.5">
+            <div className="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
               <span>Drive Kotası: {driveQuota.usageGb} GB / {driveQuota.limitGb} GB</span>
-              <span className="text-emerald-400">%{driveQuota.percentUsed} Dolu</span>
+              <span className="text-emerald-700 font-semibold">%{driveQuota.percentUsed} Dolu</span>
             </div>
           )}
 
           {/* Drive Action Buttons */}
-          <div className="flex items-center justify-between pt-1">
-            <span className="text-[10px] text-neutral-400">
-              Görseller <code className="text-neutral-300 bg-white/5 px-1 rounded">Post Creator/images</code> klasöründe tutulur
+          <div className="flex items-center justify-between pt-1 gap-2">
+            <span className="text-[10px] text-slate-500">
+              Görseller <code className="text-slate-700 bg-slate-100 px-1 rounded border border-slate-200">Post Creator/images</code> klasöründe tutulur
             </span>
             <button
               type="button"
               disabled={syncAllLoading || archives.length === 0}
               onClick={handleBackupAllToDrive}
-              className="px-2.5 py-1 rounded bg-[#e6c280]/15 hover:bg-[#e6c280]/25 text-[#e6c280] border border-[#e6c280]/30 text-[10px] flex items-center space-x-1.5 transition-all disabled:opacity-30"
+              className="px-2.5 py-1 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-[10px] flex items-center space-x-1.5 transition-all disabled:opacity-40 shrink-0 cursor-pointer"
               title="Tüm arşivi görselleriyle Google Drive'a aktar"
             >
               {syncAllLoading ? (
@@ -449,30 +450,30 @@ export function ArchiveDrawer({
 
           {/* Drive Config / Login Dropdown */}
           {showDriveConfig && (
-            <div className="pt-2.5 border-t border-white/10 space-y-2.5 animate-fadeIn text-[11px]">
-              <div className="p-2.5 rounded-lg bg-black/40 border border-white/5 space-y-2">
-                <span className="text-[10px] font-mono text-[#e6c280] font-semibold block">
+            <div className="pt-2.5 border-t border-emerald-200/70 space-y-2.5 animate-fadeIn text-[11px]">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-2">
+                <span className="text-[10px] font-mono text-blue-700 font-semibold block">
                   1. Google ile Giriş Yap (OAuth 2.0)
                 </span>
-                <p className="text-[10px] text-neutral-400 leading-relaxed font-sans">
+                <p className="text-[10px] text-slate-600 leading-relaxed font-sans">
                   Google Drive'ınıza içerik ve görsel yazabilmek için Google hesabınızla oturum açılması gerekir.
                 </p>
                 <div>
-                  <label className="text-[9px] text-neutral-400 block mb-0.5">Google OAuth Client ID:</label>
+                  <label className="text-[9px] text-slate-500 block mb-0.5">Google OAuth Client ID:</label>
                   <input
                     type="text"
                     value={tempClientIdInput}
                     onChange={(e) => setTempClientIdInput(e.target.value)}
                     placeholder="...apps.googleusercontent.com"
-                    className="w-full bg-black/60 border border-white/10 rounded px-2 py-1 text-white text-[10px] font-mono focus:outline-none focus:border-[#e6c280]"
+                    className="w-full bg-slate-50 border border-slate-200 rounded px-2 py-1 text-slate-900 text-[10px] font-mono focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleConnectWithGis}
-                  className="w-full py-1.5 px-3 rounded-lg bg-white text-black hover:bg-neutral-200 font-sans font-semibold text-[11px] flex items-center justify-center space-x-2 transition-all shadow-md"
+                  className="w-full py-1.5 px-3 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-sans font-semibold text-[11px] flex items-center justify-center space-x-2 transition-all shadow-sm cursor-pointer"
                 >
-                  <svg className="w-3.5 h-3.5" viewBox="0 0 24 24">
+                  <svg className="w-3.5 h-3.5 bg-white rounded-full p-0.5" viewBox="0 0 24 24">
                     <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
                     <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" />
                     <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" />
@@ -482,8 +483,8 @@ export function ArchiveDrawer({
                 </button>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-black/40 border border-white/5 space-y-1.5">
-                <span className="text-[10px] font-mono text-neutral-400 font-semibold block">
+              <div className="p-2.5 rounded-lg bg-white border border-slate-200 space-y-1.5">
+                <span className="text-[10px] font-mono text-slate-600 font-semibold block">
                   2. Veya Doğrudan Google OAuth Access Token Gir:
                 </span>
                 <div className="flex space-x-1.5">
@@ -492,12 +493,12 @@ export function ArchiveDrawer({
                     value={tempTokenInput}
                     onChange={(e) => setTempTokenInput(e.target.value)}
                     placeholder="ya29.a0A..."
-                    className="flex-1 bg-black/60 border border-white/10 rounded px-2.5 py-1 text-white text-[10px] font-mono focus:outline-none focus:border-[#e6c280]"
+                    className="flex-1 bg-slate-50 border border-slate-200 rounded px-2.5 py-1 text-slate-900 text-[10px] font-mono focus:outline-none focus:bg-white focus:border-blue-500"
                   />
                   <button
                     type="button"
                     onClick={handleSaveTokenDirectly}
-                    className="px-2.5 py-1 rounded bg-white/10 text-white hover:bg-white/20 text-[10px]"
+                    className="px-2.5 py-1 rounded bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 text-[10px] cursor-pointer"
                   >
                     Kaydet
                   </button>
@@ -507,7 +508,7 @@ export function ArchiveDrawer({
           )}
 
           {driveStatusMsg && (
-            <div className="text-[10px] text-emerald-400 bg-emerald-950/30 p-1.5 rounded border border-emerald-500/20">
+            <div className="text-[10px] text-emerald-700 bg-emerald-50 p-1.5 rounded border border-emerald-200">
               {driveStatusMsg}
             </div>
           )}
@@ -521,11 +522,11 @@ export function ArchiveDrawer({
               onClose();
               if (onOpenMagazine) onOpenMagazine();
             }}
-            className="w-full py-2 px-3 rounded-lg bg-red-950/25 border border-red-500/40 text-red-300 hover:bg-red-950/50 hover:text-white transition-all text-xs font-mono font-bold flex items-center justify-center space-x-2 shadow-sm cursor-pointer"
+            className="w-full py-2 px-3 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 hover:bg-blue-600 hover:text-white transition-all text-xs font-mono font-bold flex items-center justify-center space-x-2 shadow-xs cursor-pointer group"
           >
-            <BookOpen className="w-3.5 h-3.5 text-red-400" />
+            <BookOpen className="w-3.5 h-3.5 text-blue-600 group-hover:text-white" />
             <span>90'lar Dergisi Formatında Oku</span>
-            <span className="text-[9px] px-1 py-0.2 rounded bg-red-600 text-white font-black uppercase tracking-wider">
+            <span className="text-[9px] px-1.5 py-0.2 rounded bg-blue-600 group-hover:bg-white group-hover:text-blue-700 text-white font-black uppercase tracking-wider">
               Mag
             </span>
           </button>
@@ -534,36 +535,36 @@ export function ArchiveDrawer({
         {/* Search */}
         <div className="py-3">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-neutral-500 absolute left-3 top-3" />
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-3" />
             <input
               type="text"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Başlık, kategori veya dönem ara..."
-              className="w-full bg-[#0a0a0d] border border-white/10 rounded-lg pl-9 pr-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-[#e6c280]"
+              className="w-full bg-slate-50 border border-slate-200 rounded-lg pl-9 pr-3 py-2 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
             />
           </div>
         </div>
 
         {/* Update Status Message */}
         {updateStatusMsg && (
-          <div className="p-2.5 rounded-lg bg-[#e6c280]/15 border border-[#e6c280]/30 text-[#e6c280] text-[11px] font-mono flex items-center space-x-2 animate-fadeIn my-1">
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-[#e6c280]" />
+          <div className="p-2.5 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 text-[11px] font-mono flex items-center space-x-2 animate-fadeIn my-1">
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-blue-600" />
             <span>{updateStatusMsg}</span>
           </div>
         )}
 
         {/* Action Bar Above List */}
         {filtered.length > 0 && (
-          <div className="flex items-center justify-between pb-2 pt-1 border-b border-white/5">
-            <span className="text-[10px] font-mono uppercase text-neutral-400">
+          <div className="flex items-center justify-between pb-2 pt-1 border-b border-slate-100">
+            <span className="text-[10px] font-mono uppercase text-slate-500 font-semibold">
               Kayıtlı Gönderiler ({filtered.length})
             </span>
             <button
               type="button"
               disabled={isUpdatingArchives}
               onClick={handleMigrateAllArchives}
-              className="px-2.5 py-1 rounded-lg bg-[#e6c280]/10 hover:bg-[#e6c280]/20 border border-[#e6c280]/30 text-[#e6c280] text-[10px] font-mono flex items-center space-x-1.5 transition-all cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-700 text-[10px] font-mono flex items-center space-x-1.5 transition-all cursor-pointer"
               title="Eski gönderilerin logolarını ve slayt metinlerini yeni 3 satırlık tam formata otomatik güncelle"
             >
               <RefreshCw className={`w-3 h-3 ${isUpdatingArchives ? 'animate-spin' : ''}`} />
@@ -573,9 +574,9 @@ export function ArchiveDrawer({
         )}
 
         {/* List */}
-        <div className="space-y-3 pb-3">
+        <div className="space-y-3 pb-3 pt-2">
           {filtered.length === 0 ? (
-            <div className="text-center py-12 text-neutral-500 text-xs font-mono">
+            <div className="text-center py-12 text-slate-400 text-xs font-mono">
               {searchTerm ? 'Aramanıza uygun içerik bulunamadı.' : 'Henüz kaydedilmiş içerik yok.'}
             </div>
           ) : (
@@ -586,23 +587,23 @@ export function ArchiveDrawer({
                   onLoadPost(item);
                   onClose();
                 }}
-                className="p-4 rounded-xl bg-white/[0.02] border border-white/5 hover:border-[#e6c280]/40 hover:bg-white/[0.05] transition-all cursor-pointer group relative"
+                className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 transition-all cursor-pointer group relative"
               >
                 <div className="flex items-center justify-between mb-1.5">
                   <div className="flex items-center space-x-1.5 flex-wrap gap-y-1">
                     {item.projectName && (
-                      <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-950/40 text-sky-300 border border-sky-500/30 font-semibold">
+                      <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-sky-50 text-sky-700 border border-sky-200 font-semibold">
                         {item.projectName}
                       </span>
                     )}
-                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-[#e6c280]/10 text-[#e6c280] border border-[#e6c280]/20">
+                    <span className="text-[9px] font-mono uppercase px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
                       {item.category}
                     </span>
-                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-neutral-400">
+                    <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200">
                       {item.decade}
                     </span>
                     {item.savedToDrive && (
-                      <span className="text-[8px] font-mono px-1.5 py-0.2 rounded bg-emerald-950/40 text-emerald-400 border border-emerald-500/30 flex items-center space-x-1">
+                      <span className="text-[8px] font-mono px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center space-x-1">
                         <Check className="w-2.5 h-2.5" />
                         <span>Drive'da</span>
                       </span>
@@ -620,18 +621,18 @@ export function ArchiveDrawer({
                           ? `Google Drive'a Yedeklendi (${new Date(item.driveBackupDate || Date.now()).toLocaleDateString('tr-TR')}) - Yeniden Yedeklemek İçin Tıklayın`
                           : "Google Drive'a Görsellerle Yedekle"
                       }
-                      className={`relative p-1.5 rounded transition-all ${
+                      className={`relative p-1.5 rounded transition-all cursor-pointer ${
                         item.savedToDrive
-                          ? "text-emerald-400 bg-emerald-950/30 border border-emerald-500/30 hover:bg-emerald-950/50 hover:border-emerald-400"
-                          : "text-neutral-400 hover:bg-white/10 hover:text-[#e6c280]"
+                          ? "text-emerald-600 bg-emerald-50 border border-emerald-200 hover:bg-emerald-100"
+                          : "text-slate-400 hover:bg-blue-50 hover:text-blue-600"
                       }`}
                     >
                       {syncingId === item.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#e6c280]" />
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-blue-600" />
                       ) : item.savedToDrive ? (
                         <div className="relative flex items-center justify-center">
-                          <Cloud className="w-3.5 h-3.5 text-emerald-400" />
-                          <span className="absolute -bottom-1 -right-1 bg-emerald-400 text-black rounded-full p-[1px] shadow-sm flex items-center justify-center">
+                          <Cloud className="w-3.5 h-3.5 text-emerald-600" />
+                          <span className="absolute -bottom-1 -right-1 bg-emerald-600 text-white rounded-full p-[1px] shadow-xs flex items-center justify-center">
                             <Check className="w-2 h-2 stroke-[3]" />
                           </span>
                         </div>
@@ -644,7 +645,7 @@ export function ArchiveDrawer({
                       type="button"
                       onClick={(e) => handleMigrateSinglePost(item, e)}
                       title="Bu gönderiyi yeni proje logosu ve mizanpaj formatına güncelle"
-                      className="p-1.5 rounded hover:bg-[#e6c280]/20 text-neutral-400 hover:text-[#e6c280] transition-colors"
+                      className="p-1.5 rounded hover:bg-blue-50 text-slate-400 hover:text-blue-600 transition-colors cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                     </button>
@@ -653,9 +654,9 @@ export function ArchiveDrawer({
                       type="button"
                       onClick={(e) => handleCopyCaption(item, e)}
                       title="Metni Kopyala"
-                      className="p-1.5 rounded hover:bg-white/10 text-neutral-400 hover:text-white transition-colors"
+                      className="p-1.5 rounded hover:bg-slate-200/70 text-slate-400 hover:text-slate-800 transition-colors cursor-pointer"
                     >
-                      {copiedId === item.id ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                      {copiedId === item.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                     </button>
 
                     <button
@@ -665,18 +666,18 @@ export function ArchiveDrawer({
                         onDeletePost(item.id);
                       }}
                       title="Arşivden Sil"
-                      className="p-1.5 rounded hover:bg-red-500/20 text-neutral-500 hover:text-red-400 transition-colors"
+                      className="p-1.5 rounded hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
 
-                <h4 className="font-serif font-bold text-sm text-white group-hover:text-[#e6c280] transition-colors leading-snug">
+                <h4 className="font-serif font-bold text-sm text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
                   {item.title}
                 </h4>
                 
-                <p className="text-[11px] text-neutral-400 line-clamp-2 mt-1 font-sans">
+                <p className="text-[11px] text-slate-500 line-clamp-2 mt-1 font-sans">
                   "{item.hook}"
                 </p>
 
@@ -686,29 +687,29 @@ export function ArchiveDrawer({
                     {item.thumbnails.map((thumb, idx) => (
                       <div
                         key={idx}
-                        className="relative w-12 h-14 rounded-md overflow-hidden bg-black/60 border border-white/10 shrink-0 shadow-sm"
+                        className="relative w-12 h-14 rounded-md overflow-hidden bg-slate-200 border border-slate-200 shrink-0 shadow-xs"
                       >
                         {thumb ? (
                           <img src={thumb} alt="" className="w-full h-full object-cover" />
                         ) : (
-                          <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-neutral-600">
+                          <div className="w-full h-full flex items-center justify-center text-[9px] font-mono text-slate-400">
                             Boş
                           </div>
                         )}
-                        <span className="absolute bottom-0 right-0 bg-black/80 px-1 text-[7px] font-mono text-neutral-300">
+                        <span className="absolute bottom-0 right-0 bg-slate-900/75 px-1 text-[7px] font-mono text-white">
                           0{idx + 1}
                         </span>
                       </div>
                     ))}
-                    <div className="text-[9px] font-mono text-neutral-500 pl-1">
+                    <div className="text-[9px] font-mono text-slate-500 pl-1">
                       {item.thumbnails.filter(Boolean).length}/{item.thumbnails.length} Slayt
                     </div>
                   </div>
                 )}
 
-                <div className="flex items-center justify-between mt-2 pt-2 border-t border-white/5 text-[9px] font-mono text-neutral-500">
+                <div className="flex items-center justify-between mt-2 pt-2 border-t border-slate-200/70 text-[9px] font-mono text-slate-500">
                   <span>{new Date(item.createdAt).toLocaleDateString('tr-TR')}</span>
-                  <span className="text-[#e6c280] flex items-center space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <span className="text-blue-600 font-semibold flex items-center space-x-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
                     <span>Görüntüle & Stüdyoya Yükle</span>
                     <ArrowUpRight className="w-3 h-3" />
                   </span>
@@ -721,15 +722,15 @@ export function ArchiveDrawer({
 
         {/* Footer */}
         {archives.length > 0 && (
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs shrink-0">
+          <div className="pt-3 border-t border-slate-200 flex items-center justify-between text-xs shrink-0">
             <button
               type="button"
               onClick={onClearAll}
-              className="text-neutral-500 hover:text-red-400 font-mono text-[11px] transition-colors"
+              className="text-slate-500 hover:text-red-600 font-mono text-[11px] transition-colors cursor-pointer"
             >
               Tüm Arşivi Temizle
             </button>
-            <span className="font-mono text-[11px] text-neutral-500">
+            <span className="font-mono text-[11px] text-slate-500">
               {archives.length} kayıt
             </span>
           </div>
