@@ -2,7 +2,7 @@
 
 Bu dosya, projeyi devralan agent'ın (başka bir hesap/oturum) hiçbir şey sormadan
 devam edebilmesi için yazıldı. Çalışırken güncel tut.
-Son güncelleme: 2026-12-08 (Claude Code, SAFAK2 Antigravity hesabına devir öncesi).
+Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, ortam ve `NOTLAR.md` doğrulaması).
 
 ## 1. Proje nedir
 - **post-creator** (kullanıcı "AI creator" da diyor; uygulama içi marka adı "LORE").
@@ -55,6 +55,8 @@ npm run build      # dist/ üretir
 npm run lint       # oxlint
 npm run preview
 ```
+- **SAFAK2 PowerShell notu (2026-12-08):** ExecutionPolicy nedeniyle doğrudan `npm` (`npm.ps1`) engelleniyor; PowerShell'de `npm.cmd` kullan (`npm.cmd install`, `npm.cmd run dev`, `npm.cmd run build`, `npm.cmd run lint`). `baslat.bat` zaten `npm.cmd` çağırıyor.
+- **SAFAK2 doğrulama (2026-12-08):** `npm.cmd install` (`up to date`), `npm.cmd run build` (899 ms, başarılı; >500 kB chunk uyarısı var), `npm.cmd run lint` (0 hata, 65 uyarı — çoğunlukla kullanılmayan import/parametre), `npm.cmd run dev` (Vite v8.3.5 376 ms'de açıldı; 5173 doluysa otomatik 5174'e geçiyor).
 - Giriş ekranında "Giriş Yapmadan Devam Et (Yerel Mod)" ile Google girişi olmadan çalışır.
 - Gemini anahtarı uygulama içinden (API düğmesi) girilir ya da `.env.local`'daki `VITE_GEMINI_API_KEY`.
 
@@ -92,14 +94,14 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
 - **Görsel üretimi kaldırıldı** (kullanıcı isteği). `visualNote` arama linkleri (Pinterest/Google/Pexels/Pixabay) duruyor.
 
 ## 6. Yarım kalan iş
-- Commitlenmemiş değişiklik yok (2026-12-08). Son commit `7ec48f5`.
+- Commitlenmemiş iş yok (2026-12-08). Kod tarafındaki son özellik commit'i `7ec48f5`, devir notu `5ac708c`.
 - Kullanıcıya önerilmiş, karar verilmemiş: dergi **manifesto** metni hâlâ 90'lar
   temalı sabit metin, projeye göre değişmiyor.
 - Açık soru: silinen projenin gönderileri arşivde kalıyor ama hiçbir dergide çıkmıyor.
 
 ## 7. Sıradaki adımlar
-1. SAFAK2'de `npm install` / `npm run build` / `npm run dev` doğrula.
-2. Kullanıcının yeni düzenleme isteklerini al (2026-12-08 itibarıyla henüz belirtilmedi).
+1. ~~SAFAK2'de `npm install` / `npm run build` / `npm run dev` doğrula.~~ (2026-12-08 doğrulandı; PowerShell'de `npm.cmd` kullan.)
+2. Kullanıcının yeni düzenleme isteklerini al (manifesto metninin projeye özel yapılması, silinen proje gönderilerinin durumu veya yeni özellikler).
 
 ## 8. Bilinen hatalar / tuzaklar / doğrulanmamışlar
 - **Tarayıcı verisi hesaba ve Windows kullanıcısına özel:** arşiv (IndexedDB),
@@ -109,15 +111,19 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
   Dergi sayıları yalnız localStorage'da, Drive'a senkron edilmiyor.
 - Gerçek arşivde localStorage kota uyarısı var (IndexedDB'ye düşüyor).
 - Dergi değişikliklerinin çoğu sahte verili test sayfasında doğrulandı; kullanıcının
-  gerçek arşiviyle tam denenmedi (doğrulanmadı). Kısa başlıklar gerçek Gemini ile
-  yayındaki sitede doğrulandı.
+  gerçek arşiviyle tam denenmedi (doğrulanmadı — SAFAK2'de gerçek arşive erişim yok).
+  Kısa başlıklar gerçek Gemini ile yayındaki sitede doğrulandı.
 - Sahte Gemini yanıtıyla test, modelin erişilebilir olduğunu doğrulamaz; mümkünse
   gerçek anahtarla model listesi + tek deneme isteği yap.
-- `imagen-3.0-generate-002` çağrısı muhtemelen ölü (doğrulanmadı; görsel üretimi zaten kaldırıldı).
+- `imagen-3.0-generate-002` çağrısı koddan tamamen kaldırılmış (`7ec48f5`; doğrulandı,
+  2026-12-08 — `src/` içinde yalnız `gemini.js:177` metin modeli filtre regex'inde `imagen` geçiyor).
 - Test ederken gerçek arşive yazmamak için ayrı portta (ayrı origin = ayrı IndexedDB) çalıştır.
 - Otomasyon tarayıcısı arka plandayken `requestAnimationFrame` 1000 ms'ye kısılır → PDF süresi ölçümleri çarpık.
-- `/api/upload-slide` yalnız `npm run dev`'de var; GitHub Pages sürümünde Instagram'a doğrudan paylaşım için görsel köprüsü yok (doğrulanmadı).
-- Eski `C:\Users\safak\Desktop\...` yolu kodda yok (node_modules/dist hariç tarandı, 2026-12-08).
+- `/api/upload-slide` yalnız `npm run dev`'de (`vite.config.js` `configureServer`) var (doğrulandı, 2026-12-08).
+  GitHub Pages (üretim) sürümünde bu uç olmadığı için `src/services/instagramMeta.js` (`uploadSlideToPublicUrl`)
+  otomatik olarak Imgur API yedeğine (`https://api.imgur.com/3/image`, `lore_imgur_client_id` / varsayılan Client-ID)
+  düşüyor; ancak canlı Imgur yüklemesinin üretimde hâlâ sorunsuz çalışıp çalışmadığı doğrulanmadı.
+- Eski `C:\Users\safak\Desktop\...` (ve `Users/safak/Desktop`) yolu kodda yok (`node_modules`, `dist`, `.git` hariç tarandı, 2026-12-08).
 - Mobilde (<580 px) İçindekiler satırlarında hafif "…" kalabilir (bilinçli: referans PDF).
 
 ## 9. Çalışma tercihleri ve kurallar
