@@ -64,11 +64,11 @@ export function MetaConnectModal({ isOpen, onClose }) {
     setSuccessMsg(null);
 
     try {
+      // Önce Meta API üzerinden doğrula; başarısız olursa mevcut çalışan bilgileri bozma
+      const verifiedProfile = await fetchInstagramProfile(tokenInput, accountIdInput);
       setStoredMetaAccessToken(tokenInput);
       setStoredInstagramAccountId(accountIdInput);
       setStoredImgurClientId(imgurInput);
-
-      const verifiedProfile = await fetchInstagramProfile(tokenInput, accountIdInput);
       setProfile(verifiedProfile);
       setSuccessMsg(`Bağlantı başarılı! @${verifiedProfile.username} hesabı bağlandı.`);
     } catch (err) {

@@ -26,22 +26,29 @@ import {
 } from '../services/instagramMeta';
 import { formatInstagramCaption } from '../services/gemini';
 
+function toLocalDateTimeInputValue(date) {
+  const d = date instanceof Date ? date : new Date(date);
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export function InstagramPublishModal({
   isOpen,
   onClose,
   post,
   slideDataUrls = [],
   caption,
-  onOpenMetaConnect
+  onOpenMetaConnect,
+  onPublishSuccess
 }) {
   const [profile, setProfile] = useState(() => getStoredMetaProfile());
   const [publishMode, setPublishMode] = useState('immediate'); // 'immediate' | 'schedule'
   const [scheduledDateTime, setScheduledDateTime] = useState(() => {
-    // Varsayılan: Yarın akşam 19:30
+    // Varsayılan: Yarın akşam 19:30 (yerel saat)
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
     tomorrow.setHours(19, 30, 0, 0);
-    return tomorrow.toISOString().slice(0, 16);
+    return toLocalDateTimeInputValue(tomorrow);
   });
   const [customCaption, setCustomCaption] = useState(() => {
     return formatInstagramCaption(caption || post || '');
@@ -75,8 +82,10 @@ export function InstagramPublishModal({
       setResultData(null);
       setIsSubmitting(false);
       setProgressMsg('');
+      setZoomedSlideIndex(null);
       document.body.style.overflow = 'hidden';
     } else {
+      setZoomedSlideIndex(null);
       document.body.style.overflow = '';
     }
     return () => {
@@ -88,16 +97,21 @@ export function InstagramPublishModal({
 
   const isConnected = !!getStoredMetaAccessToken() && !!getStoredInstagramAccountId();
 
-  // Hızlı Planlama Zaman Kısayolları
+  // Hızlı Planlama Zaman Kısayolları (yerel saat dilimiyle doğru gün hesabı)
   const setQuickTime = (hoursFromNow, targetHour = null, targetMinute = 0) => {
     const d = new Date();
     if (targetHour !== null) {
-      d.setDate(d.getDate() + (hoursFromNow > 12 ? 1 : 0));
+      const daysOffset = Math.max(0, Math.round(hoursFromNow / 24));
+      d.setDate(d.getDate() + daysOffset);
       d.setHours(targetHour, targetMinute, 0, 0);
+      // "Bu Akşam" seçildiğinde saat çoktan geçtiyse yarına kaydır
+      if (daysOffset === 0 && d.getTime() <= Date.now() + 15 * 60 * 1000) {
+        d.setDate(d.getDate() + 1);
+      }
     } else {
       d.setHours(d.getHours() + hoursFromNow);
     }
-    setScheduledDateTime(d.toISOString().slice(0, 16));
+    setScheduledDateTime(toLocalDateTimeInputValue(d));
   };
 
   const handleStartPublish = async () => {
@@ -126,6 +140,9 @@ export function InstagramPublishModal({
       });
 
       setResultData(result);
+      if (result?.success && onPublishSuccess) {
+        onPublishSuccess(result);
+      }
     } catch (err) {
       console.error('Yayınlama hatası:', err);
       setErrorMsg(err.message || 'Instagram gönderisi yayınlanamadı.');
@@ -149,13 +166,16 @@ export function InstagramPublishModal({
                 Instagram'da Yayınla veya Planla
               </h2>
               <p className="text-xs text-neutral-400 font-mono">
-                Resmi Meta Graph API · 4 Slaytlık Carousel Yayını
+                Resmi Meta Graph API · {slideDataUrls.length} Slaytlık Carousel Yayını
               </p>
             </div>
           </div>
           <button
+            type="button"
+            disabled={isSubmitting}
             onClick={onClose}
-            className="text-neutral-400 hover:text-white p-1 rounded-lg transition-colors"
+            aria-label="Kapat"
+            className="text-neutral-400 hover:text-white p-1 rounded-lg transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
           >
             <X className="w-5 h-5" />
           </button>
@@ -295,11 +315,15 @@ export function InstagramPublishModal({
                     <span className="text-[10px] text-neutral-500">En az 10 dakika sonrası</span>
                   </div>
 
+                  <div className="p-2.5 rounded-lg bg-amber-950/30 border border-amber-500/30 text-[11px] text-amber-200 font-sans leading-relaxed">
+                    <strong>Meta API Sınırlaması:</strong> Instagram Graph API, Carousel gönderileri için doğrudan ileri tarihli zamanlamayı desteklemez. Anında paylaşım için <em>Hemen Şimdi Yayınla</em> modunu, ileri tarihli planlama için slaytları indirip <strong>Meta Business Suite</strong>'i kullanın.
+                  </div>
+
                   <input
                     type="datetime-local"
                     value={scheduledDateTime}
-                    min={new Date(Date.now() + 15 * 60 * 1000).toISOString().slice(0, 16)}
-                    max={new Date(Date.now() + 74 * 24 * 60 * 60 * 1000).toISOString().slice(0, 16)}
+                    min={toLocalDateTimeInputValue(new Date(Date.now() + 15 * 60 * 1000))}
+                    max={toLocalDateTimeInputValue(new Date(Date.now() + 74 * 24 * 60 * 60 * 1000))}
                     onChange={(e) => setScheduledDateTime(e.target.value)}
                     className="w-full bg-[#0a0a0d] border border-white/15 rounded-lg px-3.5 py-2 text-sm text-white focus:outline-none focus:border-[#e6c280] font-mono cursor-pointer"
                   />

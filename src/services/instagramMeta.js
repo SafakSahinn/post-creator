@@ -4,7 +4,7 @@
  */
 
 const DEFAULT_IMGUR_CLIENT_ID = '546c25a59c58ad7'; // Aktif Client-ID
-const META_API_VERSION = 'v19.0';
+const META_API_VERSION = 'v21.0';
 
 export function getStoredMetaAccessToken() {
   return localStorage.getItem('lore_meta_access_token') || '';
@@ -61,6 +61,9 @@ export function setStoredMetaProfile(profile) {
   } else {
     localStorage.removeItem('lore_meta_profile');
   }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('lore_meta_profile_updated', { detail: profile }));
+  }
 }
 
 /**
@@ -101,6 +104,9 @@ export async function fetchInstagramProfile(accessToken = getStoredMetaAccessTok
  * DataURL'i gerçek binary Blob'a dönüştürür.
  */
 export function dataUrlToBlob(dataUrl) {
+  if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:') || !dataUrl.includes(',')) {
+    throw new Error('Slayt görseli geçerli bir DataURL formatında değil.');
+  }
   const parts = dataUrl.split(',');
   const mime = parts[0].match(/:(.*?);/)?.[1] || 'image/jpeg';
   const bstr = atob(parts[1]);
@@ -117,34 +123,60 @@ export function dataUrlToBlob(dataUrl) {
  * Meta Graph API Instagram Publishing SADECE JPEG formatı kabul eder.
  */
 export async function ensureJpegDataUrl(dataUrl) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
-      // Eğer görsel zaten tam 1080x1350 JPEG ise, sıfır kayıp için orijinal %100 stüdyo karesini koru
-      if (
-        typeof dataUrl === 'string' &&
-        dataUrl.startsWith('data:image/jpeg') &&
-        img.naturalWidth === 1080 &&
-        img.naturalHeight === 1350
-      ) {
-        resolve(dataUrl);
-        return;
-      }
+      try {
+        // Eğer görsel zaten tam 1080x1350 JPEG ise, sıfır kayıp için orijinal %100 stüdyo karesini koru
+        if (
+          typeof dataUrl === 'string' &&
+          dataUrl.startsWith('data:image/jpeg') &&
+          img.naturalWidth === 1080 &&
+          img.naturalHeight === 1350
+        ) {
+          resolve(dataUrl);
+          return;
+        }
 
-      // Instagram 4:5 dikey portre standardı: 1080x1350
-      const canvas = document.createElement('canvas');
-      canvas.width = 1080;
-      canvas.height = 1350;
-      const ctx = canvas.getContext('2d');
-      ctx.imageSmoothingEnabled = true;
-      ctx.imageSmoothingQuality = 'high';
-      ctx.fillStyle = '#0c0d10';
-      ctx.fillRect(0, 0, 1080, 1350);
-      ctx.drawImage(img, 0, 0, 1080, 1350);
-      resolve(canvas.toDataURL('image/jpeg', 0.98));
+        // Instagram 4:5 dikey portre standardı: 1080x1350 (en-boy oranını koruyan cover kırpma)
+        const canvas = document.createElement('canvas');
+        canvas.width = 1080;
+        canvas.height = 1350;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.fillStyle = '#0c0d10';
+        ctx.fillRect(0, 0, 1080, 1350);
+
+        const iw = img.naturalWidth || 1080;
+        const ih = img.naturalHeight || 1350;
+        const srcRatio = iw / ih;
+        const dstRatio = 1080 / 1350;
+        let sx = 0;
+        let sy = 0;
+        let sw = iw;
+        let sh = ih;
+        if (srcRatio > dstRatio) {
+          sw = ih * dstRatio;
+          sx = (iw - sw) / 2;
+        } else {
+          sh = iw / dstRatio;
+          sy = (ih - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, 1080, 1350);
+        resolve(canvas.toDataURL('image/jpeg', 0.98));
+      } catch (err) {
+        reject(new Error('Görsel JPEG formatına dönüştürülemedi (CORS/Canvas engeli): ' + (err?.message || err)));
+      }
     };
-    img.onerror = () => resolve(dataUrl);
+    img.onerror = () => {
+      if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+        resolve(dataUrl);
+      } else {
+        reject(new Error('Slayt görseli yüklenemedi.'));
+      }
+    };
     img.src = dataUrl;
   });
 }
@@ -218,6 +250,25 @@ export async function uploadSlideToPublicUrl(dataUrl, customImgurKey = null) {
  * @param {Date|string|null} params.scheduledTime - null ise anında yayınlar; tarih verilirse Meta'da planlar
  * @param {Function} params.onProgress - Adım bildirim geri çağrısı
  */
+async function waitForContainerReady(creationId, accessToken, onProgress) {
+  for (let attempt = 0; attempt < 15; attempt++) {
+    const res = await fetch(
+      `https://graph.facebook.com/${META_API_VERSION}/${creationId}?fields=status_code,status&access_token=${encodeURIComponent(accessToken)}`
+    );
+    const data = await res.json().catch(() => ({}));
+    const status = data?.status_code;
+    if (status === 'FINISHED' || status === 'PUBLISHED') return true;
+    if (status === 'ERROR' || status === 'EXPIRED') {
+      throw new Error(`Meta konteyneri işlenemedi (${status}): ${data?.status || 'Bilinmeyen hata'}`);
+    }
+    if (onProgress && attempt > 0) {
+      onProgress(`Meta medya işleniyor (${attempt + 1}/15)...`);
+    }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  return true;
+}
+
 export async function publishOrScheduleInstagramCarousel({
   slideDataUrls,
   caption,
@@ -235,20 +286,23 @@ export async function publishOrScheduleInstagramCarousel({
     throw new Error('Instagram Carousel için en az 2 slayt görseli gereklidir.');
   }
 
-  // Planlama zamanı kontrolü (Meta: en az 10 dakika, en fazla 75 gün sonra olmalıdır)
-  let scheduledUnix = null;
-  if (scheduledTime) {
+  // Zamanlama kontrolü: geçersiz tarih asla anında yayına düşmemeli; ayrıca Meta Instagram API'si carousel planlamayı doğrudan desteklemez
+  if (scheduledTime !== null && scheduledTime !== undefined) {
     const dateObj = new Date(scheduledTime);
-    scheduledUnix = Math.floor(dateObj.getTime() / 1000);
-    const nowUnix = Math.floor(Date.now() / 1000);
-    const diffMinutes = (scheduledUnix - nowUnix) / 60;
-
+    const tsMs = dateObj.getTime();
+    if (Number.isNaN(tsMs)) {
+      throw new Error('Geçersiz planlama tarihi. Lütfen geçerli bir tarih ve saat seçin.');
+    }
+    const diffMinutes = (Math.floor(tsMs / 1000) - Math.floor(Date.now() / 1000)) / 60;
     if (diffMinutes < 10) {
-      throw new Error('Meta kuralları gereği planlanan tarih en az 10 dakika sonrası olmalıdır.');
+      throw new Error('Planlanan tarih en az 10 dakika sonrası olmalıdır.');
     }
     if (diffMinutes > 75 * 24 * 60) {
-      throw new Error('Meta kuralları gereği planlanan tarih en fazla 75 gün sonrası olabilir.');
+      throw new Error('Planlanan tarih en fazla 75 gün sonrası olabilir.');
     }
+    throw new Error(
+      'Meta Instagram Graph API, Carousel gönderileri için doğrudan ileri tarihli zamanlamayı (scheduled_publish_time) desteklemez. Hemen paylaşmak için "Hemen Şimdi Yayınla" seçeneğini kullanın; ileri tarihli planlama için slaytları indirip Meta Business Suite üzerinden planlayabilirsiniz.'
+    );
   }
 
   // ADIM 1: Slayt görsellerini Meta'nın erişebileceği genel URL'lere yükle
@@ -261,7 +315,7 @@ export async function publishOrScheduleInstagramCarousel({
     publicImageUrls.push(publicUrl);
   }
 
-  // ADIM 2: Her slayt için Meta Carousel Item Konteyneri oluştur
+  // ADIM 2: Her slayt için Meta Carousel Item Konteyneri oluştur (POST body ile, URL sınırı ve token sızıntısı olmadan)
   const itemContainerIds = [];
   for (let i = 0; i < publicImageUrls.length; i++) {
     if (onProgress) {
@@ -275,7 +329,11 @@ export async function publishOrScheduleInstagramCarousel({
       access_token: accessToken
     });
 
-    const res = await fetch(`${itemUrl}?${params.toString()}`, { method: 'POST' });
+    const res = await fetch(itemUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
+    });
     const data = await res.json();
 
     if (!res.ok || data.error || !data.id) {
@@ -298,11 +356,11 @@ export async function publishOrScheduleInstagramCarousel({
     access_token: accessToken
   });
 
-  if (scheduledUnix) {
-    carouselParams.append('scheduled_publish_time', scheduledUnix.toString());
-  }
-
-  const carouselRes = await fetch(`${carouselUrl}?${carouselParams.toString()}`, { method: 'POST' });
+  const carouselRes = await fetch(carouselUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: carouselParams.toString()
+  });
   const carouselData = await carouselRes.json();
 
   if (!carouselRes.ok || carouselData.error || !carouselData.id) {
@@ -311,16 +369,11 @@ export async function publishOrScheduleInstagramCarousel({
 
   const creationId = carouselData.id;
 
-  // ADIM 4: Eğer zamanlanmışsa (Schedule), Meta zaten konteyneri saklar; anında yayınlamak gerekmez!
-  if (scheduledUnix) {
-    if (onProgress) onProgress('Gönderi Meta takvimine başarıyla planlandı!');
-    return {
-      success: true,
-      scheduled: true,
-      creationId,
-      scheduledTime: new Date(scheduledTime).toLocaleString('tr-TR')
-    };
+  // ADIM 4: Konteynerin Meta tarafında FINISHED durumuna gelmesini bekle
+  if (onProgress) {
+    onProgress('Meta carousel paketi hazırlanıyor...');
   }
+  await waitForContainerReady(creationId, accessToken, onProgress);
 
   // ADIM 5: Anında Yayınla (Publish Immediate)
   if (onProgress) {
@@ -333,7 +386,11 @@ export async function publishOrScheduleInstagramCarousel({
     access_token: accessToken
   });
 
-  const publishRes = await fetch(`${publishUrl}?${publishParams.toString()}`, { method: 'POST' });
+  const publishRes = await fetch(publishUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: publishParams.toString()
+  });
   const publishData = await publishRes.json();
 
   if (!publishRes.ok || publishData.error || !publishData.id) {

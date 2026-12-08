@@ -2044,6 +2044,16 @@ export function CarouselStudio({
           setIsPublishModalOpen(false);
           if (onOpenMetaConnect) onOpenMetaConnect();
         }}
+        onPublishSuccess={(result) => {
+          if (onSaveToArchive && post) {
+            onSaveToArchive({
+              ...post,
+              publishedToInstagram: true,
+              instagramPublishedAt: result?.publishedAt || new Date().toISOString(),
+              instagramPostId: result?.publishedPostId || post.instagramPostId
+            });
+          }
+        }}
       />
 
     </div>
