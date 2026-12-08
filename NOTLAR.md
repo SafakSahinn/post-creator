@@ -130,6 +130,10 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
 - Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları İngilizce, arayüz metni Türkçe.
 - Commit mesajları İngilizce, conventional commits (`feat(magazine): ...`, `fix(gemini): ...`).
   Özellik başına küçük commitler; her commit push'lanır (Pages'e otomatik yayın).
+- **Her işin sonunda:**
+  1. Değişiklikleri anlamlı küçük commitlerle commitle ve push et.
+  2. `NOTLAR.md`'yi güncelle (yapılanlar, kararlar, doğrulanmayanlar).
+  3. Başlattığın dev sunucusunu (localhost) kapat; port boş kalsın.
 - **Commit'e asla `Co-Authored-By` satırı ekleme.**
 - Git kimliği: global SafakSahinn / noreply (repoda local user.email yok).
 - Büyük değişiklikten önce kullanıcıya planı anlat, onay al. Seçenekli kararları kullanıcıya bırak.
