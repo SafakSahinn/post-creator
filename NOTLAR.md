@@ -2,7 +2,7 @@
 
 Bu dosya, projeyi devralan agent'ın (başka bir hesap/oturum) hiçbir şey sormadan
 devam edebilmesi için yazıldı. Çalışırken güncel tut.
-Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, Gemini 4 model sıralaması ve Pinterest/video sorgu iyileştirmesi).
+Son güncelleme: 2026-12-08 (Antigravity / SAFAK2, kapsamlı algoritma & frontend hata denetimi + 3 paket düzeltme).
 
 ## 1. Proje nedir
 - **post-creator** (kullanıcı "AI creator" da diyor; uygulama içi marka adı "LORE").
@@ -109,9 +109,15 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
 - **Görsel üretimi kaldırıldı** (kullanıcı isteği). `visualNote` arama linkleri (Pinterest/Google/Pexels/Pixabay) duruyor.
 - **Projeye özel dergi manifestosu (2026-12-08):** `project.manifesto = { eyebrow, title, body, quote }` (tümü isteğe bağlı, `pc_user_projects` içinde saklanır; `resolveProjectManifesto` boş alanları mevcut 90'lar varsayılanına düşürür). Lore Magazine görünümü değişmedi; diğer 3 yerleşik şablona (`tech-ai-radar`, `cinema-visual-cult`, `minimal-living`) temalarına uygun hazır manifesto eklendi. `ProjectModal` üzerinden düzenlenebilir. Drop-cap ilk karakter harf değilse (tırnak/rakam) ilk Unicode harfi büyütür (`toLocaleUpperCase('tr-TR')`) ve öneki bozmadan yanında gösterir.
 
+- **Kapsamlı algoritma & frontend düzeltmeleri (2026-12-08, 3 paket):**
+  - *Veri güvenliği & UI kilitleri (`069f5e6`):* `App.jsx` açılışta IndexedDB yüklenmeden `lore_archives`'ı `'[]'` ile ezme hatası giderildi ve `localStorage` yedeği Base64 görseller olmadan hafifletildi; `OutputView` kaydı artık canlı stüdyo değişikliklerini ezmiyor, 5–10 slayt ve özel logo/renk korunuyor; arşivden görselsiz gönderi yüklenince eski galeri sızmıyor; aktif projede "Şu An Seçili" tıklamak çalışma alanını silmiyor; `SettingsModal` dikey taşma/mobil kilit (`max-h-[90vh] overflow-y-auto`, `Esc`, arka plan tıklaması) ve yeni anahtar tarama görünürlüğü düzeltildi; `ProjectModal` Kısa Kod/Logo ilk harfte kilitlenmiyor (`toLocaleUpperCase('tr-TR')`); `ArchiveDrawer` 5–10 slaytı koruyor ve kaydırma düzeltildi; `CarouselStudio` gönderi/proje değişiminde state ve geçmişi sıfırlıyor.
+  - *Dergi, Video, Stüdyo & Mobil (`6b4a65e`, `2b8375f`):* `videoExport.js` overlay'i şeffaf arka planla yakalayıp arka plan videosunun görünmesini sağlıyor, kullanıcı zoom/pan/filter ayarlarını uyguluyor ve `MediaRecorder`/stream hatalarını güvenle kapatıyor; `CarouselStudio` ilk hamle Undo, immutable görsel silme, tam `1080×1350` PNG/JPEG ihracı, Pointer/Touch sürükleme ve gerçek sürükle-bırak (`onDrop`) eklendi; `MagazineModal` Tailwind v4 `dark:` hatası (`isPaper` ile değiştirildi), `post.decade`, video filtrelemesi, `FitTitleProbe` yeniden ölçüm ve debounced kadraj kaydı düzeltildi; `InputPanel` kenar tooltip'i, `Header` mobil Rehber düğmesi, `LoginScreen` Client ID/token doğrulaması ve `GuideModal` `API Ayarları` butonu düzeltildi.
+  - *Entegrasyon & Dayanıklılık (Paket 3):* `gemini.js` `deadModels` anahtar bazlı ayrıldı ve `force` taramada sıfırlanıyor, 400/403 anahtar hatası 24 saat önbelleklenmiyor, `Dr.`/`No. 5`/`3.5` nokta kesilmesi ve Türkçe `İ` büyük harf düzeltildi, dergi AI çağrılarına zaman aşımı eklendi; `instagramMeta.js` sürüm `v21.0`, `POST` gövdesi, konteyner `FINISHED` beklemesi, geçersiz tarih koruması ve Meta API carousel zamanlama sınırlaması uyarısı eklendi; `InstagramPublishModal` yerel saat/gün hesabı ve yayın sonrası `publishedToInstagram` kaydı eklendi; `MetaConnectModal` kaydetmeden önce doğruluyor; `vite.config.js` Catbox→Uguu.se ayrı `try/catch`; `googleDrive.js` popup `error_callback`, tüm slaytlar ve 5 MB altı JSON yedeği; `archiveDb.js` tek bağlantı + `tx.oncomplete`; `imageService.js` gerçek görsel doğrulaması; `projects.js`/`magazineIssues.js`/`apiQuota.js` kota/sıralama/geçmiş korumaları.
+
 ## 6. Yarım kalan iş
 - Açık soru: silinen projenin gönderileri arşivde kalıyor ama hiçbir dergide çıkmıyor.
-- Kullanıcı işlemi: Google AI Studio'da sohbete yapıştırılan API anahtarının yenilenmesi ve (istenirse) Google AI Pro aylık API kredilerinin etkinleştirilip Ayarlar → "Modelleri Yeniden Tara" yapılması.
+- Kullanılmayan ölü dosyalar (onay alınırsa temizlenebilir): `src/components/CarouselPreview.jsx`, `src/components/ImageEditor.jsx`, `src/App.css`.
+- Kullanıcı işlemi: istenirse Google AI Pro aylık API kredilerinin Google AI Studio'dan etkinleştirilip Ayarlar → "Modelleri Yeniden Tara" yapılması.
 
 ## 7. Sıradaki adımlar
 1. Google AI Pro aylık API kredisi etkinleştirilirse Ayarlar'dan "Modelleri Yeniden Tara" ile `gemini-4-neon` / `gemini-4-carbon` erişimini canlı doğrula.
@@ -140,7 +146,8 @@ Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claud
 - `/api/upload-slide` yalnız `npm run dev`'de (`vite.config.js` `configureServer`) var (doğrulandı, 2026-12-08).
   GitHub Pages (üretim) sürümünde bu uç olmadığı için `src/services/instagramMeta.js` (`uploadSlideToPublicUrl`)
   otomatik olarak Imgur API yedeğine (`https://api.imgur.com/3/image`, `lore_imgur_client_id` / varsayılan Client-ID)
-  düşüyor; ancak canlı Imgur yüklemesinin üretimde hâlâ sorunsuz çalışıp çalışmadığı doğrulanmadı.
+  düşüyor; ancak canlı Imgur yüklemesinin, gerçek Meta API paylaşımının ve Google Drive canlı yedeklemesinin uçtan uca çalışması (hesap/token gerektirdiğinden) doğrulanmadı.
+- Paket 1–3 build (`vite build`), `oxlint` (0 hata), birim testleri (`Dr.`/`No. 5`/`3.5`, Türkçe `İ`, kota geçmişi, sayı sıralama, geçersiz Meta tarih reddi) ve canlı tarayıcı (`1280×800` + `390×844`: `SettingsModal` scroll/Esc, `InputPanel` tooltip, `ProjectModal` otomatik Kısa Kod, `ArchiveDrawer`, mobil `Header`/Rehber ve `MagazineIssues`) doğrulandı (2026-12-08). Video dışa aktarma (`videoExport.js`) gerçek `<video>` dosyasıyla canlı tarayıcıda henüz denenmedi (doğrulanmadı).
 - Eski `C:\Users\safak\Desktop\...` (ve `Users/safak/Desktop`) yolu kodda yok (`node_modules`, `dist`, `.git` hariç tarandı, 2026-12-08).
 - Mobilde (<580 px) İçindekiler satırlarında hafif "…" kalabilir (bilinçli: referans PDF).
 
