@@ -102,20 +102,49 @@ export function App() {
 
   // Archives (IndexedDB ve localStorage senkronize)
   const [archives, setArchives] = useState([]);
+  const [archivesLoaded, setArchivesLoaded] = useState(false);
+
+  const createDefaultSlideSettings = () => ({
+    0: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
+    1: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
+    2: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
+    3: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
+  });
 
   useEffect(() => {
-    getAllArchivesFromDb().then((items) => {
-      if (items && items.length > 0) {
-        setArchives(items);
-      } else {
-        try {
-          const saved = localStorage.getItem('lore_archives');
-          if (saved) setArchives(JSON.parse(saved));
-        } catch {
-          // ignore
+    let alive = true;
+    getAllArchivesFromDb()
+      .then((items) => {
+        if (!alive) return;
+        if (items && items.length > 0) {
+          setArchives(items);
+        } else {
+          try {
+            const saved = localStorage.getItem('lore_archives');
+            if (saved) {
+              const parsed = JSON.parse(saved);
+              if (Array.isArray(parsed) && parsed.length > 0) setArchives(parsed);
+            }
+          } catch {
+            // ignore
+          }
         }
-      }
-    });
+      })
+      .finally(() => {
+        if (alive) setArchivesLoaded(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // ArchiveDrawer / LoginScreen Google Drive oturum değişikliklerini Header ile senkron tut
+  useEffect(() => {
+    const syncDriveAuth = () => {
+      setCurrentUser(getStoredGoogleUser());
+    };
+    window.addEventListener('lore_drive_auth_change', syncDriveAuth);
+    return () => window.removeEventListener('lore_drive_auth_change', syncDriveAuth);
   }, []);
 
   // Modals
@@ -125,15 +154,19 @@ export function App() {
   const [isMetaModalOpen, setIsMetaModalOpen] = useState(false);
   const [isMagazineOpen, setIsMagazineOpen] = useState(false);
 
-  // Sync archives to localStorage for quick fallback
+  // Sync lightweight archive metadata to localStorage only AFTER initial load completes
   useEffect(() => {
+    if (!archivesLoaded) return;
     try {
-      // Save lighter version to localStorage without huge raw dataUrls if too large
-      localStorage.setItem('lore_archives', JSON.stringify(archives.slice(0, 30)));
+      const lightweight = archives.slice(0, 30).map((item) => {
+        const { savedGallery: _g, thumbnails: _t, ...meta } = item || {};
+        return meta;
+      });
+      localStorage.setItem('lore_archives', JSON.stringify(lightweight));
     } catch (e) {
       console.warn('localStorage dolu, IndexedDB kullanılıyor:', e);
     }
-  }, [archives]);
+  }, [archives, archivesLoaded]);
 
   // Save API key
   const handleSaveApiKey = (key) => {
@@ -168,7 +201,7 @@ export function App() {
 
   // Proje Değiştirme ve Stüdyo Çalışma Alanını Sıfırlama
   const handleSwitchProject = (targetProject) => {
-    if (!targetProject) return;
+    if (!targetProject || targetProject.id === activeProject?.id) return;
     setActiveProjectId(targetProject.id);
     setActiveProject(targetProject);
     if (targetProject.categories?.[0]) {
@@ -181,12 +214,7 @@ export function App() {
     setCustomTopic('');
     setCurrentPost(null);
     setGallery([]);
-    setSlideSettings({
-      0: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-      1: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-      2: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-      3: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-    });
+    setSlideSettings(createDefaultSlideSettings());
     setActiveTab('editorial');
     setErrorMessage(null);
   };
@@ -196,12 +224,7 @@ export function App() {
     setCurrentPost(null);
     setGallery([]);
     setCustomTopic('');
-    setSlideSettings({
-      0: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-      1: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-      2: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-      3: { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
-    });
+    setSlideSettings(createDefaultSlideSettings());
     setActiveTab('editorial');
     setErrorMessage(null);
   };
@@ -231,8 +254,9 @@ export function App() {
       setCurrentPost(result);
     } catch (err) {
       console.error(err);
-      setErrorMessage(err.message || 'İçerik üretilirken bir hata oluştu.');
-      if (err.message.includes('API')) {
+      const msg = err?.message || 'İçerik üretilirken bir hata oluştu.';
+      setErrorMessage(msg);
+      if (msg.includes('API')) {
         setIsSettingsOpen(true);
       }
     } finally {
@@ -244,37 +268,45 @@ export function App() {
   // Archive Handlers - Görseller, Slayt Ayarları ve Özel Metinlerle Birlikte Kayıt & Güncelleme
   const handleSaveToArchive = async (postToSave = currentPost) => {
     if (!postToSave) return;
-    const existsIndex = archives.findIndex((a) => a.id === postToSave.id || a.title === postToSave.title);
+    const postId = postToSave.id || `post_${Date.now()}`;
+    const isSameAsLive = currentPost && postId === currentPost.id;
 
-    const activeSettings = postToSave.savedSlideSettings || slideSettings;
-    const activeGallery = postToSave.savedGallery || gallery;
+    // Canlı stüdyo değişiklikleri (OutputView'dan kaydedilse bile) korunur
+    const activeSettings = isSameAsLive ? slideSettings : (postToSave.savedSlideSettings || slideSettings);
+    const activeGallery = isSameAsLive ? gallery : (postToSave.savedGallery || gallery);
 
-    const thumbs = [
-      activeGallery.find((g) => g.id === activeSettings?.[0]?.imageId)?.dataUrl || null,
-      activeGallery.find((g) => g.id === activeSettings?.[1]?.imageId)?.dataUrl || null,
-      activeGallery.find((g) => g.id === activeSettings?.[2]?.imageId)?.dataUrl || null,
-      activeGallery.find((g) => g.id === activeSettings?.[3]?.imageId)?.dataUrl || null,
-    ];
+    const settingKeys = Object.keys(activeSettings || {}).map(Number).filter((n) => !Number.isNaN(n));
+    const totalSlides = Math.max(
+      Number(postToSave.slideCount) || 0,
+      settingKeys.length ? Math.max(...settingKeys) + 1 : 0,
+      4
+    );
 
-    const activeWatermark = (activeProject?.watermark || activeProject?.shortCode || postToSave.watermark || postToSave.projectShortCode || 'L O R E').trim();
-    const activeAccent = activeProject?.accentColor || postToSave.accentColor || '#e6c280';
-    const activeProjectIdVal = activeProject?.id || postToSave.projectId || 'lore-magazine';
-    const activeProjectNameVal = activeProject?.name || postToSave.projectName || 'Lore Magazine';
-    const activeShortCode = activeProject?.shortCode || postToSave.projectShortCode || 'LORE';
+    const thumbs = Array.from({ length: totalSlides }, (_, idx) => {
+      const imgId = activeSettings?.[idx]?.imageId;
+      return activeGallery.find((g) => g.id === imgId)?.dataUrl || null;
+    });
 
-    const updatedSlideQuotes = [
-      activeSettings?.[1]?.customQuote || postToSave.slideQuotes?.[0],
-      activeSettings?.[2]?.customQuote || postToSave.slideQuotes?.[1],
-      activeSettings?.[3]?.customQuote || postToSave.slideQuotes?.[2]
-    ];
+    const activeWatermark = (postToSave.watermark || activeProject?.watermark || activeProject?.shortCode || postToSave.projectShortCode || 'L O R E').trim();
+    const activeAccent = postToSave.accentColor || activeProject?.accentColor || '#e6c280';
+    const activeProjectIdVal = postToSave.projectId || activeProject?.id || 'lore-magazine';
+    const activeProjectNameVal = postToSave.projectName || activeProject?.name || 'Lore Magazine';
+    const activeShortCode = postToSave.projectShortCode || activeProject?.shortCode || 'LORE';
+
+    const updatedSlideQuotes = Array.from({ length: Math.max(1, totalSlides - 1) }, (_, idx) => {
+      const customQ = activeSettings?.[idx + 1]?.customQuote;
+      return customQ !== null && customQ !== undefined ? customQ : postToSave.slideQuotes?.[idx];
+    });
 
     const enriched = {
       ...postToSave,
+      id: postId,
       projectId: activeProjectIdVal,
       projectName: activeProjectNameVal,
       projectShortCode: activeShortCode,
       watermark: activeWatermark,
       accentColor: activeAccent,
+      slideCount: totalSlides,
       slideQuotes: updatedSlideQuotes.some(Boolean) ? updatedSlideQuotes : postToSave.slideQuotes,
       savedGallery: activeGallery,
       savedSlideSettings: activeSettings,
@@ -282,17 +314,25 @@ export function App() {
       updatedAt: new Date().toISOString()
     };
 
-    await saveArchiveToDb(enriched);
+    try {
+      await saveArchiveToDb(enriched);
+    } catch (err) {
+      console.error('Arşive kaydedilemedi:', err);
+      setErrorMessage('Arşiv veritabanına kaydedilemedi. Depolama alanını kontrol edin.');
+      return;
+    }
+
     setCurrentPost(enriched);
     setSlideSettings(activeSettings);
-
-    if (existsIndex >= 0) {
-      const copy = [...archives];
-      copy[existsIndex] = enriched;
-      setArchives(copy);
-    } else {
-      setArchives([enriched, ...archives]);
-    }
+    setArchives((prev) => {
+      const existsIndex = prev.findIndex((a) => a.id === enriched.id);
+      if (existsIndex >= 0) {
+        const copy = [...prev];
+        copy[existsIndex] = enriched;
+        return copy;
+      }
+      return [enriched, ...prev];
+    });
   };
 
   const handleDeletePost = async (id) => {
@@ -322,53 +362,45 @@ export function App() {
     }
     if (item.category) setCategory(item.category);
     if (item.decade) setDecade(item.decade);
-    if (item.savedGallery && item.savedGallery.length > 0) {
-      setGallery(item.savedGallery);
-    }
-    if (item.savedSlideSettings) {
-      setSlideSettings(item.savedSlideSettings);
-    }
+    // Önceki gönderinin görselleri/ayarları görselsiz gönderiye sızmasın
+    setGallery(Array.isArray(item.savedGallery) ? item.savedGallery : []);
+    setSlideSettings(item.savedSlideSettings ? item.savedSlideSettings : createDefaultSlideSettings());
     setActiveTab('studio');
   };
 
   const handleUpdateArchiveItem = async (updatedItem) => {
     await saveArchiveToDb(updatedItem);
     setArchives((prev) => prev.map((a) => (a.id === updatedItem.id ? updatedItem : a)));
-    setCurrentPost((curr) => {
-      if (curr && (curr.id === updatedItem.id || curr.title === updatedItem.title)) {
-        if (updatedItem.savedSlideSettings) {
-          setSlideSettings(updatedItem.savedSlideSettings);
-        }
-        if (updatedItem.savedGallery) {
-          setGallery(updatedItem.savedGallery);
-        }
-        return { ...curr, ...updatedItem };
+    if (currentPost && currentPost.id === updatedItem.id) {
+      setCurrentPost((curr) => (curr && curr.id === updatedItem.id ? { ...curr, ...updatedItem } : curr));
+      if (updatedItem.savedSlideSettings) {
+        setSlideSettings(updatedItem.savedSlideSettings);
       }
-      return curr;
-    });
+      if (updatedItem.savedGallery) {
+        setGallery(updatedItem.savedGallery);
+      }
+    }
   };
 
   const handleBatchUpdateArchives = async (updatedList) => {
     await batchSaveArchivesToDb(updatedList);
     setArchives(updatedList);
-    setCurrentPost((curr) => {
-      if (!curr) return null;
-      const match = updatedList.find((u) => u.id === curr.id || u.title === curr.title);
+    if (currentPost) {
+      const match = updatedList.find((u) => u.id === currentPost.id);
       if (match) {
+        setCurrentPost((curr) => (curr && curr.id === match.id ? { ...curr, ...match } : curr));
         if (match.savedSlideSettings) {
           setSlideSettings(match.savedSlideSettings);
         }
         if (match.savedGallery) {
           setGallery(match.savedGallery);
         }
-        return { ...curr, ...match };
       }
-      return curr;
-    });
+    }
   };
 
   const isCurrentPostSaved = currentPost
-    ? archives.some((a) => a.id === currentPost.id || a.title === currentPost.title)
+    ? archives.some((a) => a.id === currentPost.id)
     : false;
 
   // Giriş Kapısı (Login Gate)

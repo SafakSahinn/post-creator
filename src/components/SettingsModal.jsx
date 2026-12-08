@@ -11,17 +11,18 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
   const [testResult, setTestResult] = useState(null); // { success: bool, message: string }
   const [quotaStats, setQuotaStats] = useState(() => getQuotaStats());
   // Model taraması: her model gerçekten denenir, yalnız cevap verenler (ok/yoğun) seçilebilir
-  const [probe, setProbe] = useState({ results: null, at: null, loading: false, done: 0, total: 0, error: null });
+  const [probe, setProbe] = useState({ results: null, at: null, key: '', loading: false, done: 0, total: 0, error: null });
 
   const runProbe = async (key, force) => {
-    if (!key?.trim()) return null;
+    const trimmed = (key || '').trim();
+    if (!trimmed) return null;
     setProbe((p) => ({ ...p, loading: true, done: 0, total: 0, error: null }));
     try {
-      const results = await probeWorkingModels(key.trim(), {
+      const results = await probeWorkingModels(trimmed, {
         force,
         onProgress: (done, total) => setProbe((p) => ({ ...p, done, total }))
       });
-      setProbe({ results, at: Date.now(), loading: false, done: 0, total: 0, error: null });
+      setProbe({ results, at: Date.now(), key: trimmed, loading: false, done: 0, total: 0, error: null });
       setQuotaStats(getQuotaStats());
       return results;
     } catch (err) {
@@ -37,14 +38,24 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
     setTempModel(model || '');
     setTestResult(null);
     if (!apiKey?.trim()) {
-      setProbe({ results: null, at: null, loading: false, done: 0, total: 0, error: null });
+      setProbe({ results: null, at: null, key: '', loading: false, done: 0, total: 0, error: null });
       return;
     }
-    const cached = getCachedModelProbe(apiKey.trim());
-    if (cached) setProbe({ results: cached.results, at: cached.at, loading: false, done: 0, total: 0, error: null });
-    else runProbe(apiKey, false);
+    const trimmed = apiKey.trim();
+    const cached = getCachedModelProbe(trimmed);
+    if (cached) setProbe({ results: cached.results, at: cached.at, key: trimmed, loading: false, done: 0, total: 0, error: null });
+    else runProbe(trimmed, false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -52,7 +63,8 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
   const deadCount = (probe.results || []).filter((r) => r.status === 'dead').length;
   const recommendedId = pickBestModel(probe.results);
   const isSelectable = (id) => selectable.some((r) => r.id === id);
-  const keyChanged = tempKey.trim() !== (apiKey || '').trim();
+  const trimmedTempKey = tempKey.trim();
+  const keyChanged = Boolean(trimmedTempKey) && trimmedTempKey !== (probe.key || (apiKey || '').trim());
 
   const handleDirectSave = () => {
     if (!tempKey.trim()) {
@@ -109,13 +121,20 @@ export function SettingsModal({ isOpen, onClose, apiKey, onSaveApiKey, model, on
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-[#121319] border border-white/10 rounded-xl p-6 sm:p-8 shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fadeIn overflow-y-auto"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto bg-[#121319] border border-white/10 rounded-xl p-5 sm:p-8 shadow-2xl my-auto">
         
         {/* Close Button */}
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-5 right-5 text-neutral-400 hover:text-white transition-colors"
+          aria-label="Ayarları kapat"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 p-1 text-neutral-400 hover:text-white transition-colors"
         >
           <X className="w-5 h-5" />
         </button>

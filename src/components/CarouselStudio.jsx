@@ -113,14 +113,23 @@ export function CarouselStudio({
   const downloadMenuRef = useRef(null);
   const [isRenderingVideo, setIsRenderingVideo] = useState(false);
 
-  // Dynamic Slide Count (2 ila 10 slayt arası)
-  const [slideCount, setSlideCount] = useState(() => {
-    if (slideSettings && typeof slideSettings === 'object') {
-      const keys = Object.keys(slideSettings).map(Number).filter((n) => !isNaN(n));
-      if (keys.length > 0) return Math.max(4, Math.max(...keys) + 1);
+  const computeSlideCount = (settings, savedCount) => {
+    if (Number(savedCount) >= 2) return Math.min(10, Math.max(2, Number(savedCount)));
+    if (settings && typeof settings === 'object') {
+      const keys = Object.keys(settings).map(Number).filter((n) => !Number.isNaN(n));
+      if (keys.length > 0) return Math.min(10, Math.max(4, Math.max(...keys) + 1));
     }
     return 4;
+  };
+
+  const cloneHistorySnapshot = (settings, gal, count) => ({
+    slideSettings: JSON.parse(JSON.stringify(settings || {})),
+    gallery: Array.isArray(gal) ? [...gal] : [],
+    slideCount: count
   });
+
+  // Dynamic Slide Count (2 ila 10 slayt arası)
+  const [slideCount, setSlideCount] = useState(() => computeSlideCount(slideSettings, post?.slideCount));
 
   // Typography & Font Selector
   const [selectedFont, setSelectedFont] = useState(() => {
@@ -141,9 +150,26 @@ export function CarouselStudio({
   const [isDownloadingUrl, setIsDownloadingUrl] = useState(false);
   const [urlError, setUrlError] = useState(null);
 
-  // History Stack for CTRL+Z Undo / Redo
-  const [history, setHistory] = useState([]);
-  const [historyIndex, setHistoryIndex] = useState(-1);
+  // History Stack for CTRL+Z Undo / Redo (başlangıç durumu index 0 olarak eklenir ki ilk hamle geri alınabilsin)
+  const [history, setHistory] = useState(() => [
+    cloneHistorySnapshot(slideSettings, gallery, computeSlideCount(slideSettings, post?.slideCount))
+  ]);
+  const [historyIndex, setHistoryIndex] = useState(0);
+
+  // Başka bir gönderi veya projeye geçildiğinde stüdyo state'ini ve geçmişi sıfırla
+  const lastPostKeyRef = useRef(`${post?.id || 'none'}::${project?.id || 'none'}`);
+  useEffect(() => {
+    const nextKey = `${post?.id || 'none'}::${project?.id || 'none'}`;
+    if (lastPostKeyRef.current === nextKey) return;
+    lastPostKeyRef.current = nextKey;
+    const nextCount = computeSlideCount(slideSettings, post?.slideCount);
+    setSlideCount(nextCount);
+    setSelectedFont(post?.fontFamily || project?.fontFamily || 'serif');
+    setActiveSlide(0);
+    setHistory([cloneHistorySnapshot(slideSettings, gallery, nextCount)]);
+    setHistoryIndex(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [post?.id, project?.id]);
 
   const fileInputRef = useRef(null);
   const slideRefsMap = useRef({});
@@ -152,21 +178,27 @@ export function CarouselStudio({
   const currentSettings = slideSettings?.[activeSlide] || INITIAL_SLIDE_SETTINGS[0];
 
   // Push state to history
-  const pushStateToHistory = useCallback((newSettings, newGallery) => {
+  const pushStateToHistory = useCallback((newSettings, newGallery, nextSlideCount = slideCount) => {
+    const snap = cloneHistorySnapshot(newSettings, newGallery, nextSlideCount);
     setHistory((prev) => {
       const upToCurrent = prev.slice(0, historyIndex + 1);
-      return [...upToCurrent, { slideSettings: newSettings, gallery: newGallery }];
+      const next = [...upToCurrent, snap];
+      return next.length > 40 ? next.slice(next.length - 40) : next;
     });
-    setHistoryIndex((prev) => prev + 1);
-  }, [historyIndex]);
+    setHistoryIndex((prev) => Math.min(prev + 1, 39));
+  }, [historyIndex, slideCount]);
 
   // Undo (Ctrl+Z)
   const handleUndo = useCallback(() => {
     if (historyIndex > 0) {
       const targetState = history[historyIndex - 1];
       if (targetState) {
-        onUpdateSlideSettings(targetState.slideSettings);
-        onUpdateGallery(targetState.gallery);
+        onUpdateSlideSettings(JSON.parse(JSON.stringify(targetState.slideSettings)));
+        onUpdateGallery([...targetState.gallery]);
+        if (typeof targetState.slideCount === 'number') {
+          setSlideCount(targetState.slideCount);
+          setActiveSlide((curr) => Math.min(curr, targetState.slideCount - 1));
+        }
         setHistoryIndex(historyIndex - 1);
         setUndoToast('Geri alındı (Undo)');
         setTimeout(() => setUndoToast(null), 1500);
@@ -179,8 +211,12 @@ export function CarouselStudio({
     if (historyIndex < history.length - 1) {
       const targetState = history[historyIndex + 1];
       if (targetState) {
-        onUpdateSlideSettings(targetState.slideSettings);
-        onUpdateGallery(targetState.gallery);
+        onUpdateSlideSettings(JSON.parse(JSON.stringify(targetState.slideSettings)));
+        onUpdateGallery([...targetState.gallery]);
+        if (typeof targetState.slideCount === 'number') {
+          setSlideCount(targetState.slideCount);
+          setActiveSlide((curr) => Math.min(curr, targetState.slideCount - 1));
+        }
         setHistoryIndex(historyIndex + 1);
         setUndoToast('İleri alındı (Redo)');
         setTimeout(() => setUndoToast(null), 1500);

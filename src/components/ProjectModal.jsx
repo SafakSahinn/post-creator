@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   X,
   Plus,
@@ -45,6 +45,8 @@ export function ProjectModal({
   // Formun başladığı proje (düzenlenen ya da kopyalanan şablon); ad eski haline
   // dönerse orijinal id geri verilir ki hazır konu önerileri (curatedTopics) kaybolmasın
   const [sourceProject, setSourceProject] = useState(null);
+  const [autoFillShortCode, setAutoFillShortCode] = useState(false);
+  const [autoFillWatermark, setAutoFillWatermark] = useState(false);
 
   // Form State
   const [formData, setFormData] = useState({
@@ -73,6 +75,20 @@ export function ProjectModal({
     ],
     curatedTopics: {}
   });
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setView('list');
+        setEditingProject(null);
+        setSourceProject(null);
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -119,12 +135,16 @@ export function ProjectModal({
     }
     setEditingProject(null);
     setSourceProject(template);
+    setAutoFillShortCode(!template);
+    setAutoFillWatermark(!template);
     setView('create');
   };
 
   const handleStartEdit = (proj) => {
     setEditingProject(proj);
     setSourceProject(proj);
+    setAutoFillShortCode(false);
+    setAutoFillWatermark(false);
     setFormData({
       ...JSON.parse(JSON.stringify(proj)),
       watermark: proj.watermark || proj.shortCode || '',
@@ -240,7 +260,9 @@ export function ProjectModal({
             </div>
           </div>
           <button
+            type="button"
             onClick={handleClose}
+            aria-label="Proje penceresini kapat"
             className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/5 transition-colors"
           >
             <X className="w-5 h-5" />
@@ -372,7 +394,9 @@ export function ProjectModal({
                       <button
                         type="button"
                         onClick={() => {
-                          onSelectProject(proj.id);
+                          if (!isActive) {
+                            onSelectProject(proj.id);
+                          }
                           handleClose();
                         }}
                         className={`w-full py-2 rounded-lg font-mono text-xs font-semibold flex items-center justify-center space-x-1.5 transition-all ${
@@ -449,11 +473,12 @@ export function ProjectModal({
                       value={formData.name}
                       onChange={(e) => {
                         const val = e.target.value;
+                        const cleanAlpha = val.trim();
                         setFormData((prev) => ({
                           ...prev,
                           name: val,
-                          shortCode: prev.shortCode ? prev.shortCode : val.slice(0, 4).toUpperCase(),
-                          watermark: prev.watermark ? prev.watermark : val.slice(0, 8).toUpperCase()
+                          shortCode: autoFillShortCode ? cleanAlpha.slice(0, 4).toLocaleUpperCase('tr-TR') : prev.shortCode,
+                          watermark: autoFillWatermark ? cleanAlpha.slice(0, 8).toLocaleUpperCase('tr-TR') : prev.watermark
                         }));
                       }}
                       placeholder="Örn: Cinema Scope veya Tech Radar"
@@ -467,7 +492,10 @@ export function ProjectModal({
                       type="text"
                       maxLength={6}
                       value={formData.shortCode}
-                      onChange={(e) => setFormData({ ...formData, shortCode: e.target.value.toUpperCase() })}
+                      onChange={(e) => {
+                        setAutoFillShortCode(false);
+                        setFormData({ ...formData, shortCode: e.target.value.toLocaleUpperCase('tr-TR') });
+                      }}
                       placeholder="Örn: CINE"
                       className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white uppercase font-mono placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
                     />
@@ -482,7 +510,10 @@ export function ProjectModal({
                       type="text"
                       maxLength={14}
                       value={formData.watermark}
-                      onChange={(e) => setFormData({ ...formData, watermark: e.target.value.toUpperCase() })}
+                      onChange={(e) => {
+                        setAutoFillWatermark(false);
+                        setFormData({ ...formData, watermark: e.target.value.toLocaleUpperCase('tr-TR') });
+                      }}
                       placeholder="Örn: LORE veya TECH"
                       className="w-full bg-black/50 border border-[#e6c280]/40 rounded-lg px-3 py-2 text-xs text-[#e6c280] font-bold tracking-widest uppercase font-serif placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
                     />

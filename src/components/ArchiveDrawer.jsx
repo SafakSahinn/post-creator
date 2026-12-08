@@ -54,7 +54,7 @@ export function ArchiveDrawer({
   const [clientId, setClientId] = useState(() => getStoredClientId());
   const [showDriveConfig, setShowDriveConfig] = useState(false);
   const [tempTokenInput, setTempTokenInput] = useState('');
-  const [tempClientIdInput, setTempClientIdInput] = useState('');
+  const [tempClientIdInput, setTempClientIdInput] = useState(() => getStoredClientId());
   const [driveQuota, setDriveQuota] = useState(null);
   const [syncingId, setSyncingId] = useState(null);
   const [syncAllLoading, setSyncAllLoading] = useState(false);
@@ -90,24 +90,36 @@ export function ArchiveDrawer({
       getPunchyExcerpt(p3, 1)
     ];
 
-    // Slayt ayarlarını da güncelle ki customQuote içinde eski yarım metin kalmasın
+    // Slayt ayarlarını (5-10. slaytlar dahil) koruyarak güncelle
     const existingSettings = item.savedSlideSettings || {};
+    const existingKeys = Object.keys(existingSettings).map(Number).filter((n) => !Number.isNaN(n));
+    const totalSlides = Math.max(
+      Number(item.slideCount) || 0,
+      existingKeys.length ? Math.max(...existingKeys) + 1 : 0,
+      4
+    );
     const updatedSlideSettings = {
+      ...existingSettings,
       0: existingSettings[0] || { imageId: null, filter: 'none', vignette: 75, zoom: 105, brightness: 100, showText: true, textOffsetY: 0, offsetX: 0, offsetY: 0, customQuote: null },
       1: { ...(existingSettings[1] || {}), customQuote: freshQuotes[0] },
       2: { ...(existingSettings[2] || {}), customQuote: freshQuotes[1] },
       3: { ...(existingSettings[3] || {}), customQuote: freshQuotes[2] },
     };
+    const mergedQuotes = Array.from({ length: Math.max(3, totalSlides - 1) }, (_, idx) => {
+      if (idx < 3) return freshQuotes[idx];
+      return existingSettings[idx + 1]?.customQuote || item.slideQuotes?.[idx] || getPunchyExcerpt(loreList[idx] || p3, 1);
+    });
 
     return {
       ...item,
-      projectId: matchProj.id,
-      projectShortCode: matchProj.shortCode,
+      projectId: matchProj?.id || item.projectId || 'lore-magazine',
+      projectShortCode: matchProj?.shortCode || item.projectShortCode || 'LORE',
       projectName,
       watermark,
       accentColor,
+      slideCount: totalSlides,
       formattedCaption: formatInstagramCaption(item),
-      slideQuotes: freshQuotes,
+      slideQuotes: mergedQuotes,
       savedSlideSettings: updatedSlideSettings,
       updatedAt: new Date().toISOString()
     };
@@ -120,7 +132,8 @@ export function ArchiveDrawer({
       if (onUpdateArchiveItem) {
         await onUpdateArchiveItem(updated);
       }
-      setUpdateStatusMsg(`"${item.title.slice(0, 22)}..." güncellendi.`);
+      const label = (item?.title || 'İsimsiz gönderi').slice(0, 22);
+      setUpdateStatusMsg(`"${label}..." güncellendi.`);
       setTimeout(() => setUpdateStatusMsg(null), 2500);
     } catch (err) {
       console.error('Gönderi güncellenemedi:', err);
@@ -196,12 +209,18 @@ export function ArchiveDrawer({
   const handleSaveTokenDirectly = async () => {
     if (!tempTokenInput.trim()) return;
     const token = tempTokenInput.trim();
+    setDriveStatusMsg('Token doğrulanıyor...');
+    const user = await fetchAndStoreUserProfile(token);
+    if (!user) {
+      setDriveStatusMsg('Geçersiz veya süresi dolmuş Drive erişim tokenı.');
+      setTimeout(() => setDriveStatusMsg(null), 3500);
+      return;
+    }
     setStoredDriveToken(token);
     setDriveToken(token);
-    const user = await fetchAndStoreUserProfile(token);
-    if (user) setGoogleUser(user);
+    setGoogleUser(user);
     setShowDriveConfig(false);
-    setDriveStatusMsg('Google Drive Token kaydedildi!');
+    setDriveStatusMsg('Google Drive Token doğrulandı ve kaydedildi!');
     setTimeout(() => setDriveStatusMsg(null), 2500);
   };
 
@@ -301,11 +320,16 @@ export function ArchiveDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-[#121319] border-l border-white/10 h-full p-6 flex flex-col shadow-2xl">
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/75 backdrop-blur-sm animate-fadeIn"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div className="relative w-full max-w-lg bg-[#121319] border-l border-white/10 h-full p-5 sm:p-6 flex flex-col shadow-2xl overflow-hidden">
         
         {/* Header */}
-        <div className="flex items-center justify-between pb-4 border-b border-white/10">
+        <div className="flex items-center justify-between pb-4 border-b border-white/10 shrink-0">
           <div className="flex items-center space-x-2">
             <Bookmark className="w-4 h-4 text-[#e6c280]" />
             <h3 className="font-serif text-lg font-bold text-white tracking-wide">
@@ -323,8 +347,11 @@ export function ArchiveDrawer({
           </button>
         </div>
 
+        {/* Scrollable Content Wrapper (Drive paneli + Arama + Liste) */}
+        <div className="flex-1 overflow-y-auto pr-1 flex flex-col">
+
         {/* Google Drive Status Bar & Quick Sync */}
-        <div className="mt-3 p-3 rounded-xl bg-gradient-to-r from-emerald-950/20 via-black to-neutral-900 border border-emerald-500/20 text-xs font-mono space-y-2.5">
+        <div className="mt-3 p-3 rounded-xl bg-gradient-to-r from-emerald-950/20 via-black to-neutral-900 border border-emerald-500/20 text-xs font-mono space-y-2.5 shrink-0">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Cloud className={`w-4 h-4 ${driveToken ? 'text-emerald-400' : 'text-neutral-500'}`} />
@@ -397,7 +424,7 @@ export function ArchiveDrawer({
           {/* Drive Action Buttons */}
           <div className="flex items-center justify-between pt-1">
             <span className="text-[10px] text-neutral-400">
-              Görseller `Post Creator/images` klasöründe tutulur
+              Görseller <code className="text-neutral-300 bg-white/5 px-1 rounded">Post Creator/images</code> klasöründe tutulur
             </span>
             <button
               type="button"
@@ -546,7 +573,7 @@ export function ArchiveDrawer({
         )}
 
         {/* List */}
-        <div className="flex-1 overflow-y-auto space-y-3 pr-1">
+        <div className="space-y-3 pb-3">
           {filtered.length === 0 ? (
             <div className="text-center py-12 text-neutral-500 text-xs font-mono">
               {searchTerm ? 'Aramanıza uygun içerik bulunamadı.' : 'Henüz kaydedilmiş içerik yok.'}
@@ -674,7 +701,7 @@ export function ArchiveDrawer({
                       </div>
                     ))}
                     <div className="text-[9px] font-mono text-neutral-500 pl-1">
-                      4 Slayt Hazır
+                      {item.thumbnails.filter(Boolean).length}/{item.thumbnails.length} Slayt
                     </div>
                   </div>
                 )}
@@ -690,10 +717,11 @@ export function ArchiveDrawer({
             ))
           )}
         </div>
+        </div>
 
         {/* Footer */}
         {archives.length > 0 && (
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs">
+          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs shrink-0">
             <button
               type="button"
               onClick={onClearAll}
