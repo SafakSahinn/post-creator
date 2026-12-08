@@ -36,16 +36,16 @@ export function MagazineIssueList({ issues, archives, projectName, onOpen, onEdi
     <div className="w-full max-w-4xl mx-auto py-4 sm:py-8">
       <div className="flex items-end justify-between gap-3 mb-6">
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#e6c280]">{projectName}</p>
-          <h2 className="font-serif text-2xl sm:text-3xl font-black text-white tracking-tight">Dergi Sayıları</h2>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-600 font-semibold">{projectName}</p>
+          <h2 className="font-serif text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Dergi Sayıları</h2>
+          <p className="text-xs text-slate-500 mt-1">
             Her sayı, arşivden seçtiğiniz gönderilerden oluşur ve burada saklanır.
           </p>
         </div>
         <button
           type="button"
           onClick={onCreate}
-          className="shrink-0 px-3.5 py-2 rounded-lg bg-[#e6c280] text-black font-semibold font-mono text-xs flex items-center gap-1.5 hover:bg-[#d4b06e] transition-all shadow-md cursor-pointer"
+          className="shrink-0 px-3.5 py-2 rounded-lg bg-blue-600 text-white font-semibold font-mono text-xs flex items-center gap-1.5 hover:bg-blue-700 transition-all shadow-sm shadow-blue-600/20 cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Yeni Sayı</span>
@@ -53,10 +53,10 @@ export function MagazineIssueList({ issues, archives, projectName, onOpen, onEdi
       </div>
 
       {issues.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-10 text-center">
-          <BookOpen className="w-8 h-8 mx-auto text-neutral-500 mb-3" />
-          <p className="text-sm text-neutral-300 font-semibold">Bu projede henüz dergi sayısı yok.</p>
-          <p className="text-xs text-neutral-500 mt-1">
+        <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center shadow-xs">
+          <BookOpen className="w-8 h-8 mx-auto text-blue-400 mb-3" />
+          <p className="text-sm text-slate-800 font-semibold">Bu projede henüz dergi sayısı yok.</p>
+          <p className="text-xs text-slate-500 mt-1">
             "Yeni Sayı" ile arşivdeki gönderilerden ilk sayınızı oluşturun.
           </p>
         </div>
@@ -69,38 +69,38 @@ export function MagazineIssueList({ issues, archives, projectName, onOpen, onEdi
             return (
               <div
                 key={issue.id}
-                className="group rounded-xl border border-white/10 bg-[#14151b] overflow-hidden flex flex-col hover:border-[#e6c280]/40 transition-all"
+                className="group rounded-xl border border-slate-200 bg-white overflow-hidden flex flex-col hover:border-blue-400 hover:shadow-md transition-all shadow-xs"
               >
                 <button
                   type="button"
                   onClick={() => onOpen(issue.id)}
-                  className="relative h-40 bg-black/50 overflow-hidden cursor-pointer text-left"
+                  className="relative h-40 bg-slate-100 overflow-hidden cursor-pointer text-left"
                   title="Sayıyı aç"
                 >
                   {cover ? (
-                    <img src={cover} alt="" className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                    <img src={cover} alt="" className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-neutral-600">
+                    <div className="w-full h-full flex items-center justify-center text-slate-400">
                       <BookOpen className="w-8 h-8" />
                     </div>
                   )}
-                  <span className="absolute top-2 left-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-black/70 text-[#e6c280] border border-[#e6c280]/30">
+                  <span className="absolute top-2 left-2 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-blue-600/95 text-white shadow-xs">
                     SAYI #{String(issue.number).padStart(2, '0')}
                   </span>
                 </button>
                 <div className="p-3 flex-1 flex flex-col">
-                  <h3 className="font-serif font-bold text-white text-sm leading-snug line-clamp-2">
+                  <h3 className="font-serif font-bold text-slate-900 text-sm leading-snug line-clamp-2">
                     {issue.title || `Sayı ${issue.number}`}
                   </h3>
-                  <p className="text-[10px] font-mono text-neutral-500 mt-1">
+                  <p className="text-[10px] font-mono text-slate-500 mt-1">
                     {formatDate(issue.createdAt)} · {posts.length} gönderi
-                    {missing > 0 && <span className="text-amber-500/80"> · {missing} silinmiş</span>}
+                    {missing > 0 && <span className="text-amber-700"> · {missing} silinmiş</span>}
                   </p>
                   <div className="mt-3 flex items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => onOpen(issue.id)}
-                      className="flex-1 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-200 font-mono text-[11px] font-semibold cursor-pointer"
+                      className="flex-1 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-600 border border-blue-200 hover:border-blue-600 text-blue-700 hover:text-white font-mono text-[11px] font-semibold transition-colors cursor-pointer"
                     >
                       Oku &rarr;
                     </button>
@@ -108,7 +108,7 @@ export function MagazineIssueList({ issues, archives, projectName, onOpen, onEdi
                       type="button"
                       onClick={() => onEdit(issue.id)}
                       title="Sayıyı düzenle"
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-[#e6c280] hover:bg-white/10 cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-blue-700 hover:bg-blue-50 cursor-pointer"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -116,7 +116,7 @@ export function MagazineIssueList({ issues, archives, projectName, onOpen, onEdi
                       type="button"
                       onClick={() => onDelete(issue)}
                       title="Sayıyı sil"
-                      className="p-1.5 rounded-lg text-neutral-400 hover:text-red-400 hover:bg-red-500/10 cursor-pointer"
+                      className="p-1.5 rounded-lg text-slate-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -202,7 +202,7 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
     <div className="w-full max-w-5xl mx-auto py-4 sm:py-6 flex flex-col gap-4">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div className="min-w-0 flex-1 w-full">
-          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#e6c280]">
+          <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-600 font-semibold">
             {initialIssue.createdAt ? 'Sayıyı Düzenle' : 'Yeni Sayı'} · SAYI #{String(initialIssue.number).padStart(2, '0')}
           </p>
           <input
@@ -210,14 +210,14 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder={`Sayı başlığı (isteğe bağlı) — örn: Kış Sayısı`}
-            className="mt-1 w-full sm:max-w-md bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-sm text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+            className="mt-1 w-full sm:max-w-md bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-blue-500 shadow-xs"
           />
         </div>
         <div className="flex items-center justify-end gap-2 shrink-0">
           <button
             type="button"
             onClick={onCancel}
-            className="px-4 py-2 rounded-lg border border-white/10 text-neutral-400 hover:text-white text-xs font-mono cursor-pointer"
+            className="px-4 py-2 rounded-lg border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 text-xs font-mono cursor-pointer"
           >
             İptal
           </button>
@@ -226,7 +226,7 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
             onClick={handleSave}
             disabled={selectedIds.length === 0}
             title={selectedIds.length === 0 ? 'En az bir gönderi seçin' : 'Sayıyı kaydet'}
-            className="px-4 py-2 rounded-lg bg-[#e6c280] text-black font-semibold text-xs font-mono flex items-center gap-1.5 hover:bg-[#d4b06e] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            className="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold text-xs font-mono flex items-center gap-1.5 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer shadow-sm shadow-blue-600/20"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Sayıyı Kaydet ({selectedIds.length})</span>
@@ -236,19 +236,19 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 min-h-0">
         {/* Arşiv: seçilebilir gönderiler */}
-        <section className="rounded-xl border border-white/10 bg-[#14151b] flex flex-col min-h-0">
-          <div className="p-3 border-b border-white/10 flex flex-wrap items-center gap-2">
-            <span className="text-xs font-mono uppercase tracking-wider text-neutral-300 font-semibold mr-auto">
+        <section className="rounded-xl border border-slate-200 bg-white flex flex-col min-h-0 shadow-xs">
+          <div className="p-3 border-b border-slate-200 flex flex-wrap items-center gap-2">
+            <span className="text-xs font-mono uppercase tracking-wider text-slate-700 font-semibold mr-auto">
               Arşiv ({projectPosts.length})
             </span>
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-neutral-500" />
+              <Search className="w-3.5 h-3.5 absolute left-2 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Ara..."
-                className="w-36 bg-black/50 border border-white/10 rounded-lg pl-7 pr-2 py-1 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                className="w-36 bg-slate-50 border border-slate-200 rounded-lg pl-7 pr-2 py-1 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-500"
               />
             </div>
             <button
@@ -256,7 +256,7 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
               onClick={() => setOnlyPublished((v) => !v)}
               title="Sadece Instagram'da yayınlanmış gönderiler"
               className={`p-1.5 rounded-lg border text-xs cursor-pointer ${
-                onlyPublished ? 'border-pink-500/50 bg-pink-950/30 text-pink-300' : 'border-white/10 text-neutral-400 hover:text-white'
+                onlyPublished ? 'border-pink-300 bg-pink-50 text-pink-700' : 'border-slate-200 bg-slate-50 text-slate-500 hover:text-slate-800'
               }`}
             >
               <InstagramIcon className="w-3.5 h-3.5" />
@@ -265,14 +265,14 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
               type="button"
               onClick={toggleAllVisible}
               disabled={available.length === 0}
-              className="px-2 py-1 rounded-lg border border-white/10 text-[11px] font-mono text-neutral-300 hover:text-white disabled:opacity-40 cursor-pointer"
+              className="px-2 py-1 rounded-lg border border-slate-200 bg-slate-50 text-[11px] font-mono text-slate-600 hover:text-blue-700 hover:border-blue-200 disabled:opacity-40 cursor-pointer"
             >
               {allVisibleSelected ? 'Hiçbirini Seçme' : 'Tümünü Seç'}
             </button>
           </div>
           <div className="overflow-y-auto max-h-[55vh] p-2 space-y-1">
             {available.length === 0 ? (
-              <p className="text-xs text-neutral-500 text-center py-8">
+              <p className="text-xs text-slate-500 text-center py-8">
                 {projectPosts.length === 0 ? 'Bu projenin arşivinde gönderi yok.' : 'Eşleşen gönderi yok.'}
               </p>
             ) : (
@@ -284,34 +284,34 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
                   <label
                     key={post.id}
                     className={`flex items-center gap-2.5 p-2 rounded-lg border cursor-pointer transition-all ${
-                      checked ? 'border-[#e6c280]/50 bg-[#e6c280]/10' : 'border-transparent hover:bg-white/[0.04]'
+                      checked ? 'border-blue-300 bg-blue-50/70' : 'border-transparent hover:bg-slate-50'
                     }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggle(post.id)}
-                      className="accent-[#e6c280] w-3.5 h-3.5 shrink-0"
+                      className="accent-blue-600 w-3.5 h-3.5 shrink-0"
                     />
-                    <div className="w-10 h-10 rounded bg-black/60 overflow-hidden shrink-0">
+                    <div className="w-10 h-10 rounded bg-slate-100 overflow-hidden shrink-0 border border-slate-200">
                       {thumb && <img src={thumb} alt="" className="w-full h-full object-cover" />}
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-xs text-white font-semibold truncate">{post.title || 'Başlıksız gönderi'}</p>
-                      <p className="text-[10px] font-mono text-neutral-500 truncate">
+                      <p className="text-xs text-slate-900 font-semibold truncate">{post.title || 'Başlıksız gönderi'}</p>
+                      <p className="text-[10px] font-mono text-slate-500 truncate">
                         {[post.category, post.decade, formatDate(post.updatedAt || post.createdAt)].filter(Boolean).join(' · ')}
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       {others.length > 0 && (
                         <span
-                          className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-white/5 text-neutral-400 border border-white/10"
+                          className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200"
                           title="Bu gönderinin yer aldığı diğer sayılar"
                         >
                           #{others.map((n) => String(n).padStart(2, '0')).join(', #')}
                         </span>
                       )}
-                      {isPublished(post) && <InstagramIcon className="w-3 h-3 text-pink-400" />}
+                      {isPublished(post) && <InstagramIcon className="w-3 h-3 text-pink-600" />}
                     </div>
                   </label>
                 );
@@ -321,16 +321,16 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
         </section>
 
         {/* Sayının içeriği: sürükleyerek sıralama */}
-        <section className="rounded-xl border border-white/10 bg-[#14151b] flex flex-col min-h-0">
-          <div className="p-3 border-b border-white/10 flex items-center justify-between">
-            <span className="text-xs font-mono uppercase tracking-wider text-[#e6c280] font-semibold">
+        <section className="rounded-xl border border-slate-200 bg-white flex flex-col min-h-0 shadow-xs">
+          <div className="p-3 border-b border-slate-200 flex items-center justify-between">
+            <span className="text-xs font-mono uppercase tracking-wider text-blue-700 font-semibold">
               Sayının İçeriği ({selectedIds.length})
             </span>
-            <span className="text-[10px] font-mono text-neutral-500">Sürükleyerek sıralayın</span>
+            <span className="text-[10px] font-mono text-slate-500">Sürükleyerek sıralayın</span>
           </div>
           <ol className="overflow-y-auto max-h-[55vh] p-2 space-y-1">
             {selectedIds.length === 0 ? (
-              <p className="text-xs text-neutral-500 text-center py-8">Arşiv listesinden gönderi seçin.</p>
+              <p className="text-xs text-slate-500 text-center py-8">Arşiv listesinden gönderi seçin.</p>
             ) : (
               selectedIds.map((id, idx) => {
                 const post = postById.get(id);
@@ -359,25 +359,25 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
                       dragIndexRef.current = null;
                       setDragIndex(null);
                     }}
-                    className={`flex items-center gap-2 p-2 rounded-lg border bg-black/30 select-none transition-colors ${
-                      dragIndex === idx ? 'border-[#e6c280] opacity-60' : 'border-white/10'
+                    className={`flex items-center gap-2 p-2 rounded-lg border bg-slate-50 select-none transition-colors ${
+                      dragIndex === idx ? 'border-blue-500 opacity-60' : 'border-slate-200'
                     }`}
                   >
-                    <GripVertical className="w-4 h-4 text-neutral-500 cursor-grab active:cursor-grabbing shrink-0" />
-                    <span className="text-[10px] font-mono text-[#e6c280] w-5 text-right shrink-0">
+                    <GripVertical className="w-4 h-4 text-slate-400 cursor-grab active:cursor-grabbing shrink-0" />
+                    <span className="text-[10px] font-mono text-blue-700 font-bold w-5 text-right shrink-0">
                       {String(idx + 1).padStart(2, '0')}
                     </span>
-                    <div className="w-9 h-9 rounded bg-black/60 overflow-hidden shrink-0">
+                    <div className="w-9 h-9 rounded bg-slate-200 overflow-hidden shrink-0 border border-slate-200">
                       {thumb && <img src={thumb} alt="" className="w-full h-full object-cover" draggable={false} />}
                     </div>
-                    <p className="text-xs text-white font-semibold truncate flex-1 min-w-0">{post.title || 'Başlıksız gönderi'}</p>
+                    <p className="text-xs text-slate-900 font-semibold truncate flex-1 min-w-0">{post.title || 'Başlıksız gönderi'}</p>
                     <div className="flex items-center shrink-0">
                       <button
                         type="button"
                         onClick={() => move(idx, idx - 1)}
                         disabled={idx === 0}
                         title="Yukarı taşı"
-                        className="p-1 rounded text-neutral-400 hover:text-white disabled:opacity-25 cursor-pointer"
+                        className="p-1 rounded text-slate-500 hover:text-slate-900 disabled:opacity-25 cursor-pointer"
                       >
                         <ChevronUp className="w-3.5 h-3.5" />
                       </button>
@@ -386,7 +386,7 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
                         onClick={() => move(idx, idx + 1)}
                         disabled={idx === selectedIds.length - 1}
                         title="Aşağı taşı"
-                        className="p-1 rounded text-neutral-400 hover:text-white disabled:opacity-25 cursor-pointer"
+                        className="p-1 rounded text-slate-500 hover:text-slate-900 disabled:opacity-25 cursor-pointer"
                       >
                         <ChevronDown className="w-3.5 h-3.5" />
                       </button>
@@ -394,7 +394,7 @@ export function MagazineIssueEditor({ initialIssue, projectPosts, issues, onSave
                         type="button"
                         onClick={() => toggle(id)}
                         title="Sayıdan çıkar"
-                        className="p-1 rounded text-neutral-400 hover:text-red-400 cursor-pointer"
+                        className="p-1 rounded text-slate-400 hover:text-red-600 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

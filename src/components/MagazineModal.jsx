@@ -264,8 +264,8 @@ function PdfDpiPicker({ value, onChange, disabled }) {
         aria-haspopup="listbox"
         aria-expanded={open}
         title="PDF çözünürlüğü (DPI)"
-        className={`flex items-center gap-0.5 pl-1.5 sm:pl-2 pr-1 rounded-r-lg border border-l-0 border-red-500/50 text-white text-[11px] font-mono font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
-          open ? 'bg-red-800' : 'bg-red-700 hover:bg-red-800'
+        className={`flex items-center gap-0.5 pl-1.5 sm:pl-2 pr-1 rounded-r-lg border border-l border-blue-500/40 text-white text-[11px] font-mono font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
+          open ? 'bg-blue-800' : 'bg-blue-700 hover:bg-blue-800'
         }`}
       >
         <span className="whitespace-nowrap">{value}<span className="hidden lg:inline xl:hidden 2xl:inline"> DPI</span></span>
@@ -276,11 +276,11 @@ function PdfDpiPicker({ value, onChange, disabled }) {
         <div
           role="listbox"
           aria-label="PDF çözünürlüğü"
-          className="absolute right-0 top-full mt-2 z-50 w-[304px] max-w-[calc(100vw-24px)] rounded-xl bg-[#16171d]/95 backdrop-blur-xl border border-white/10 shadow-[0_18px_50px_rgba(0,0,0,0.65)] p-1.5 animate-fadeIn"
+          className="absolute right-0 top-full mt-2 z-50 w-[304px] max-w-[calc(100vw-24px)] rounded-xl bg-white/95 backdrop-blur-xl border border-slate-200 shadow-xl shadow-slate-900/15 p-1.5 animate-fadeIn"
         >
           <div className="px-2.5 pt-1.5 pb-2 flex items-baseline justify-between">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-neutral-400">PDF Çözünürlüğü</span>
-            <span className="text-[10px] font-mono text-neutral-500">A4 piksel</span>
+            <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-slate-500">PDF Çözünürlüğü</span>
+            <span className="text-[10px] font-mono text-slate-400">A4 piksel</span>
           </div>
           {PDF_DPI_OPTIONS.map((o, idx) => {
             const selected = o.dpi === value;
@@ -298,28 +298,28 @@ function PdfDpiPicker({ value, onChange, disabled }) {
                   if (e.key === 'ArrowDown') { e.preventDefault(); moveFocus(idx, 1); }
                   else if (e.key === 'ArrowUp') { e.preventDefault(); moveFocus(idx, -1); }
                 }}
-                className={`group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-red-500/60 ${
-                  selected ? 'bg-red-600/15' : 'hover:bg-white/[0.06] focus:bg-white/[0.06]'
+                className={`group w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left transition-colors cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-blue-500/60 ${
+                  selected ? 'bg-blue-50' : 'hover:bg-slate-100 focus:bg-slate-100'
                 }`}
               >
-                <span className={`w-12 shrink-0 font-mono text-sm font-bold tabular-nums ${selected ? 'text-red-400' : 'text-white'}`}>
+                <span className={`w-12 shrink-0 font-mono text-sm font-bold tabular-nums ${selected ? 'text-blue-700' : 'text-slate-900'}`}>
                   {o.dpi}
                 </span>
                 <span className="flex-1 min-w-0">
                   <span className="flex items-center gap-1.5">
-                    <span className={`text-xs font-semibold ${selected ? 'text-red-300' : 'text-neutral-100'}`}>{o.label}</span>
+                    <span className={`text-xs font-semibold ${selected ? 'text-blue-700' : 'text-slate-800'}`}>{o.label}</span>
                     {o.recommended && (
-                      <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-px rounded bg-emerald-500/15 text-emerald-400">Önerilen</span>
+                      <span className="text-[9px] font-mono font-bold uppercase tracking-wider px-1.5 py-px rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Önerilen</span>
                     )}
                   </span>
-                  <span className="block text-[10px] text-neutral-500 truncate">{o.hint}</span>
+                  <span className="block text-[10px] text-slate-500 truncate">{o.hint}</span>
                 </span>
-                <span className="shrink-0 font-mono text-[10px] tabular-nums text-neutral-500">{w}×{h}</span>
-                <Check className={`w-3.5 h-3.5 shrink-0 text-red-400 ${selected ? 'opacity-100' : 'opacity-0'}`} />
+                <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-400">{w}×{h}</span>
+                <Check className={`w-3.5 h-3.5 shrink-0 text-blue-600 ${selected ? 'opacity-100' : 'opacity-0'}`} />
               </button>
             );
           })}
-          <p className="mx-2.5 mt-1.5 mb-1 pt-2 border-t border-white/10 text-[10px] leading-snug text-neutral-500">
+          <p className="mx-2.5 mt-1.5 mb-1 pt-2 border-t border-slate-100 text-[10px] leading-snug text-slate-500">
             300 DPI üzeri dosyayı büyütür ve süreyi uzatır; farkı en çok küçük metinde görülür.
           </p>
         </div>
@@ -2117,7 +2117,7 @@ export function MagazineModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-black/90 backdrop-blur-md overflow-hidden animate-fadeIn magazine-modal-portal">
+    <div className="fixed inset-0 z-50 flex flex-col bg-[#f4f7fb]/95 backdrop-blur-md overflow-hidden animate-fadeIn magazine-modal-portal">
       
       {/* 90's Publication Print & PDF Stylesheet (A4 Multi-Page Standard) */}
       <style>{`
@@ -2201,23 +2201,23 @@ export function MagazineModal({
       <div className="magazine-screen-only flex flex-col h-full w-full overflow-hidden">
         
         {/* 90's Editorial Top Control Bar */}
-        <div className="h-14 px-3 sm:px-6 bg-[#101115] border-b border-white/10 flex items-center justify-between gap-2 shrink-0 select-none z-20">
+        <div className="h-14 px-3 sm:px-6 bg-white border-b border-slate-200 flex items-center justify-between gap-2 shrink-0 select-none z-20 shadow-xs">
           
           {/* Brand & Issue Info */}
           <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
-            <div className="hidden sm:flex w-9 h-9 shrink-0 rounded-lg bg-[#e6c280]/20 border border-[#e6c280]/40 items-center justify-center text-[#e6c280]">
+            <div className="hidden sm:flex w-9 h-9 shrink-0 rounded-lg bg-blue-50 border border-blue-200 items-center justify-center text-blue-600">
               <BookOpen className="w-5 h-5" />
             </div>
             <div className="hidden xl:block whitespace-nowrap">
               <div className="flex items-center space-x-2">
-                <span className="font-serif tracking-[0.2em] text-sm sm:text-base font-black text-white">
+                <span className="font-serif tracking-[0.2em] text-sm sm:text-base font-black text-slate-900">
                   {brandName}
                 </span>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-red-600/20 text-red-400 border border-red-500/30 uppercase font-bold tracking-widest">
+                <span className="text-[9px] font-mono px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200 uppercase font-bold tracking-widest">
                   90's Magazine
                 </span>
               </div>
-              <p className="text-[10px] font-mono text-neutral-400">
+              <p className="text-[10px] font-mono text-slate-500">
                 {isReading
                   ? `${issueDate}${activeIssue.title ? ` · ${activeIssue.title.toLocaleUpperCase('tr-TR')}` : ''} · EDİTORYAL BASKI & FOTOĞRAF ARŞİVİ`
                   : `${issues.length} SAYI · EDİTORYAL BASKI & FOTOĞRAF ARŞİVİ`}
@@ -2227,7 +2227,7 @@ export function MagazineModal({
 
           {/* Center Page Navigator (yalnızca bir sayı okunurken) */}
           {!isReading ? (
-            <div className="font-mono text-[11px] text-neutral-400 truncate">
+            <div className="font-mono text-[11px] text-slate-500 font-semibold truncate">
               {editorIssue ? 'SAYI DÜZENLEYİCİ' : 'DERGİ SAYILARI'}
             </div>
           ) : (
@@ -2236,25 +2236,25 @@ export function MagazineModal({
               type="button"
               disabled={currentPage === 0}
               onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-              className="p-1.5 rounded-lg border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+              className="p-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-35 disabled:hover:bg-slate-50 transition-all cursor-pointer"
               title="Önceki Sayfa (Sol Ok)"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="px-3 py-1 rounded bg-black/50 border border-white/10 text-neutral-300 text-[11px] min-w-[110px] sm:min-w-[170px] text-center whitespace-nowrap">
+            <div className="px-3 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[11px] min-w-[110px] sm:min-w-[170px] text-center whitespace-nowrap">
               {currentPage === 0 ? (
-                <span className="text-[#e6c280] font-bold">ÖN KAPAK<span className="hidden sm:inline"> (SAYFA 01)</span></span>
+                <span className="text-blue-700 font-bold">ÖN KAPAK<span className="hidden sm:inline"> (SAYFA 01)</span></span>
               ) : currentPage === 1 ? (
-                <span className="text-[#e6c280] font-bold">EDİTÖRÜN NOTU<span className="hidden sm:inline"> (SAYFA 02)</span></span>
+                <span className="text-blue-700 font-bold">EDİTÖRÜN NOTU<span className="hidden sm:inline"> (SAYFA 02)</span></span>
               ) : currentPage === 2 ? (
-                <span className="text-[#e6c280] font-bold">İÇİNDEKİLER<span className="hidden sm:inline"> (SAYFA 03)</span></span>
+                <span className="text-blue-700 font-bold">İÇİNDEKİLER<span className="hidden sm:inline"> (SAYFA 03)</span></span>
               ) : activePageData?.type === 'backcover' ? (
-                <span className="text-[#e6c280] font-bold">ARKA KAPAK<span className="hidden sm:inline"> (SAYFA {String(currentPage + 1).padStart(2, '0')})</span></span>
+                <span className="text-blue-700 font-bold">ARKA KAPAK<span className="hidden sm:inline"> (SAYFA {String(currentPage + 1).padStart(2, '0')})</span></span>
               ) : (
                 <span>
-                  SAYFA <strong className="text-white">{String(currentPage + 1).padStart(2, '0')}</strong> / {String(totalPages).padStart(2, '0')}
-                  <span className="hidden sm:inline text-neutral-400 text-[10px] ml-1.5 font-sans">
+                  SAYFA <strong className="text-slate-900">{String(currentPage + 1).padStart(2, '0')}</strong> / {String(totalPages).padStart(2, '0')}
+                  <span className="hidden sm:inline text-slate-500 text-[10px] ml-1.5 font-sans">
                     ({activePageData?.type === 'photo' ? `Fotoğraf #${(activePageData?.photoIndex || 0) + 1}` : 'Metin'})
                   </span>
                 </span>
@@ -2265,7 +2265,7 @@ export function MagazineModal({
               type="button"
               disabled={currentPage >= totalPages - 1}
               onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
-            className="p-1.5 rounded-lg border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-all cursor-pointer"
+            className="p-1.5 rounded-lg border border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-35 disabled:hover:bg-slate-50 transition-all cursor-pointer"
             title="Sonraki Sayfa (Sağ Ok)"
           >
             <ChevronRight className="w-4 h-4" />
@@ -2282,17 +2282,17 @@ export function MagazineModal({
               <button
                 type="button"
                 onClick={() => setActiveIssueId(null)}
-                className="flex shrink-0 items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-neutral-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+                className="flex shrink-0 items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-mono text-slate-700 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition-all cursor-pointer"
                 title="Dergi sayıları listesine dön"
               >
-                <Layers className="w-3.5 h-3.5 text-[#e6c280]" />
+                <Layers className="w-3.5 h-3.5 text-blue-600" />
                 <span className="hidden lg:inline whitespace-nowrap">Sayılar</span>
               </button>
               {/* Bu sayının gönderilerini düzenle */}
               <button
                 type="button"
                 onClick={() => handleEditIssue(activeIssue.id)}
-                className="hidden sm:flex shrink-0 items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 text-xs font-mono text-neutral-300 hover:text-white hover:bg-white/[0.08] transition-all cursor-pointer"
+                className="hidden sm:flex shrink-0 items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 text-xs font-mono text-slate-700 hover:text-blue-700 hover:bg-blue-50 hover:border-blue-200 transition-all cursor-pointer"
                 title="Bu sayıya gönderi ekle, çıkar veya sırala"
               >
                 <Sliders className="w-3.5 h-3.5" />
@@ -2306,10 +2306,10 @@ export function MagazineModal({
           <button
             type="button"
             onClick={() => setThemeMode(isPaper ? 'noir' : 'paper')}
-            className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-mono text-neutral-300 transition-all cursor-pointer"
+            className="flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-mono text-slate-700 transition-all cursor-pointer"
             title={isPaper ? 'Karanlık Gece Baskısına Geç' : '90\'lar Kuşe/Gazete Kağıdı Baskısına Geç'}
           >
-            {isPaper ? <Moon className="w-3.5 h-3.5 text-indigo-400" /> : <Sun className="w-3.5 h-3.5 text-amber-400" />}
+            {isPaper ? <Moon className="w-3.5 h-3.5 text-indigo-600" /> : <Sun className="w-3.5 h-3.5 text-amber-500" />}
             <span className="hidden lg:inline">{isPaper ? '90\'lar Kağıt' : '90\'lar Gece'}</span>
           </button>
 
@@ -2319,7 +2319,7 @@ export function MagazineModal({
             type="button"
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
-            className="flex items-center space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-l-lg bg-red-600 hover:bg-red-700 text-white border border-red-500/50 text-xs font-mono font-bold transition-all cursor-pointer disabled:opacity-50"
+            className="flex items-center space-x-1.5 px-1.5 sm:px-3 py-1.5 rounded-l-lg bg-blue-600 hover:bg-blue-700 text-white border border-blue-600 text-xs font-mono font-bold transition-all cursor-pointer disabled:opacity-50"
             title={`Dergiyi ${pdfDpi} DPI standart A4 PDF olarak doğrudan indir`}
           >
             {isGeneratingPdf ? (
@@ -2336,10 +2336,10 @@ export function MagazineModal({
           <button
             type="button"
             onClick={() => window.print()}
-            className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-mono text-neutral-300 transition-all cursor-pointer"
+            className="hidden sm:flex items-center space-x-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-mono text-slate-700 transition-all cursor-pointer"
             title="Tarayıcı Yazdırma Penceresini Aç"
           >
-            <Printer className="w-3.5 h-3.5 text-[#e6c280]" />
+            <Printer className="w-3.5 h-3.5 text-blue-600" />
             <span className="hidden xl:inline">Yazdır</span>
           </button>
           </>)}
@@ -2348,7 +2348,7 @@ export function MagazineModal({
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors cursor-pointer"
             title="Dergiyi Kapat (Esc)"
           >
             <X className="w-5 h-5" />
@@ -2361,7 +2361,7 @@ export function MagazineModal({
       <div
         ref={scrollViewportRef}
         className={`flex-1 overflow-y-auto p-2 sm:p-5 lg:p-8 flex items-start justify-center transition-colors duration-300 ${
-          isPaper ? 'bg-[#212124]' : 'bg-[#08080a]'
+          !isReading ? 'bg-[#f4f7fb]' : isPaper ? 'bg-[#e6eef8]' : 'bg-slate-200'
         }`}
       >
 
@@ -2401,14 +2401,14 @@ export function MagazineModal({
 
       {/* 90's Bottom Navigation Bar */}
       {isReading && (
-      <div className="h-14 px-3 sm:px-6 bg-[#101115] border-t border-white/10 flex items-center justify-between shrink-0 font-mono text-xs z-20">
+      <div className="h-14 px-3 sm:px-6 bg-white border-t border-slate-200 flex items-center justify-between shrink-0 font-mono text-xs z-20">
         
         {/* Previous Button */}
         <button
           type="button"
           disabled={currentPage === 0}
           onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
-          className="px-4 py-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-all flex items-center space-x-2 cursor-pointer"
+          className="px-4 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-35 disabled:hover:bg-slate-50 transition-all flex items-center space-x-2 cursor-pointer"
         >
           <ChevronLeft className="w-4 h-4" />
           <span className="hidden sm:inline">Önceki Sayfa</span>
@@ -2422,7 +2422,7 @@ export function MagazineModal({
             max={totalPages - 1}
             value={currentPage}
             onChange={(e) => setCurrentPage(Number(e.target.value))}
-            className="w-full accent-red-600 cursor-pointer h-1.5 bg-neutral-800 rounded-lg"
+            className="w-full accent-blue-600 cursor-pointer h-1.5 bg-slate-200 rounded-lg"
           />
         </div>
 
@@ -2431,7 +2431,7 @@ export function MagazineModal({
           type="button"
           disabled={currentPage >= totalPages - 1}
           onClick={() => setCurrentPage((p) => Math.min(totalPages - 1, p + 1))}
-          className="px-4 py-2 rounded-lg border border-white/10 text-neutral-300 hover:text-white hover:bg-white/10 disabled:opacity-30 disabled:hover:bg-transparent transition-all flex items-center space-x-2 cursor-pointer"
+          className="px-4 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 hover:text-slate-900 hover:bg-slate-100 disabled:opacity-35 disabled:hover:bg-slate-50 transition-all flex items-center space-x-2 cursor-pointer"
         >
           <span className="hidden sm:inline">Sonraki Sayfa</span>
           <ChevronRight className="w-4 h-4" />
@@ -2468,26 +2468,26 @@ export function MagazineModal({
 
     {/* Yüksek Çözünürlüklü A4 PDF İndirme İlerleme Katmanı */}
     {isGeneratingPdf && (
-      <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-white font-mono select-none animate-fadeIn">
-        <div className="bg-[#14151b] border border-white/20 p-6 rounded-2xl shadow-2xl flex flex-col items-center space-y-4 max-w-sm w-full text-center">
-          <div className="w-14 h-14 rounded-2xl bg-red-600/20 border border-red-500/40 flex items-center justify-center text-red-500 shadow-inner">
+      <div className="fixed inset-0 z-[100] bg-slate-900/45 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-slate-900 font-mono select-none animate-fadeIn">
+        <div className="bg-white border border-slate-200 p-6 rounded-2xl shadow-2xl shadow-slate-900/15 flex flex-col items-center space-y-4 max-w-sm w-full text-center">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-600">
             <Loader2 className="w-7 h-7 animate-spin" />
           </div>
           <div>
-            <h3 className="font-serif text-xl font-bold tracking-tight">PDF Dergi Hazırlanıyor</h3>
-            <p className="text-xs text-neutral-400 mt-1 font-sans">
+            <h3 className="font-serif text-xl font-bold tracking-tight text-slate-900">PDF Dergi Hazırlanıyor</h3>
+            <p className="text-xs text-slate-500 mt-1 font-sans">
               Tüm sayfalar tam A4 boyutunda ({pdfDpi} DPI) işleniyor...
             </p>
           </div>
-          <div className="w-full bg-neutral-800 rounded-full h-2.5 overflow-hidden border border-white/10">
+          <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden border border-slate-200">
             <div
-              className="bg-red-600 h-full transition-all duration-300"
+              className="bg-blue-600 h-full transition-all duration-300"
               style={{ width: `${pdfProgress.total ? (pdfProgress.current / pdfProgress.total) * 100 : 15}%` }}
             />
           </div>
-          <div className="flex items-center justify-between w-full text-[11px] text-neutral-400 pt-1">
+          <div className="flex items-center justify-between w-full text-[11px] text-slate-500 pt-1">
             <span>İşlenen Sayfa:</span>
-            <strong className="text-[#e6c280]">
+            <strong className="text-blue-700">
               {pdfProgress.current} / {pdfProgress.total || totalPages}
             </strong>
           </div>
