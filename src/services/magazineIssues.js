@@ -22,14 +22,18 @@ function readAll() {
 }
 
 function writeAll(list) {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+  } catch (err) {
+    console.error('Dergi sayıları kaydedilemedi:', err);
+  }
 }
 
 /** Projenin sayılarını sayı numarasına göre sıralı getirir */
 export function getIssuesForProject(projectId) {
   return readAll()
     .filter((i) => i.projectId === projectId)
-    .sort((a, b) => a.number - b.number);
+    .sort((a, b) => (Number(a.number) || 0) - (Number(b.number) || 0));
 }
 
 /** Projede sıradaki sayı numarası: mevcut en büyük numara + 1 */
@@ -40,12 +44,16 @@ export function getNextIssueNumber(projectId) {
 
 /** Yeni sayı ekler ya da var olanı günceller; kaydedilen sayıyı döndürür */
 export function saveIssue(issue) {
+  if (!issue?.projectId) {
+    throw new Error('Dergi sayısı için proje kimliği (projectId) gereklidir.');
+  }
   const list = readAll();
   const now = new Date().toISOString();
   const idx = list.findIndex((i) => i.id === issue.id);
   const saved = {
     ...issue,
     id: issue.id || 'issue_' + Date.now(),
+    number: Number(issue.number) || getNextIssueNumber(issue.projectId),
     postIds: [...new Set(issue.postIds || [])],
     createdAt: issue.createdAt || now,
     updatedAt: now

@@ -65,13 +65,23 @@ export function recordApiRequest() {
   try {
     const today = getTodayString();
     const stats = getQuotaStats();
+    let prevHistory = {};
+    try {
+      prevHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')?.history || {};
+    } catch {
+      prevHistory = {};
+    }
     const newUsed = stats.used + 1;
     const nowIso = new Date().toISOString();
 
     const data = {
       date: today,
       requestsToday: newUsed,
-      lastRequestTime: nowIso
+      lastRequestTime: nowIso,
+      history: {
+        ...prevHistory,
+        [today]: newUsed
+      }
     };
 
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));

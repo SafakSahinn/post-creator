@@ -6,24 +6,31 @@
 
 export async function convertUrlToDataUrl(url) {
   if (!url || typeof url !== 'string') throw new Error('Geçersiz görsel bağlantısı.');
-  if (url.startsWith('data:')) return url;
-
-  // 1. Doğrudan fetch denemesi (Wikimedia, Imgur, Unsplash, GitHub vb. CORS destekler)
-  try {
-    const res = await fetch(url, { mode: 'cors' });
-    if (res.ok) {
-      const blob = await res.blob();
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.readAsDataURL(blob);
-      });
-    }
-  } catch {
-    // CORS engeli durumunda Canvas fallback'ine geç
+  const trimmed = url.trim();
+  if (trimmed.startsWith('data:image/') || trimmed.startsWith('data:video/')) return trimmed;
+  if (!/^https?:\/\//i.test(trimmed)) {
+    throw new Error('Lütfen geçerli bir http/https görsel bağlantısı girin.');
   }
 
-  // 2. Tarayıcı Image nesnesi + HTML5 Canvas denemesi
+  // 1. Doğrudan fetch denemesi (yalnız gerçek image/video MIME dönen yanıtlar kabul edilir)
+  try {
+    const res = await fetch(trimmed, { mode: 'cors' });
+    if (res.ok) {
+      const blob = await res.blob();
+      if (blob.type && (blob.type.startsWith('image/') || blob.type.startsWith('video/'))) {
+        return await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => (reader.result ? resolve(reader.result) : reject(new Error('Dosya okunamadı.')));
+          reader.onerror = () => reject(new Error('Görsel okunurken hata oluştu.'));
+          reader.readAsDataURL(blob);
+        });
+      }
+    }
+  } catch {
+    // CORS engeli durumunda Image denemesine geç
+  }
+
+  // 2. Tarayıcı Image nesnesi + HTML5 Canvas denemesi (CORS destekliyse Base64'e çevir)
   try {
     const canvasData = await new Promise((resolve, reject) => {
       const img = new Image();
@@ -41,13 +48,20 @@ export async function convertUrlToDataUrl(url) {
         }
       };
       img.onerror = () => reject(new Error('Görsel yüklenemedi.'));
-      img.src = url;
+      img.src = trimmed;
     });
     return canvasData;
   } catch {
-    // Canvas güvenlik kısıtlaması olursa doğrudan URL'yi koru
+    // Canvas güvenlik kısıtlaması olabilir: en azından geçerli bir <img> olarak yüklenebildiğini doğrula
   }
 
-  // 3. Doğrudan URL'yi döndür (Stüdyoda <img> etiketi yine de gösterir)
-  return url;
+  // 3. CORS olmadan doğrudan <img> yüklenebiliyorsa URL'yi doğrula ve döndür; bozuk/HTML sayfa linklerini reddet
+  await new Promise((resolve, reject) => {
+    const probe = new Image();
+    probe.onload = () => resolve(true);
+    probe.onerror = () => reject(new Error('Bu bağlantı geçerli bir görsel dosyası değil. Görsele sağ tıklayıp "Resmi Kopyala" → Ctrl+V yapabilirsiniz.'));
+    probe.src = trimmed;
+  });
+
+  return trimmed;
 }

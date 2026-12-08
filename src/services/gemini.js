@@ -202,10 +202,31 @@ const PROBE_CACHE_VERSION = 2;
 const PROBE_TTL_MS = 24 * 60 * 60 * 1000;
 const PROBE_MAX_MODELS = 24;
 const SLOW_PROBE_MS = 10000;
-const deadModels = new Set();
+const deadModelsByKey = new Map();
+
+function getDeadSet(apiKey) {
+  const fp = keyFingerprint(apiKey);
+  if (!deadModelsByKey.has(fp)) deadModelsByKey.set(fp, new Set());
+  return deadModelsByKey.get(fp);
+}
 
 function isPlanLimitZero(status, bodyText) {
   return status === 429 && /limit:\s*0\b/.test(bodyText || '');
+}
+
+function isAuthFailure(status, bodyText) {
+  return (status === 400 || status === 403)
+    && /API key not valid|API_KEY_INVALID|PERMISSION_DENIED/i.test(bodyText || '');
+}
+
+function stripOuterJsonFence(rawText) {
+  let cleaned = String(rawText || '').trim();
+  if (cleaned.startsWith('```json')) {
+    cleaned = cleaned.replace(/^```json\s*/i, '').replace(/\s*```$/, '').trim();
+  } else if (cleaned.startsWith('```')) {
+    cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
+  }
+  return cleaned;
 }
 
 // Anahtarın kendisini saklamadan hangi anahtara ait olduğunu ayırt etmek için kısa parmak izi
@@ -276,22 +297,25 @@ function writeProbeCache(apiKey, results) {
     /* depolama dolu: önbelleksiz devam */
   }
 }
-function syncDeadModels(results) {
-  for (const r of results || []) if (r.status === 'dead') deadModels.add(r.id);
+function syncDeadModels(apiKey, results) {
+  const dead = getDeadSet(apiKey);
+  dead.clear();
+  for (const r of results || []) if (r.status === 'dead') dead.add(r.id);
 }
 
 /** Önbellekteki tarama sonucu (24 saatten eski ya da başka anahtara aitse null) */
 export function getCachedModelProbe(apiKey) {
   const c = readProbeCache(apiKey);
-  if (c) syncDeadModels(c.results);
+  if (c) syncDeadModels(apiKey, c.results);
   return c;
 }
 
-/** Tek bir modeli küçük bir istekle dener → 'ok' | 'busy' | 'dead' */
+/** Tek bir modeli küçük bir istekle dener → 'ok' | 'busy' | 'dead' | 'auth_error' */
 export async function probeModel(apiKey, id, timeoutMs = 20000) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const t0 = performance.now();
+  const dead = getDeadSet(apiKey);
   try {
     const res = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent?key=${apiKey.trim()}`,
@@ -305,13 +329,17 @@ export async function probeModel(apiKey, id, timeoutMs = 20000) {
     recordApiRequest();
     const ms = Math.round(performance.now() - t0);
     if (res.ok) return { status: 'ok', ms };
+    const errText = await res.text().catch(() => '');
+    if (isAuthFailure(res.status, errText)) {
+      return { status: 'auth_error', ms, code: res.status };
+    }
     if ([400, 403, 404].includes(res.status)) {
-      deadModels.add(id);
+      dead.add(id);
       return { status: 'dead', ms, code: res.status };
     }
     // 429 "limit: 0" = model bu planda hiç yok (geçici kota dolması değil) → kapalı say
-    if (isPlanLimitZero(res.status, await res.text().catch(() => ''))) {
-      deadModels.add(id);
+    if (isPlanLimitZero(res.status, errText)) {
+      dead.add(id);
       return { status: 'dead', ms, code: 'plan' };
     }
     return { status: 'busy', ms, code: res.status };
@@ -331,6 +359,8 @@ export async function probeWorkingModels(apiKey, { force = false, onProgress } =
   if (!force) {
     const cached = getCachedModelProbe(apiKey);
     if (cached) return cached.results;
+  } else {
+    getDeadSet(apiKey).clear();
   }
   const listed = await getAvailableModels(apiKey);
   if (!listed.length) throw new Error('Model listesi alınamadı. API anahtarınızı kontrol edin.');
@@ -342,22 +372,33 @@ export async function probeWorkingModels(apiKey, { force = false, onProgress } =
   const results = new Array(candidates.length);
   let next = 0;
   let done = 0;
+  let authFailed = false;
+  // Ücretsiz katman 15 RPM limitini taşmamak için 2 eşzamanlı işçi + hafif aralık
   const worker = async () => {
-    while (next < candidates.length) {
+    while (next < candidates.length && !authFailed) {
       const i = next++;
       const m = candidates[i];
       const r = await probeModel(apiKey, m.id);
+      if (r.status === 'auth_error') {
+        authFailed = true;
+        return;
+      }
       results[i] = { id: m.id, displayName: m.displayName || m.id, ...r };
       done++;
       if (onProgress) onProgress(done, candidates.length);
     }
   };
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker()]);
 
-  results.sort((a, b) => probeResultBucket(a) - probeResultBucket(b) || compareModelsNewestFirst(a, b));
-  writeProbeCache(apiKey, results);
-  syncDeadModels(results);
-  return results;
+  if (authFailed) {
+    throw new Error('Gemini API anahtarı geçersiz veya yetkisiz. Lütfen anahtarınızı kontrol edin.');
+  }
+
+  const finalResults = results.filter(Boolean);
+  finalResults.sort((a, b) => probeResultBucket(a) - probeResultBucket(b) || compareModelsNewestFirst(a, b));
+  writeProbeCache(apiKey, finalResults);
+  syncDeadModels(apiKey, finalResults);
+  return finalResults;
 }
 
 /** Tarama sonucundan önerilen model: ilk hızlı çalışan, yoksa ilk çalışan, yoksa ilk yoğun */
@@ -378,11 +419,13 @@ export function pickBestModel(results) {
 export async function ensureWorkingModel(apiKey, current) {
   if (!apiKey?.trim()) return current;
   const id = String(current || '').replace(/^models\//, '');
+  const dead = getDeadSet(apiKey);
   const cached = getCachedModelProbe(apiKey);
   const known = cached?.results.find((r) => r.id === id);
   if (known && known.status !== 'dead') return id;
-  if (!known && id && !deadModels.has(id)) {
+  if (!known && id && !dead.has(id)) {
     const r = await probeModel(apiKey, id);
+    if (r.status === 'auth_error') return id;
     if (r.status !== 'dead') return id;
   }
   const results = cached ? cached.results : await probeWorkingModels(apiKey);
@@ -415,7 +458,8 @@ export async function resolveModelChain(apiKey, preferred) {
     if (!available.length) modelChainCache.delete(apiKey); // sonraki çağrıda yeniden dene
     pool = available.filter((m) => isTextModelId(m.id)).sort(compareModelsNewestFirst).map((m) => m.id);
   }
-  const ordered = [userModel, ...pool].filter((id) => id && !deadModels.has(id));
+  const dead = getDeadSet(apiKey);
+  const ordered = [userModel, ...pool].filter((id) => id && !dead.has(id));
   return Array.from(new Set(ordered)).slice(0, 8);
 }
 
@@ -425,13 +469,14 @@ function extractResponseText(data) {
   return parts.filter((p) => !p.thought && typeof p.text === 'string').map((p) => p.text).join('');
 }
 
-// Pinterest / stok video sorgusunu kısa ve temiz tut (Midjourney cümlelerini ve dolgu sıfatları ayıkla)
+// Pinterest / stok video sorgusunu kısa ve temiz tut (Midjourney cümlelerini ve dolgu sıfatları ayıkla; Dr./No. kısaltmalarını koru)
 const VISUAL_FILLER_RE = /\b(aesthetic|aesthetics|editorial\s+photography|photography|photoshoot|cinematic|high\s+contrast|35mm\s+film\s+grain|film\s+grain|vibe|vibes|archive\s+photo|minimalist\s+avant-garde)\b/gi;
 export function sanitizeVisualQuery(raw, maxWords = 5) {
   if (!raw || typeof raw !== 'string') return '';
   let s = raw
     .replace(/^["'“”‘’]+|["'“”‘’]+$/g, '')
-    .split(/[,;.\n]|\s+\bor\b\s+/i)[0]
+    .split(/[,;\n]|\s+\bor\b\s+/i)[0]
+    .replace(/\.+$/, '')
     .replace(VISUAL_FILLER_RE, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -467,13 +512,37 @@ export function normalizeVisualQueries(parsed) {
   return { visualNote, pinterestQueries, videoQuery };
 }
 
+// Kısaltma ve ondalık sayılardaki noktaları (Dr., St., No., 3.5) kesmeden cümlelere ayır
+function splitSentencesSafe(text) {
+  const sentences = [];
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (ch !== '.' && ch !== '!' && ch !== '?') continue;
+    const prev = text[i - 1] || '';
+    const next = text[i + 1] || '';
+    // Ondalık sayı (3.5) veya kısaltma (Dr., Mr., Ms., St., No., Prof., vs., vb.)
+    if (ch === '.' && /\d/.test(prev) && /\d/.test(next)) continue;
+    const before = text.slice(Math.max(0, i - 6), i + 1);
+    if (ch === '.' && /\b(Dr|Mr|Mrs|Ms|St|No|Prof|Jr|Sr|vs|vb|örn)\.$/i.test(before)) continue;
+    if (next && !/[\s"”'’)\]]/.test(next)) continue;
+    const slice = text.slice(start, i + 1).trim();
+    if (slice) sentences.push(slice);
+    start = i + 1;
+  }
+  const tail = text.slice(start).trim();
+  if (tail) sentences.push(tail);
+  return sentences;
+}
+
 // Cümle ayıklayıcı (kısa slayt metni fallback'i - anlamı tam, eksiksiz cümle)
 export function getPunchyExcerpt(text, maxSentences = 1) {
   if (!text) return "";
   const clean = text.trim().replace(/^["'“]+|["'”]+$/g, '');
-  const matches = clean.match(/[^.!?]+[.!?]+/g);
-  if (matches && matches.length > 0) {
-    return matches.slice(0, maxSentences).join(" ").trim();
+  const sentences = splitSentencesSafe(clean);
+  if (sentences.length > 0) {
+    const out = sentences.slice(0, maxSentences).join(" ").trim();
+    return out + (/[.!?]$/.test(out) ? '' : '.');
   }
   return clean + (/[.!?]$/.test(clean) ? '' : '.');
 }
@@ -527,9 +596,9 @@ export function formatInstagramCaption(post) {
 
   const parts = [];
 
-  // 1. Manşet Başlık
+  // 1. Manşet Başlık (Türkçe i -> İ uyumlu)
   if (title) {
-    parts.push(title.toUpperCase());
+    parts.push(title.toLocaleUpperCase('tr-TR'));
   }
 
   // 2. Kanca Cümlesi
@@ -620,7 +689,7 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
         } catch {
           /* plain text error */
         }
-        if (res.status === 404 || isPlanLimitZero(res.status, rawErr)) deadModels.add(shortName);
+        if (res.status === 404 || isPlanLimitZero(res.status, rawErr)) getDeadSet(apiKey).add(shortName);
         const msg = errorData.error?.message || `HTTP ${res.status}: ${res.statusText}`;
         console.warn(`Model ${currentModelFullName} başarısız: ${msg}`);
         throw new Error(msg);
@@ -631,13 +700,7 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
       const rawText = extractResponseText(data);
       if (!rawText) throw new Error("Yapay zekadan boş yanıt döndü.");
 
-      let cleaned = rawText.trim();
-      if (cleaned.startsWith("```json")) {
-        cleaned = cleaned.replace(/^```json/, "").replace(/```$/, "").trim();
-      } else if (cleaned.startsWith("```")) {
-        cleaned = cleaned.replace(/^```/, "").replace(/```$/, "").trim();
-      }
-
+      const cleaned = stripOuterJsonFence(rawText);
       const parsed = JSON.parse(cleaned);
 
       // Slide quotes fallback (3 slides: 2, 3 and 4)
@@ -649,14 +712,11 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
             getPunchyExcerpt(Array.isArray(parsed.lore) ? (parsed.lore[2] || parsed.lore[0]) : parsed.lore, 1)
           ];
 
-      // Slaytlarda anlamı tam, eksiksiz vurucu cümle garantisi (asla yüklem veya kelime kesilmez)
+      // Slaytlarda anlamı tam, eksiksiz vurucu cümle garantisi (Dr./No./3.5 kısaltmaları kesilmez)
       const slideQuotes = rawSlideQuotes.map((q) => {
         if (!q) return '';
-        let s = q.trim().replace(/^["'“]+|["'”]+$/g, '');
-        const sentences = s.match(/[^.!?]+[.!?]+/g);
-        if (sentences && sentences.length > 0) {
-          return sentences[0].trim();
-        }
+        let s = String(q).trim().replace(/^["'“]+|["'”]+$/g, '');
+        if (!s) return '';
         if (!/[.!?]$/.test(s)) {
           s = s.replace(/[,;:\s]+$/, '') + '.';
         }
@@ -666,13 +726,16 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
       // Gerçek Instagram Açıklama (Caption) formatı (Editoryal Dergi Akışı)
       const formattedCaption = formatInstagramCaption(parsed);
       const { visualNote, pinterestQueries, videoQuery } = normalizeVisualQueries(parsed);
+      const normalizedLore = Array.isArray(parsed.lore)
+        ? parsed.lore.filter((p) => typeof p === 'string' && p.trim())
+        : (typeof parsed.lore === 'string' && parsed.lore.trim() ? [parsed.lore.trim()] : []);
 
       return {
         ...parsed,
         visualNote,
         pinterestQueries,
         videoQuery,
-        lore: Array.isArray(parsed.lore) ? parsed.lore : [parsed.lore],
+        lore: normalizedLore,
         slideQuotes,
         category,
         decade,
@@ -746,10 +809,13 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
 }
 `;
 
-  const uniqueModels = await resolveModelChain(activeKey, model);
+  const cleanKey = activeKey.trim();
+  const uniqueModels = await resolveModelChain(cleanKey, model);
 
   for (const mod of uniqueModels) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${activeKey}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${cleanKey}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 45000);
     try {
       recordApiRequest();
       const res = await fetch(endpoint, {
@@ -761,12 +827,17 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
             temperature: 0.8,
             responseMimeType: 'application/json'
           }
-        })
+        }),
+        signal: controller.signal
       });
+      clearTimeout(timer);
 
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
-        if (res.status === 404 || isPlanLimitZero(res.status, errText)) deadModels.add(mod);
+        if (isAuthFailure(res.status, errText)) {
+          throw new Error('Gemini API anahtarınız geçersiz. Lütfen ayarlardan kontrol edin.');
+        }
+        if (res.status === 404 || isPlanLimitZero(res.status, errText)) getDeadSet(cleanKey).add(mod);
         console.warn(`Dergi derinlik üretimi ${mod}: HTTP ${res.status}`, errText.slice(0, 300));
         continue;
       }
@@ -774,9 +845,11 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
       const rawText = extractResponseText(data);
       if (!rawText) continue;
 
-      const parsed = JSON.parse(rawText.replace(/```json/g, '').replace(/```/g, '').trim());
+      const parsed = JSON.parse(stripOuterJsonFence(rawText));
       return parsed;
     } catch (e) {
+      clearTimeout(timer);
+      if (e?.message?.includes('anahtarınız geçersiz')) throw e;
       console.warn(`Dergi derinlik üretimi ${mod} ile başarısız:`, e);
     }
   }
@@ -790,7 +863,7 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
  * Tek istekte toplu çalışır; { [id]: kısaBaşlık } döndürür.
  */
 export async function generateShortMagazineTitles({ items, apiKey, model }) {
-  const activeKey = apiKey || getStoredApiKey();
+  const activeKey = (apiKey || getStoredApiKey()).trim();
   if (!activeKey) throw new Error('Gemini API anahtarı tanımlı değil.');
   if (!items?.length) return {};
 
@@ -823,6 +896,8 @@ Sadece şu JSON yapısını döndür:
 
   for (const mod of await resolveModelChain(activeKey, model)) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${activeKey}`;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 30000);
     try {
       recordApiRequest();
       const res = await fetch(endpoint, {
@@ -831,18 +906,23 @@ Sadece şu JSON yapısını döndür:
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.3, responseMimeType: 'application/json' }
-        })
+        }),
+        signal: controller.signal
       });
+      clearTimeout(timer);
       if (!res.ok) {
         const errText = await res.text().catch(() => '');
-        if (res.status === 404 || isPlanLimitZero(res.status, errText)) deadModels.add(mod);
+        if (isAuthFailure(res.status, errText)) {
+          throw new Error('Gemini API anahtarınız geçersiz. Lütfen ayarlardan kontrol edin.');
+        }
+        if (res.status === 404 || isPlanLimitZero(res.status, errText)) getDeadSet(activeKey).add(mod);
         console.warn(`Kısa başlık üretimi ${mod}: HTTP ${res.status}`, errText.slice(0, 300));
         continue;
       }
       const data = await res.json();
       const rawText = extractResponseText(data);
       if (!rawText) continue;
-      const parsed = JSON.parse(rawText.replace(/```json/g, '').replace(/```/g, '').trim());
+      const parsed = JSON.parse(stripOuterJsonFence(rawText));
       const out = {};
       for (const row of parsed?.titles || []) {
         const short = String(row?.shortTitle || '').trim().replace(/^["'“”\s]+|["'“”.,;:\s]+$/g, '');
@@ -850,6 +930,8 @@ Sadece şu JSON yapısını döndür:
       }
       return out;
     } catch (e) {
+      clearTimeout(timer);
+      if (e?.message?.includes('anahtarınız geçersiz')) throw e;
       console.warn(`Kısa başlık üretimi ${mod} ile başarısız:`, e);
     }
   }

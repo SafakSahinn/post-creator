@@ -70,7 +70,7 @@ export function logoutGoogleDrive() {
 }
 
 export function getStoredClientId() {
-  return import.meta.env.VITE_GOOGLE_CLIENT_ID || localStorage.getItem(CLIENT_ID_KEY) || '';
+  return localStorage.getItem(CLIENT_ID_KEY) || import.meta.env.VITE_GOOGLE_CLIENT_ID || '';
 }
 
 export function setStoredClientId(clientId) {
@@ -181,16 +181,23 @@ export async function uploadImageToDrive(filename, dataUrl, folderId, token) {
   let mimeType = 'image/png';
 
   if (dataUrl.startsWith('data:')) {
-    const parts = dataUrl.split(';base64,');
-    mimeType = parts[0].split(':')[1] || 'image/png';
-    const binary = atob(parts[1]);
-    const array = [];
-    for (let i = 0; i < binary.length; i++) {
-      array.push(binary.charCodeAt(i));
+    const base64Marker = ';base64,';
+    const markerIdx = dataUrl.indexOf(base64Marker);
+    if (markerIdx === -1) {
+      throw new Error('Desteklenmeyen DataURL biçimi (Base64 bekleniyor).');
     }
-    blob = new Blob([new Uint8Array(array)], { type: mimeType });
+    mimeType = dataUrl.slice(5, markerIdx) || 'image/png';
+    const binary = atob(dataUrl.slice(markerIdx + base64Marker.length));
+    const array = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      array[i] = binary.charCodeAt(i);
+    }
+    blob = new Blob([array], { type: mimeType });
   } else {
     const fetched = await fetch(dataUrl);
+    if (!fetched.ok) {
+      throw new Error(`Görsel indirilemedi (HTTP ${fetched.status}).`);
+    }
     blob = await fetched.blob();
     mimeType = blob.type || 'image/png';
   }
@@ -218,9 +225,18 @@ export async function uploadImageToDrive(filename, dataUrl, folderId, token) {
 export async function backupPostToDrive(post, gallery = [], slideSettings = {}, token) {
   const folders = await ensureLoreFolders(token);
   
-  // 1. Slaytlardaki görselleri ve videoları yükle
+  // 1. Slaytlardaki tüm görselleri ve videoları yükle (2-10 slayt desteği)
+  const settingKeys = Object.keys(slideSettings || {}).map(Number).filter((n) => !Number.isNaN(n));
+  const totalSlides = Math.max(
+    Number(post?.slideCount) || 0,
+    settingKeys.length ? Math.max(...settingKeys) + 1 : 0,
+    Array.isArray(post?.thumbnails) ? post.thumbnails.length : 0,
+    4
+  );
+
   const uploadedImages = [];
-  for (let slideIdx = 0; slideIdx < 4; slideIdx++) {
+  let failedSlides = 0;
+  for (let slideIdx = 0; slideIdx < totalSlides; slideIdx++) {
     const imgId = slideSettings?.[slideIdx]?.imageId;
     const galleryItem = gallery?.find((g) => g.id === imgId);
     let dataUrl = galleryItem?.dataUrl;
@@ -235,9 +251,11 @@ export async function backupPostToDrive(post, gallery = [], slideSettings = {}, 
 
     if (dataUrl) {
       const isVid = dataUrl.startsWith('data:video') || galleryItem?.type === 'video';
-      const ext = isVid ? (dataUrl.includes('webm') ? 'webm' : 'mp4') : 'png';
+      const mimeExt = isVid
+        ? (dataUrl.includes('webm') ? 'webm' : 'mp4')
+        : (dataUrl.includes('image/jpeg') ? 'jpg' : dataUrl.includes('image/webp') ? 'webp' : 'png');
       const cleanTitle = (post.title || 'Slide').replace(/[^a-zA-Z0-9\u00C0-\u017F]/g, '_').slice(0, 30);
-      const filename = `Slide_${slideIdx + 1}_${cleanTitle}.${ext}`;
+      const filename = `Slide_${slideIdx + 1}_${cleanTitle}.${mimeExt}`;
       try {
         const uploaded = await uploadImageToDrive(filename, dataUrl, folders.images, token);
         uploadedImages.push({
@@ -248,17 +266,20 @@ export async function backupPostToDrive(post, gallery = [], slideSettings = {}, 
           isVideo: isVid
         });
       } catch (err) {
+        failedSlides++;
         console.warn(`Slayt ${slideIdx + 1} Drive'a yüklenemedi:`, err);
       }
     }
   }
 
-  // 2. Post JSON metadatası oluştur
+  // 2. Post JSON metadatası oluştur (dev Base64 savedGallery/thumbnails hariç tut ki 5 MB multipart sınırı aşılmasın)
+  const { savedGallery: _g, thumbnails: _t, ...postMeta } = post || {};
   const postBackupData = {
-    ...post,
+    ...postMeta,
     savedToDriveAt: new Date().toISOString(),
     slideSettings,
-    driveImages: uploadedImages
+    driveImages: uploadedImages,
+    failedSlidesCount: failedSlides
   };
 
   const cleanPostTitle = (post.title || post.id || 'post').replace(/[^a-zA-Z0-9\u00C0-\u017F]/g, '_').slice(0, 40);
@@ -314,17 +335,21 @@ export async function getDriveStorageQuota(token) {
  */
 export function requestGoogleDriveAuth(clientId) {
   return new Promise((resolve, reject) => {
+    const gsiSrc = 'https://accounts.google.com/gsi/client';
     if (!window.google?.accounts?.oauth2) {
-      // Load script dynamically
-      const script = document.createElement('script');
-      script.src = 'https://accounts.google.com/gsi/client';
-      script.async = true;
-      script.defer = true;
-      script.onload = () => {
-        initClient();
-      };
-      script.onerror = () => reject(new Error('Google Identity Services yüklenemedi.'));
-      document.body.appendChild(script);
+      const existing = document.querySelector(`script[src="${gsiSrc}"]`);
+      if (existing) {
+        existing.addEventListener('load', initClient, { once: true });
+        existing.addEventListener('error', () => reject(new Error('Google Identity Services yüklenemedi.')), { once: true });
+      } else {
+        const script = document.createElement('script');
+        script.src = gsiSrc;
+        script.async = true;
+        script.defer = true;
+        script.onload = () => initClient();
+        script.onerror = () => reject(new Error('Google Identity Services yüklenemedi.'));
+        document.body.appendChild(script);
+      }
     } else {
       initClient();
     }
@@ -334,6 +359,14 @@ export function requestGoogleDriveAuth(clientId) {
         const client = window.google.accounts.oauth2.initTokenClient({
           client_id: clientId,
           scope: `openid email profile ${DRIVE_SCOPE}`,
+          error_callback: (err) => {
+            const msg = err?.type === 'popup_closed'
+              ? 'Google oturum açma penceresi kapatıldı.'
+              : err?.type === 'popup_failed_to_open'
+                ? 'Google oturum açma penceresi tarayıcı tarafından engellendi (popup engelleyiciyi kontrol edin).'
+                : (err?.message || 'Google oturum açma iptal edildi.');
+            reject(new Error(msg));
+          },
           callback: async (resp) => {
             if (resp.error) {
               reject(new Error(resp.error_description || resp.error));
@@ -344,6 +377,8 @@ export function requestGoogleDriveAuth(clientId) {
                 window.dispatchEvent(new CustomEvent('lore_drive_auth_change', { detail: { token: resp.access_token, user } }));
               }
               resolve({ token: resp.access_token, user });
+            } else {
+              reject(new Error('Google erişim belirteci alınamadı.'));
             }
           },
         });

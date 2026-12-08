@@ -636,6 +636,7 @@ export function getAllProjects() {
       if (idx >= 0) {
         const builtin = combined[idx];
         combined[idx] = {
+          ...builtin,
           ...custom,
           ...(custom.manifesto === undefined && builtin.manifesto ? { manifesto: builtin.manifesto } : {})
         }; // Güncellenmiş
@@ -672,7 +673,11 @@ export function getActiveProject() {
  * Aktif projeyi değiştirir
  */
 export function setActiveProjectId(id) {
-  localStorage.setItem(ACTIVE_PROJECT_KEY, id);
+  try {
+    localStorage.setItem(ACTIVE_PROJECT_KEY, id);
+  } catch (err) {
+    console.warn('Aktif proje kimliği kaydedilemedi:', err);
+  }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('pc_project_changed', { detail: { projectId: id } }));
   }
@@ -691,7 +696,11 @@ export function saveProject(project) {
     customProjects.push(project);
   }
 
-  localStorage.setItem(STORAGE_PROJECTS_KEY, JSON.stringify(customProjects));
+  try {
+    localStorage.setItem(STORAGE_PROJECTS_KEY, JSON.stringify(customProjects));
+  } catch (err) {
+    console.error('Proje localStorage içine kaydedilemedi:', err);
+  }
   setActiveProjectId(project.id);
   if (typeof window !== 'undefined') {
     window.dispatchEvent(new CustomEvent('pc_projects_updated'));
