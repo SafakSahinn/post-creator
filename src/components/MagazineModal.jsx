@@ -33,6 +33,21 @@ import { jsPDF } from 'jspdf';
 import { toJpeg, getFontEmbedCSS } from 'html-to-image';
 import { InstagramIcon } from './Icons';
 import { generateDeepMagazineEssay, generateShortMagazineTitles } from '../services/gemini';
+import { resolveProjectManifesto } from '../services/projects';
+
+function splitManifestoDropCap(text) {
+  const trimmed = String(text || '').trim();
+  const chars = Array.from(trimmed);
+  const letterIdx = chars.findIndex((ch) => /\p{L}/u.test(ch));
+  if (letterIdx === -1) {
+    return { prefix: '', letter: '', rest: trimmed };
+  }
+  return {
+    prefix: chars.slice(0, letterIdx).join(''),
+    letter: chars[letterIdx].toLocaleUpperCase('tr-TR'),
+    rest: chars.slice(letterIdx + 1).join('')
+  };
+}
 import { saveArchiveToDb } from '../services/archiveDb';
 import { MagazineIssueList, MagazineIssueEditor } from './MagazineIssues';
 import { getIssuesForProject, getNextIssueNumber, saveIssue, deleteIssue } from '../services/magazineIssues';
@@ -1051,6 +1066,7 @@ export function MagazineModal({
   const brandName = (activeProject?.name || currentPost?.projectName || 'LORE MAGAZINE').toLocaleUpperCase('tr-TR');
   const brandCode = (activeProject?.shortCode || currentPost?.projectShortCode || 'LORE').toLocaleUpperCase('tr-TR');
   const brandTagline = (activeProject?.tagline || 'Kültür, Sinema, Moda ve Analog Estetik Dergisi').toLocaleUpperCase('tr-TR');
+  const manifesto = resolveProjectManifesto(activeProject);
   const issueDate = `${currentMonthYear} // SAYI #${issueNo}`;
 
   // Her sayfayı hem ekranda hem de PDF'te 1:1 birebir aynı boyutta ve piksel doğruluğunda render eden tek kaynak motor
@@ -1273,24 +1289,39 @@ export function MagazineModal({
           {/* Main Content */}
           <div className="space-y-4 my-auto">
             <span className="font-mono text-[11px] font-bold tracking-[0.25em] uppercase text-red-600 block">
-              EDİTÖRÜN NOTU // 90'LAR VİZYONU
+              {manifesto.eyebrow.toLocaleUpperCase('tr-TR')}
             </span>
             <h2 className="font-serif text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight">
-              ANALOG RUHUN DİJİTALDEKİ İZLERİ
+              {manifesto.title.toLocaleUpperCase('tr-TR')}
             </h2>
             <div className="space-y-3 font-serif text-xs sm:text-[13px] leading-relaxed text-justify">
-              <p>
-                <span className="float-left text-5xl font-serif font-black leading-none mr-2.5 text-red-600">B</span>
-                u dergi, Instagram'ın hızla tükenen ve kaybolup giden dijital akışını durdurup analog 90'lar yayıncılığının ağırlığına kavuşturmak amacıyla hazırlandı. 35mm film greni, yüksek kontrast, sessiz lüks ve sadeleştirilmiş tipografi ile her gönderi ölümsüz bir arşive dönüşüyor.
-              </p>
-              <p>
-                Burada yalnızca fotoğrafları değil, onların ardındaki kültürel arka planı, sinema referanslarını ve stil sosyolojisini bulacaksınız.
-              </p>
+              {manifesto.paragraphs.map((paragraph, pIdx) => {
+                if (pIdx !== 0) {
+                  return <p key={pIdx}>{paragraph}</p>;
+                }
+                const dropCap = splitManifestoDropCap(paragraph);
+                if (!dropCap.letter) {
+                  return <p key={pIdx}>{paragraph}</p>;
+                }
+                return (
+                  <p key={pIdx}>
+                    {dropCap.prefix ? (
+                      <span className="float-left inline-flex items-baseline leading-none mr-2.5 text-red-600 font-serif font-black">
+                        <span className="text-base sm:text-lg mr-0.5 leading-none">{dropCap.prefix}</span>
+                        <span className="text-5xl leading-none">{dropCap.letter}</span>
+                      </span>
+                    ) : (
+                      <span className="float-left text-5xl font-serif font-black leading-none mr-2.5 text-red-600">{dropCap.letter}</span>
+                    )}
+                    {dropCap.rest}
+                  </p>
+                );
+              })}
             </div>
 
             {/* 90's Pull Quote */}
             <div className="my-3 py-2.5 px-4 border-y-2 border-black/80 text-center font-serif italic text-sm font-bold leading-snug text-red-600">
-              “Instagram akışı geçici, 90'lar analog arşivi kalıcıdır.”
+              “{manifesto.quote}”
             </div>
 
             {/* 90's Colophon Box */}

@@ -13,8 +13,22 @@ import {
   HelpCircle,
   Copy
 } from 'lucide-react';
-import { BUILTIN_PROJECTS } from '../services/projects';
+import { BUILTIN_PROJECTS, DEFAULT_MAGAZINE_MANIFESTO } from '../services/projects';
 import { countIssuesForProject } from '../services/magazineIssues';
+
+const EMPTY_MANIFESTO_FORM = { eyebrow: '', title: '', body: '', quote: '' };
+
+function toManifestoForm(manifesto) {
+  if (typeof manifesto === 'string') {
+    return { ...EMPTY_MANIFESTO_FORM, body: manifesto };
+  }
+  return {
+    eyebrow: manifesto?.eyebrow || '',
+    title: manifesto?.title || '',
+    body: manifesto?.body || '',
+    quote: manifesto?.quote || ''
+  };
+}
 
 export function ProjectModal({
   isOpen,
@@ -42,6 +56,7 @@ export function ProjectModal({
     buttonText: 'İçeriği Üret',
     accentColor: '#e6c280',
     editorialTone: '',
+    manifesto: { ...EMPTY_MANIFESTO_FORM },
     filterTypeLabel: '02 / DÖNEM VEYA ODAK BELİRLE',
     filterCategoryTitle: 'Filtre',
     categories: [
@@ -70,7 +85,8 @@ export function ProjectModal({
         id: 'proj_' + Date.now(),
         name: `${template.name} (Kopya)`,
         shortCode: template.shortCode + '2',
-        watermark: template.watermark || template.shortCode || ''
+        watermark: template.watermark || template.shortCode || '',
+        manifesto: toManifestoForm(template.manifesto)
       });
     } else {
       setFormData({
@@ -83,6 +99,7 @@ export function ProjectModal({
         buttonText: 'İçeriği Üret',
         accentColor: '#e6c280',
         editorialTone: 'Minimalist, entelektüel, derinlikli ve akıcı dergi üslubu. Kesinlikle hiçbir emoji kullanma.',
+        manifesto: { ...EMPTY_MANIFESTO_FORM },
         filterTypeLabel: '02 / ODAK VE DERİNLİK',
         filterCategoryTitle: 'Filtre',
         categories: [
@@ -110,7 +127,8 @@ export function ProjectModal({
     setSourceProject(proj);
     setFormData({
       ...JSON.parse(JSON.stringify(proj)),
-      watermark: proj.watermark || proj.shortCode || ''
+      watermark: proj.watermark || proj.shortCode || '',
+      manifesto: toManifestoForm(proj.manifesto)
     });
     setView('edit');
   };
@@ -139,6 +157,12 @@ export function ProjectModal({
     }
     const cleanShort = formData.shortCode?.trim().toLocaleUpperCase('tr-TR') || name.slice(0, 4).toLocaleUpperCase('tr-TR');
     const cleanWatermark = formData.watermark?.trim().toLocaleUpperCase('tr-TR') || cleanShort;
+    const rawManifesto = formData.manifesto || {};
+    const cleanManifesto = Object.fromEntries(
+      ['eyebrow', 'title', 'body', 'quote']
+        .map((key) => [key, typeof rawManifesto[key] === 'string' ? rawManifesto[key].trim() : ''])
+        .filter(([, val]) => Boolean(val))
+    );
     const finalProj = {
       ...formData,
       id: editingProject?.id || formData.id || 'proj_' + Date.now(),
@@ -147,7 +171,8 @@ export function ProjectModal({
       filterOptions: (formData.filterOptions || []).map((o) => ({ ...o, id: o.id.trim(), label: (o.label || o.id).trim() })),
       shortCode: cleanShort,
       watermark: cleanWatermark,
-      buttonText: formData.buttonText?.trim() || `${name} İçeriğini Üret`
+      buttonText: formData.buttonText?.trim() || `${name} İçeriğini Üret`,
+      manifesto: cleanManifesto
     };
 
     // onSaveProject kaydı ve proje geçişini kendisi yapar (ayrıca onSelectProject
@@ -517,6 +542,77 @@ export function ProjectModal({
                     placeholder="Yapay zekanın nasıl bir ses tonu ve entelektüel derinlikle içerik üreteceğini tanımlayın..."
                     className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280] font-sans"
                   />
+                </div>
+
+                {/* Dergi Manifestosu (İsteğe Bağlı) */}
+                <div className="p-3.5 rounded-xl bg-black/30 border border-white/10 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-[#e6c280] font-semibold">
+                      Dergi Manifestosu (İsteğe Bağlı)
+                    </span>
+                    <span className="text-[10px] font-mono text-neutral-500">
+                      Boş bırakılan alanlarda mevcut 90'lar varsayılanı kullanılır
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="text-[10px] font-mono text-neutral-400 block mb-1">Üst Etiket</label>
+                      <input
+                        type="text"
+                        value={formData.manifesto?.eyebrow || ''}
+                        onChange={(e) => setFormData((prev) => ({
+                          ...prev,
+                          manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, eyebrow: e.target.value }
+                        }))}
+                        placeholder={DEFAULT_MAGAZINE_MANIFESTO.eyebrow}
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-[10px] font-mono text-neutral-400 block mb-1">Manifesto Başlığı</label>
+                      <input
+                        type="text"
+                        value={formData.manifesto?.title || ''}
+                        onChange={(e) => setFormData((prev) => ({
+                          ...prev,
+                          manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, title: e.target.value }
+                        }))}
+                        placeholder={DEFAULT_MAGAZINE_MANIFESTO.title}
+                        className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">
+                      Manifesto Metni (Yeni satır = yeni paragraf)
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={formData.manifesto?.body || ''}
+                      onChange={(e) => setFormData((prev) => ({
+                        ...prev,
+                        manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, body: e.target.value }
+                      }))}
+                      placeholder={DEFAULT_MAGAZINE_MANIFESTO.body}
+                      className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280] font-sans"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-[10px] font-mono text-neutral-400 block mb-1">Alıntı / Aforizma (Pull Quote)</label>
+                    <input
+                      type="text"
+                      value={formData.manifesto?.quote || ''}
+                      onChange={(e) => setFormData((prev) => ({
+                        ...prev,
+                        manifesto: { ...EMPTY_MANIFESTO_FORM, ...prev.manifesto, quote: e.target.value }
+                      }))}
+                      placeholder={DEFAULT_MAGAZINE_MANIFESTO.quote}
+                      className="w-full bg-black/50 border border-white/10 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-600 focus:outline-none focus:border-[#e6c280]"
+                    />
+                  </div>
                 </div>
               </div>
 

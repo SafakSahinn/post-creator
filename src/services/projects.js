@@ -6,6 +6,46 @@
 
 import { CURATED_INSPIRATIONS } from './curatedTopics';
 
+export const DEFAULT_MAGAZINE_MANIFESTO = {
+  eyebrow: "EDİTÖRÜN NOTU // 90'LAR VİZYONU",
+  title: 'ANALOG RUHUN DİJİTALDEKİ İZLERİ',
+  body: [
+    "Bu dergi, Instagram'ın hızla tükenen ve kaybolup giden dijital akışını durdurup analog 90'lar yayıncılığının ağırlığına kavuşturmak amacıyla hazırlandı. 35mm film greni, yüksek kontrast, sessiz lüks ve sadeleştirilmiş tipografi ile her gönderi ölümsüz bir arşive dönüşüyor.",
+    'Burada yalnızca fotoğrafları değil, onların ardındaki kültürel arka planı, sinema referanslarını ve stil sosyolojisini bulacaksınız.'
+  ].join('\n\n'),
+  quote: "Instagram akışı geçici, 90'lar analog arşivi kalıcıdır."
+};
+
+export function resolveProjectManifesto(project) {
+  const raw = project?.manifesto;
+  const custom = typeof raw === 'string'
+    ? { body: raw }
+    : (raw && typeof raw === 'object' ? raw : {});
+
+  const pick = (key) => {
+    const val = typeof custom[key] === 'string' ? custom[key].trim() : '';
+    return val || DEFAULT_MAGAZINE_MANIFESTO[key];
+  };
+
+  const bodyText = pick('body');
+  const paragraphs = bodyText
+    .split(/\r?\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+
+  const rawQuote = pick('quote')
+    .replace(/^[“"«']+|[”"»']+$/g, '')
+    .trim() || DEFAULT_MAGAZINE_MANIFESTO.quote;
+
+  return {
+    eyebrow: pick('eyebrow'),
+    title: pick('title'),
+    body: bodyText,
+    paragraphs: paragraphs.length > 0 ? paragraphs : DEFAULT_MAGAZINE_MANIFESTO.body.split('\n\n'),
+    quote: rawQuote
+  };
+}
+
 export const BUILTIN_PROJECTS = [
   {
     id: 'lore-magazine',
@@ -83,6 +123,15 @@ export const BUILTIN_PROJECTS = [
     buttonText: 'Tech Raporunu Üret',
     accentColor: '#38bdf8',
     editorialTone: 'Silikon Vadisi içeriden bir kıdemli mühendis ve teknoloji analisti bakış açısıyla; sansasyonel olmayan, teknik gerçekliğe dayalı, fütüristik, zihni açan ve analitik bir dil. Karmaşık sistemleri berraklaştırır.',
+    manifesto: {
+      eyebrow: 'EDİTÖRÜN NOTU // SİSTEM VİZYONU',
+      title: 'GÜRÜLTÜNÜN ARDINDAKİ MÜHENDİSLİK',
+      body: [
+        'Bu sayı, teknoloji dünyasının her gün değişen manşet gürültüsünü süzüp kalıcı mimari kararları, çip ekonomisini ve yapay zeka kırılmalarını derinlemesine kayıt altına almak için hazırlandı. Hype yerine sistem düşüncesi ve teknik gerçeklik öne çıkar.',
+        'Burada yalnızca yeni çıkan araçları değil, geleceğin yazılım ve donanım paradigmasını kuran temel ilkeleri okuyacaksınız.'
+      ].join('\n\n'),
+      quote: 'Hype gelip geçer, sağlam sistem mimarisi kalır.'
+    },
     categories: [
       {
         id: 'Kod & Mimari',
@@ -238,6 +287,15 @@ export const BUILTIN_PROJECTS = [
     buttonText: 'Sinema Postunu Üret',
     accentColor: '#f43f5e',
     editorialTone: 'Cahiers du Cinéma ve Sight & Sound ciddiyetinde; filmlerin ardındaki renk paletlerini, sinematografi tercihlerini, montaj hilelerini ve psikolojik alt metinleri büyüleyici biçimde çözümleyen entelektüel sinemasever dili.',
+    manifesto: {
+      eyebrow: 'EDİTÖRÜN NOTU // SİNEMATOGRAFİ',
+      title: 'BİR KARENİN TAŞIDIĞI HAFIZA',
+      body: [
+        'Bu dergi, filmleri saniyeler içinde tüketilen kliplerden kurtarıp yönetmen bakışının, ışık kullanımının ve mizansenin hakkını veren bir okuma alanına dönüştürmek için hazırlandı. Her sahne, kendi renk paleti ve psikolojik alt metniyle yeniden açılır.',
+        'Burada yalnızca sevilen filmleri değil, sinemanın görsel dilini kuran kadraj tercihlerini ve auteur izlerini bulacaksınız.'
+      ].join('\n\n'),
+      quote: 'İyi bir sahne bittiğinde perdede değil, hafızada devam eder.'
+    },
     categories: [
       {
         id: 'Yönetmen Bakışı',
@@ -393,6 +451,15 @@ export const BUILTIN_PROJECTS = [
     buttonText: 'Minimalist İçeriği Üret',
     accentColor: '#a8a29e',
     editorialTone: 'Kinfolk, Monocle ve Cereal dergisi zarafetinde; gösterişten ve gürültüden uzak, nefes aldıran, yalın, sakin ve derin bir dinginlik hissi veren duru Türkçe. Tüketim baskısını zarafetle eleştirir.',
+    manifesto: {
+      eyebrow: 'EDİTÖRÜN NOTU // YAVAŞ YAŞAM',
+      title: 'FAZLALIKTAN ARINAN ZAMANSIZLIK',
+      body: [
+        'Bu sayı, sürekli daha fazlasını dayatan hızlı tüketim akışına karşı nefes alan mekanları, zamansız işçiliği ve bilinçli sadeleşmeyi belgelemek amacıyla derlendi. Gösterişin yerini doku, oran ve dinginlik alır.',
+        'Burada yalnızca estetik nesneleri değil, azla yetinmenin zihinsel hafifliğini ve sessiz kalitenin felsefesini keşfedeceksiniz.'
+      ].join('\n\n'),
+      quote: 'Gerçek lüks, eksilttiğinde geriye kalan huzurdur.'
+    },
     categories: [
       {
         id: 'Mekan & Mimari',
@@ -567,7 +634,11 @@ export function getAllProjects() {
     userCustomProjects.forEach((custom) => {
       const idx = combined.findIndex((p) => p.id === custom.id);
       if (idx >= 0) {
-        combined[idx] = custom; // Güncellenmiş
+        const builtin = combined[idx];
+        combined[idx] = {
+          ...custom,
+          ...(custom.manifesto === undefined && builtin.manifesto ? { manifesto: builtin.manifesto } : {})
+        }; // Güncellenmiş
       } else {
         combined.push(custom);
       }
