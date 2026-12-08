@@ -414,7 +414,7 @@ export function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#090a0d] text-neutral-200 flex flex-col font-sans selection:bg-[#e6c280] selection:text-black">
+    <div className="min-h-screen bg-[#f4f7fb] text-slate-800 flex flex-col font-sans selection:bg-blue-600 selection:text-white">
       
       {/* Top Header */}
       <Header
@@ -438,16 +438,16 @@ export function App() {
         
         {/* Banner if API Key is Missing */}
         {!apiKey && (
-          <div className="p-4 rounded-xl bg-gradient-to-r from-amber-950/40 via-amber-900/20 to-transparent border border-amber-500/30 flex items-center justify-between text-xs animate-fadeIn">
-            <div className="flex items-center space-x-3 text-amber-200">
-              <Key className="w-4 h-4 text-amber-400 shrink-0" />
+          <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs animate-fadeIn shadow-xs">
+            <div className="flex items-center space-x-3 text-amber-900">
+              <Key className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
                 İçerik motorunun çalışması için ücretsiz Gemini API anahtarınızı tanımlayın. (1 dakikada alınabilir)
               </span>
             </div>
             <button
               onClick={() => setIsSettingsOpen(true)}
-              className="px-3.5 py-1.5 rounded bg-amber-400 hover:bg-amber-300 text-black font-semibold font-mono text-[11px] tracking-wider uppercase transition-colors shrink-0 ml-4"
+              className="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white font-semibold font-mono text-[11px] tracking-wider uppercase transition-colors shrink-0 ml-4 cursor-pointer"
             >
               Anahtar Tanımla
             </button>
@@ -456,14 +456,14 @@ export function App() {
 
         {/* Error message banner */}
         {errorMessage && (
-          <div className="p-4 rounded-xl bg-red-950/40 border border-red-500/30 text-red-200 text-xs flex items-center justify-between animate-fadeIn">
+          <div className="p-4 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-center justify-between animate-fadeIn shadow-xs">
             <div className="flex items-center space-x-2">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
               <span>{errorMessage}</span>
             </div>
             <button
               onClick={() => setErrorMessage(null)}
-              className="text-red-400 hover:text-white font-mono text-xs ml-4"
+              className="text-red-600 hover:text-red-900 font-mono font-semibold text-xs ml-4 cursor-pointer"
             >
               Kapat
             </button>
@@ -475,9 +475,9 @@ export function App() {
           
           {/* LEFT COLUMN: Input & Control Room (5 Cols) */}
           <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center space-x-2 pb-1 border-b border-white/5">
-              <span className="w-2 h-2 rounded-full bg-[#e6c280]" />
-              <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-neutral-300">
+            <div className="flex items-center space-x-2 pb-1 border-b border-slate-200">
+              <span className="w-2 h-2 rounded-full bg-blue-600" />
+              <h2 className="text-xs font-mono uppercase tracking-[0.25em] text-slate-600 font-semibold">
                 Parametre & Küratör Odası
               </h2>
             </div>
@@ -499,13 +499,13 @@ export function App() {
             />
 
             {/* Quick Tips */}
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/5 text-[11px] text-neutral-400 font-mono space-y-2">
-              <div className="text-neutral-300 font-semibold flex items-center space-x-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-[#e6c280]" />
+            <div className="p-4 rounded-xl bg-blue-50/70 border border-blue-100 text-[11px] text-slate-600 font-mono space-y-2">
+              <div className="text-blue-800 font-semibold flex items-center space-x-1.5">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600" />
                 <span>Küratör Püf Noktası:</span>
               </div>
               <p>
-                Birden fazla görsel yükleyip <strong>istediğiniz slaytın arkasına istediğiniz görseli</strong> atayabilirsiniz. Yapılan değişiklikleri geri almak için <kbd className="text-[#e6c280] font-bold">Ctrl + Z</kbd> tuşlarını kullanabilirsiniz.
+                Birden fazla görsel yükleyip <strong className="text-slate-900">istediğiniz slaytın arkasına istediğiniz görseli</strong> atayabilirsiniz. Yapılan değişiklikleri geri almak için <kbd className="text-blue-700 bg-white px-1.5 py-0.5 rounded border border-blue-200 font-bold">Ctrl + Z</kbd> tuşlarını kullanabilirsiniz.
               </p>
             </div>
           </div>
@@ -514,17 +514,17 @@ export function App() {
           <div className="lg:col-span-7 space-y-4">
             
             {/* View Switcher Tabs (2 Clean Tabs) */}
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <div className="flex items-center justify-between pb-2 border-b border-slate-200">
               <div className="flex items-center space-x-2">
                 
                 {/* 1. Metin & Caption */}
                 <button
                   type="button"
                   onClick={() => setActiveTab('editorial')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono flex items-center space-x-2 transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono flex items-center space-x-2 transition-all cursor-pointer ${
                     activeTab === 'editorial'
-                      ? 'bg-[#e6c280] text-black font-bold shadow-[0_0_15px_rgba(230,194,128,0.2)]'
-                      : 'text-neutral-400 hover:text-white bg-white/5'
+                      ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/20'
+                      : 'text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-blue-300'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -535,16 +535,18 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => setActiveTab('studio')}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono flex items-center space-x-2 transition-all ${
+                  className={`px-3.5 py-1.5 rounded-lg text-xs font-mono flex items-center space-x-2 transition-all cursor-pointer ${
                     activeTab === 'studio'
-                      ? 'bg-[#e6c280] text-black font-bold shadow-[0_0_15px_rgba(230,194,128,0.2)]'
-                      : 'text-neutral-400 hover:text-white bg-white/5'
+                      ? 'bg-blue-600 text-white font-bold shadow-sm shadow-blue-600/20'
+                      : 'text-slate-600 hover:text-slate-900 bg-white border border-slate-200 hover:border-blue-300'
                   }`}
                 >
                   <Layers className="w-3.5 h-3.5" />
                   <span>Carousel & Görsel Stüdyosu</span>
                   {gallery.length > 0 && (
-                    <span className="bg-[#e6c280] text-black font-bold text-[9px] px-1.5 py-0.2 rounded-full">
+                    <span className={`font-bold text-[9px] px-1.5 py-0.2 rounded-full ${
+                      activeTab === 'studio' ? 'bg-white text-blue-700' : 'bg-blue-600 text-white'
+                    }`}>
                       {gallery.length}
                     </span>
                   )}
@@ -552,7 +554,7 @@ export function App() {
 
               </div>
 
-              <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-widest hidden sm:inline">
+              <span className="text-[10px] font-mono text-slate-400 uppercase tracking-widest hidden sm:inline">
                 Dergi Mizanpajı
               </span>
             </div>
@@ -589,9 +591,9 @@ export function App() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/5 py-6 mt-12 bg-black/40">
+      <footer className="border-t border-slate-200 py-6 mt-12 bg-white">
         <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-[11px] font-mono text-neutral-500 tracking-wider">
+          <p className="text-[11px] font-mono text-slate-400 tracking-wider">
             POST CREATOR · EDİTORYAL İÇERİK MOTORU & BİRLEŞİK INSTAGRAM STÜDYOSU
           </p>
         </div>

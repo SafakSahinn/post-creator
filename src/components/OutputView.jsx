@@ -15,14 +15,14 @@ export function OutputView({
 
   if (!post) {
     return (
-      <div className="bg-[#121318] border border-white/5 rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[480px]">
-        <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-neutral-500 mb-4">
-          <ImageIcon className="w-7 h-7 text-[#e6c280]/60" />
+      <div className="bg-white border border-slate-200 rounded-2xl p-12 text-center flex flex-col items-center justify-center min-h-[480px] shadow-sm">
+        <div className="w-16 h-16 rounded-full bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600 mb-4">
+          <ImageIcon className="w-7 h-7" />
         </div>
-        <h3 className="font-serif text-xl font-bold text-white mb-2 tracking-wide">
+        <h3 className="font-serif text-xl font-bold text-slate-900 mb-2 tracking-wide">
           İçerik Üretim Motoru Beklemede
         </h3>
-        <p className="text-neutral-400 text-xs max-w-md font-sans leading-relaxed">
+        <p className="text-slate-500 text-xs max-w-md font-sans leading-relaxed">
           Sol panelden kategori ve dönemi belirleyin, isterseniz spesifik bir detay girin veya küratörün rastgele kült bir konu seçmesine izin verin.
         </p>
       </div>
@@ -64,20 +64,20 @@ export function OutputView({
   const pixabayVideosUrl = `https://pixabay.com/videos/search/${encodeURIComponent(videoQuery)}/`;
 
   return (
-    <div className="bg-[#121318] border border-white/10 rounded-2xl p-6 sm:p-8 shadow-2xl space-y-8 animate-fadeIn">
+    <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-8 animate-fadeIn">
       
       {/* Top action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-6 border-b border-slate-200">
         <div className="flex items-center space-x-2">
-          <span className="text-xs font-mono px-2.5 py-1 rounded bg-[#e6c280]/10 border border-[#e6c280]/30 text-[#e6c280] uppercase tracking-wider">
+          <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-700 uppercase tracking-wider font-semibold">
             {post.category}
           </span>
-          <span className="text-xs font-mono px-2.5 py-1 rounded bg-white/5 border border-white/10 text-neutral-300">
+          <span className="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-700">
             {post.decade}
           </span>
           {(post.activeModelUsed || model) && (
-            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-950/40 border border-emerald-500/30 text-emerald-300 flex items-center space-x-1.5" title="Bu içeriği üreten yapay zeka modeli">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center space-x-1.5" title="Bu içeriği üreten yapay zeka modeli">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Model: {post.activeModelUsed || model}</span>
             </span>
           )}
@@ -90,12 +90,12 @@ export function OutputView({
             onClick={() => onSaveToArchive(post)}
             className={`px-3.5 py-2 rounded-lg text-xs font-mono flex items-center space-x-1.5 transition-all cursor-pointer ${
               isSaved
-                ? 'bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 hover:bg-emerald-900/40'
-                : 'bg-white/5 border border-white/10 text-neutral-300 hover:text-white hover:border-white/20'
+                ? 'bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100'
+                : 'bg-slate-50 border border-slate-200 text-slate-700 hover:text-blue-700 hover:border-blue-300'
             }`}
             title={isSaved ? "Arşiv kaydını son haliyle güncelle" : "Arşive kaydet"}
           >
-            {isSaved ? <BookmarkCheck className="w-3.5 h-3.5 text-emerald-400" /> : <Bookmark className="w-3.5 h-3.5" />}
+            {isSaved ? <BookmarkCheck className="w-3.5 h-3.5 text-emerald-600" /> : <Bookmark className="w-3.5 h-3.5" />}
             <span>{isSaved ? 'Arşivi Güncelle' : 'Arşive Kaydet'}</span>
           </button>
 
@@ -103,7 +103,7 @@ export function OutputView({
           <button
             type="button"
             onClick={handleCopyCaption}
-            className="px-4 py-2 rounded-lg bg-[#e6c280] hover:bg-[#d4b06e] text-black font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-2 shadow-[0_0_15px_rgba(230,194,128,0.2)]"
+            className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-2 shadow-sm shadow-blue-600/20 cursor-pointer"
           >
             {copied ? (
               <>
@@ -122,30 +122,30 @@ export function OutputView({
 
       {/* 1. MANŞET BAŞLIK */}
       <div>
-        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#e6c280] mb-2">
+        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-600 font-semibold mb-2">
           MANŞET BAŞLIK
         </div>
-        <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-white tracking-tight leading-tight">
+        <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-black text-slate-900 tracking-tight leading-tight">
           {post.title}
         </h1>
       </div>
 
       {/* 2. GİRİŞ & KANCA */}
-      <div className="relative pl-5 border-l-2 border-[#e6c280] py-1 bg-white/[0.02] rounded-r-xl pr-4">
-        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400 mb-1">
+      <div className="relative pl-5 border-l-3 border-blue-600 py-2 bg-blue-50/60 rounded-r-xl pr-4">
+        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-700 mb-1">
           GİRİŞ & KANCA
         </div>
-        <p className="font-serif italic text-lg sm:text-xl text-[#f3f3f5] leading-snug">
+        <p className="font-serif italic text-lg sm:text-xl text-slate-800 leading-snug">
           "{post.hook}"
         </p>
       </div>
 
       {/* 3. HİKAYE & ANALİZ - 3 PARAGRAF */}
       <div className="space-y-4">
-        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400">
+        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 font-semibold">
           HİKAYE & ANALİZ
         </div>
-        <div className="space-y-4 text-sm sm:text-base text-neutral-300 font-sans leading-relaxed">
+        <div className="space-y-4 text-sm sm:text-base text-slate-700 font-sans leading-relaxed">
           {Array.isArray(post.lore) ? (
             post.lore.map((paragraph, idx) => (
               <p key={idx} className="tracking-wide">
@@ -159,18 +159,18 @@ export function OutputView({
       </div>
 
       {/* 4. GÖRSEL & VİDEO ARAMA TAVSİYESİ + STÜDYO KÖPRÜSÜ */}
-      <div className="p-6 rounded-2xl bg-black/60 border border-white/10 space-y-4">
+      <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
         <div className="flex items-center justify-between">
-          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-[#e6c280] flex items-center space-x-1.5">
+          <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-blue-700 font-semibold flex items-center space-x-1.5">
             <ImageIcon className="w-3.5 h-3.5" />
             <span>GÖRSEL & VİDEO ARAMA TAVSİYESİ (İNGİLİZCE)</span>
           </div>
           <button
             type="button"
             onClick={() => handleCopyQuery(primaryQuery, 'primary')}
-            className="text-[11px] font-mono text-neutral-400 hover:text-white flex items-center space-x-1"
+            className="text-[11px] font-mono text-slate-500 hover:text-blue-700 flex items-center space-x-1 cursor-pointer"
           >
-            {copiedQuery === 'primary' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+            {copiedQuery === 'primary' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
             <span>{copiedQuery === 'primary' ? 'Kopyalandı' : 'Kopyala'}</span>
           </button>
         </div>
@@ -181,29 +181,29 @@ export function OutputView({
               {pinterestQueries.map((q, idx) => (
                 <div
                   key={idx}
-                  className="bg-white/5 p-2.5 rounded-lg border border-white/10 flex flex-col justify-between gap-2"
+                  className="bg-white p-2.5 rounded-lg border border-slate-200 flex flex-col justify-between gap-2 shadow-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[9px] font-mono uppercase tracking-wider text-[#e6c280]">
+                    <span className="text-[9px] font-mono uppercase tracking-wider text-blue-700 font-semibold">
                       {queryLabels[idx] || `Sorgu ${idx + 1}`}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleCopyQuery(q, `q-${idx}`)}
-                      className="text-[10px] font-mono text-neutral-400 hover:text-white flex items-center space-x-1 cursor-pointer"
+                      className="text-[10px] font-mono text-slate-400 hover:text-blue-700 flex items-center space-x-1 cursor-pointer"
                       title="Bu sorguyu kopyala"
                     >
-                      {copiedQuery === `q-${idx}` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                      {copiedQuery === `q-${idx}` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                     </button>
                   </div>
-                  <div className="font-mono text-xs text-neutral-100 leading-snug selection:bg-[#e6c280] selection:text-black">
+                  <div className="font-mono text-xs text-slate-800 leading-snug selection:bg-blue-600 selection:text-white">
                     {q}
                   </div>
                   <a
                     href={`https://www.pinterest.com/search/pins/?q=${encodeURIComponent(q)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center space-x-1 px-2 py-1 rounded text-[11px] font-mono bg-[#e60023]/15 text-[#ff4f64] border border-[#e60023]/30 hover:bg-[#e60023]/25 transition-colors"
+                    className="inline-flex items-center justify-center space-x-1 px-2 py-1 rounded text-[11px] font-mono bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors"
                     title={`Pinterest'te ara: ${q}`}
                   >
                     <span>Pinterest'te Ara</span>
@@ -213,23 +213,23 @@ export function OutputView({
               ))}
             </div>
           ) : (
-            <div className="font-mono text-sm text-neutral-200 bg-white/5 p-3 rounded-lg border border-white/5 selection:bg-[#e6c280] selection:text-black">
+            <div className="font-mono text-sm text-slate-800 bg-white p-3 rounded-lg border border-slate-200 selection:bg-blue-600 selection:text-white">
               {primaryQuery}
             </div>
           )}
 
           {post.videoQuery && post.videoQuery !== primaryQuery && (
-            <div className="flex items-center justify-between text-[11px] font-mono text-neutral-400 bg-white/[0.03] px-3 py-1.5 rounded-lg border border-white/5">
+            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 bg-white px-3 py-1.5 rounded-lg border border-slate-200">
               <span>
-                <span className="text-sky-400 uppercase mr-1.5">B-Roll Video:</span>
-                <span className="text-neutral-200">{videoQuery}</span>
+                <span className="text-blue-600 font-semibold uppercase mr-1.5">B-Roll Video:</span>
+                <span className="text-slate-800">{videoQuery}</span>
               </span>
               <button
                 type="button"
                 onClick={() => handleCopyQuery(videoQuery, 'video')}
-                className="text-[10px] text-neutral-400 hover:text-white flex items-center space-x-1 cursor-pointer"
+                className="text-[10px] text-slate-400 hover:text-blue-700 flex items-center space-x-1 cursor-pointer"
               >
-                {copiedQuery === 'video' ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
+                {copiedQuery === 'video' ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
               </button>
             </div>
           )}
@@ -238,8 +238,8 @@ export function OutputView({
         <div className="space-y-3 pt-1">
           {/* Görsel ve Video Platform Butonları */}
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 mr-1 flex items-center space-x-1">
-              <ImageIcon className="w-3 h-3 text-[#e6c280]" />
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mr-1 flex items-center space-x-1">
+              <ImageIcon className="w-3 h-3 text-blue-600" />
               <span>Görsel:</span>
             </span>
 
@@ -247,7 +247,7 @@ export function OutputView({
               href={pinterestUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-[#e60023]/15 text-[#ff4f64] border border-[#e60023]/30 hover:bg-[#e60023]/25 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition-colors"
               title="Pinterest'te fotoğraf ara"
             >
               <span>Pinterest</span>
@@ -258,17 +258,17 @@ export function OutputView({
               href={googleImagesUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-blue-500/15 text-blue-300 border border-blue-500/30 hover:bg-blue-500/25 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition-colors"
               title="Google Görsellerde fotoğraf ara"
             >
               <span>Google Görseller</span>
               <ExternalLink className="w-3 h-3" />
             </a>
 
-            <div className="h-4 w-px bg-white/10 mx-1 hidden sm:block" />
+            <div className="h-4 w-px bg-slate-200 mx-1 hidden sm:block" />
 
-            <span className="text-[10px] font-mono uppercase tracking-wider text-neutral-400 mr-1 flex items-center space-x-1">
-              <Video className="w-3 h-3 text-sky-400" />
+            <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 mr-1 flex items-center space-x-1">
+              <Video className="w-3 h-3 text-sky-600" />
               <span>Video:</span>
             </span>
 
@@ -276,7 +276,7 @@ export function OutputView({
               href={pexelsVideosUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 transition-colors"
               title={`Pexels'te ücretsiz HD B-roll ara: ${videoQuery}`}
             >
               <Film className="w-3 h-3" />
@@ -288,7 +288,7 @@ export function OutputView({
               href={googleVideosUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-purple-500/15 text-purple-300 border border-purple-500/30 hover:bg-purple-500/25 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition-colors"
               title={`Google Videolarda ara: ${primaryQuery}`}
             >
               <span>Google Video</span>
@@ -299,7 +299,7 @@ export function OutputView({
               href={pixabayVideosUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-500/15 text-amber-300 border border-amber-500/30 hover:bg-amber-500/25 transition-colors"
+              className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-mono bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition-colors"
               title={`Pixabay'de ücretsiz stok video ara: ${videoQuery}`}
             >
               <span>Pixabay Video</span>
@@ -312,7 +312,7 @@ export function OutputView({
             <button
               type="button"
               onClick={onOpenEditor}
-              className="px-4 py-2 rounded-lg bg-[#e6c280] hover:bg-[#d4b06e] text-black font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-2 shadow-[0_0_15px_rgba(230,194,128,0.2)] cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs font-mono uppercase tracking-wider transition-all flex items-center space-x-2 shadow-sm shadow-blue-600/20 cursor-pointer"
             >
               <Sliders className="w-3.5 h-3.5" />
               <span>{hasImages ? 'Carousel Slaytlarını Düzenle' : 'Görselleri Yükle & Carousel Düzenle'}</span>
@@ -323,7 +323,7 @@ export function OutputView({
 
       {/* 5. ETİKETLER */}
       <div>
-        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-neutral-400 mb-2">
+        <div className="text-[10px] font-mono uppercase tracking-[0.25em] text-slate-500 font-semibold mb-2">
           #Etiketler
         </div>
         <div className="flex flex-wrap gap-2">
@@ -334,7 +334,7 @@ export function OutputView({
               .map((tag, idx) => (
                 <span
                   key={idx}
-                  className="px-3 py-1 rounded-full text-xs font-mono text-neutral-300 bg-white/5 border border-white/10 hover:border-[#e6c280]/40 transition-colors"
+                  className="px-3 py-1 rounded-full text-xs font-mono text-blue-700 bg-blue-50 border border-blue-200 hover:border-blue-400 transition-colors"
                 >
                   {tag.startsWith('#') ? tag : `#${tag}`}
                 </span>
