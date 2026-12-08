@@ -1,0 +1,131 @@
+# NOTLAR — post-creator devir dosyası
+
+Bu dosya, projeyi devralan agent'ın (başka bir hesap/oturum) hiçbir şey sormadan
+devam edebilmesi için yazıldı. Çalışırken güncel tut.
+Son güncelleme: 2026-12-08 (Claude Code, SAFAK2 Antigravity hesabına devir öncesi).
+
+## 1. Proje nedir
+- **post-creator** (kullanıcı "AI creator" da diyor; uygulama içi marka adı "LORE").
+- Gemini ile editoryal Instagram içeriği (2–10 slaytlık 4:5, 1080x1350 carousel)
+  üreten, WYSIWYG stüdyoda düzenleten, Meta Graph API ile paylaşan/planlayan,
+  ayrıca gönderileri 90'lar estetiğinde **dergi** (ekranda okuma + PDF) olarak
+  derleyen kişisel bir web uygulaması. Kullanıcı: depo sahibi (tek kullanıcı).
+- Çoklu proje: her proje (ör. "Lore Magazine") kendi kategorileri, filtreleri,
+  sloganı (tagline) ve AI personasıyla ayrı çalışma alanı.
+- Ayrıntılı özellik listesi: `README.md`.
+
+## 2. Teknoloji ve önemli dosyalar
+React 19 + Vite 8 + Tailwind 4 (`@tailwindcss/vite`), lucide-react, html-to-image,
+jsPDF. Lint: oxlint. Test altyapısı **yok**.
+
+Klasörde tek git reposu var, bize ait: `https://github.com/SafakSahinn/post-creator`.
+
+| Dosya | Görev |
+|---|---|
+| `src/App.jsx` | Ana durum: arşiv, aktif proje, API anahtarı/model, açılışta `ensureWorkingModel` |
+| `src/services/gemini.js` | Gemini çağrıları: `generateEditorialPost`, `generateShortMagazineTitles`, `generateDeepMagazineEssay`; model seçimi: `probeWorkingModels`, `ensureWorkingModel`, `resolveModelChain`, `extractResponseText` |
+| `src/services/archiveDb.js` | Arşiv: IndexedDB (localStorage `lore_archives` yedek/eski) |
+| `src/services/projects.js`, `curatedTopics.js` | Projeler (`pc_user_projects`) ve yerleşik şablonlar/konular |
+| `src/services/magazineIssues.js` | Dergi sayıları, localStorage `pc_magazine_issues` `{id, projectId, number, title, postIds}` |
+| `src/services/googleDrive.js` | Google Drive yedekleme (OAuth, `drive.file`, "Post Creator" klasörü) |
+| `src/services/instagramMeta.js` | Meta Graph API paylaşım/planlama, token ve IG hesap id'si |
+| `src/services/videoExport.js` | Slaytlardan MP4/WebM video |
+| `src/services/apiQuota.js` | Yerel Gemini istek sayacı |
+| `src/components/MagazineModal.jsx` | Dergi: kapak, içindekiler, makaleler, arka kapak, PDF, `FitTitleProbe`, `PdfDpiPicker`, `MagazinePhotoFrame` |
+| `src/components/MagazineIssues.jsx` | Sayı listesi + sayı editörü (arama, sürükle-sırala) |
+| `src/components/CarouselStudio.jsx`, `CarouselPreview.jsx`, `ImageEditor.jsx` | Slayt stüdyosu |
+| `src/components/SettingsModal.jsx` | API anahtarı + yalnız çalışan Gemini modellerinin listesi |
+| `src/components/ProjectModal.jsx` | Proje oluştur/düzenle/sil |
+| `vite.config.js` | `base: './'` + yalnız dev sunucuda `/api/upload-slide` (görseli catbox.moe, yedek uguu.se'ye yükler; Instagram'ın istediği genel URL için) |
+| `.github/workflows/deploy.yml` | main'e push → GitHub Pages yayını |
+| `baslat.bat` | `npm run dev -- --open` |
+| `.env.local` | **Gizli** (Gemini anahtarı / Google Client ID). Gitignore'da. İçeriğini gösterme, commitleme. Şablon: `.env.example` |
+
+localStorage anahtarları (hepsi tarayıcıda): `lore_gemini_api_key`, `lore_gemini_model`,
+`lore_gemini_model_probe` (24 saatlik model tarama önbelleği), `lore_archives`,
+`lore_meta_access_token`, `lore_meta_ig_account_id`, `lore_meta_profile`,
+`lore_imgur_client_id`, `pc_user_projects`, `pc_magazine_issues`, `magazine.pdfDpi`.
+
+## 3. Kurulum / çalıştırma / build
+```powershell
+cd "C:\Projeler\Instagram Uygulaması"
+npm install        # node_modules zaten var; yetki/sürüm sorunu olursa yeniden kur
+npm run dev        # http://localhost:5173  (ya da baslat.bat)
+npm run build      # dist/ üretir
+npm run lint       # oxlint
+npm run preview
+```
+- Giriş ekranında "Giriş Yapmadan Devam Et (Yerel Mod)" ile Google girişi olmadan çalışır.
+- Gemini anahtarı uygulama içinden (API düğmesi) girilir ya da `.env.local`'daki `VITE_GEMINI_API_KEY`.
+
+## 4. Yayın
+- Repo public, dal `main`. Her push'ta Actions → **https://safaksahinn.github.io/post-creator/**
+  (son çalıştırmalar başarılı, 2026-10-31). Build'de `VITE_GOOGLE_CLIENT_ID` repo
+  değişkeni/secret'ından gelir.
+- npm yayını yok.
+
+## 5. Yapılanlar ve kararlar (özet, en yeni en altta)
+Proje 2026-10-29'da başladı (önce kullanıcının Antigravity'si, sonra Claude Code). 75 commit.
+- **Dergi modülü:** fotoğraf plakası kırpmasız, kadraj ayarı `{v:2,x,y,zoom}` (eski px
+  ayarları `normalizePhotoSetting` ile çevrilir); ekran ve PDF aynı 580x820 (A4) kabuk.
+- **PDF baskı:** süs etiketleri/rozetler/tıklanabilir görünümlü ögeler PDF'te yok
+  (kullanıcı tercihi: baskıda link görünümü ve süs etiketi istemiyor). Ön kapakta
+  hiç başlık etiketi yok (eklendi, kullanıcı isteğiyle geri alındı).
+- **Arka kapak:** koyu tam sayfa gri foto, "Bu Sayıda" listesi (maks 8), masthead.
+- **PDF hız:** Google Fonts CSS bir kez alınıp kullanılan karakterlere süzülüyor
+  (`buildPdfFontEmbedCSS`), 23 sayfa 18 sn → 4.5 sn.
+- **DPI seçici:** 96/150/200/300/400/600, varsayılan 300 (`PDF_PIXEL_RATIO = dpi*8.27/580`).
+  html-to-image tuval sınırı 16384 px → 600 DPI'da çok uzun sayfalar otomatik küçülür.
+- **Dergi projeye özel** ve **dergi sayıları**: dergi artık projeye ait kayıtlı
+  sayılardan oluşur; bir gönderi birden çok sayıda olabilir; sıra sürükleyerek;
+  "tüm gönderiler" görünümü kaldırıldı. Slogan = `activeProject.tagline`.
+  Büyük harf için `toLocaleUpperCase('tr-TR')`.
+- **Taşan başlıklar:** `FitTitleProbe` İçindekiler + arka kapak satırlarını PDF
+  katmanında ölçer; sığmazsa adaylardan (title, shortTitle, fitTitles) sığanı,
+  o da yoksa Gemini'den karakter bütçeli kısa başlık (`post.fitTitles[bütçe]`).
+- **Gemini modelleri:** sabit modeller (2.5-flash vb.) bu hesapta 404 veriyordu →
+  canlı model taraması; ayarlarda yalnız çalışan modeller seçilebilir; seçili model
+  ölüyse açılışta en iyi çalışana geçilir. 2026-10-31'de çalışanlar: gemini-3.6-flash,
+  3.5-flash (yavaş), 3.5-flash-lite, flash-lite-latest, 3-flash-preview.
+  Anahtar ücretsiz planda; faturalandırma yok.
+- **Proje oluştur/düzenle/sil hataları** düzeltildi; silme onayında gönderi ve sayı adedi gösteriliyor.
+- **Görsel üretimi kaldırıldı** (kullanıcı isteği). `visualNote` arama linkleri (Pinterest/Google/Pexels/Pixabay) duruyor.
+
+## 6. Yarım kalan iş
+- Commitlenmemiş değişiklik yok (2026-12-08). Son commit `7ec48f5`.
+- Kullanıcıya önerilmiş, karar verilmemiş: dergi **manifesto** metni hâlâ 90'lar
+  temalı sabit metin, projeye göre değişmiyor.
+- Açık soru: silinen projenin gönderileri arşivde kalıyor ama hiçbir dergide çıkmıyor.
+
+## 7. Sıradaki adımlar
+1. SAFAK2'de `npm install` / `npm run build` / `npm run dev` doğrula.
+2. Kullanıcının yeni düzenleme isteklerini al (2026-12-08 itibarıyla henüz belirtilmedi).
+
+## 8. Bilinen hatalar / tuzaklar / doğrulanmamışlar
+- **Tarayıcı verisi hesaba ve Windows kullanıcısına özel:** arşiv (IndexedDB),
+  projeler, dergi sayıları, API anahtarı, Meta token hepsi tarayıcıda. SAFAK2
+  kullanıcısının tarayıcısında localhost:5173 **boş** açılır; kullanıcının gerçek
+  arşivi safak kullanıcısının Chrome'unda ve yayındaki sitede (origin ayrı) duruyor.
+  Dergi sayıları yalnız localStorage'da, Drive'a senkron edilmiyor.
+- Gerçek arşivde localStorage kota uyarısı var (IndexedDB'ye düşüyor).
+- Dergi değişikliklerinin çoğu sahte verili test sayfasında doğrulandı; kullanıcının
+  gerçek arşiviyle tam denenmedi (doğrulanmadı). Kısa başlıklar gerçek Gemini ile
+  yayındaki sitede doğrulandı.
+- Sahte Gemini yanıtıyla test, modelin erişilebilir olduğunu doğrulamaz; mümkünse
+  gerçek anahtarla model listesi + tek deneme isteği yap.
+- `imagen-3.0-generate-002` çağrısı muhtemelen ölü (doğrulanmadı; görsel üretimi zaten kaldırıldı).
+- Test ederken gerçek arşive yazmamak için ayrı portta (ayrı origin = ayrı IndexedDB) çalıştır.
+- Otomasyon tarayıcısı arka plandayken `requestAnimationFrame` 1000 ms'ye kısılır → PDF süresi ölçümleri çarpık.
+- `/api/upload-slide` yalnız `npm run dev`'de var; GitHub Pages sürümünde Instagram'a doğrudan paylaşım için görsel köprüsü yok (doğrulanmadı).
+- Eski `C:\Users\safak\Desktop\...` yolu kodda yok (node_modules/dist hariç tarandı, 2026-12-08).
+- Mobilde (<580 px) İçindekiler satırlarında hafif "…" kalabilir (bilinçli: referans PDF).
+
+## 9. Çalışma tercihleri ve kurallar
+- Kullanıcıyla **Türkçe** konuş. Kod tanımlayıcıları İngilizce, arayüz metni Türkçe.
+- Commit mesajları İngilizce, conventional commits (`feat(magazine): ...`, `fix(gemini): ...`).
+  Özellik başına küçük commitler; her commit push'lanır (Pages'e otomatik yayın).
+- **Commit'e asla `Co-Authored-By` satırı ekleme.**
+- Git kimliği: global SafakSahinn / noreply (repoda local user.email yok).
+- Büyük değişiklikten önce kullanıcıya planı anlat, onay al. Seçenekli kararları kullanıcıya bırak.
+- Aynı projede iki agent (Antigravity + Claude Code) aynı anda çalışmasın.
+- `.env.local`'ı okuma/gösterme/commitleme.
