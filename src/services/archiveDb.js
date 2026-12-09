@@ -35,6 +35,10 @@ function openDb() {
       cachedDbPromise = null;
       reject(request.error);
     };
+    request.onblocked = () => {
+      cachedDbPromise = null;
+      reject(new Error('IndexedDB başka bir sekme tarafından kilitli.'));
+    };
   });
   return cachedDbPromise;
 }
@@ -42,17 +46,19 @@ function openDb() {
 export async function getAllArchivesFromDb() {
   try {
     const db = await openDb();
-    return await new Promise((resolve) => {
+    return await new Promise((resolve, reject) => {
       const tx = db.transaction(STORE_NAME, 'readonly');
       const store = tx.objectStore(STORE_NAME);
       const req = store.getAll();
       req.onsuccess = () => {
         const results = req.result || [];
-        // En yeniden en eskiye sırala
-        results.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        // En yeniden en eskiye sırala (geçersiz tarih NaN korumalı)
+        results.sort((a, b) => (Date.parse(b?.createdAt) || 0) - (Date.parse(a?.createdAt) || 0));
         resolve(results);
       };
-      req.onerror = () => resolve([]);
+      req.onerror = () => reject(req.error || new Error('IndexedDB okuma hatası'));
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB işlem hatası'));
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB işlemi iptal edildi'));
     });
   } catch (err) {
     console.warn('IndexedDB okunamadı, localStorage deneniyor:', err);

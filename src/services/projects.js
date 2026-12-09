@@ -700,6 +700,7 @@ export function saveProject(project) {
     localStorage.setItem(STORAGE_PROJECTS_KEY, JSON.stringify(customProjects));
   } catch (err) {
     console.error('Proje localStorage içine kaydedilemedi:', err);
+    throw new Error('Proje tarayıcı hafızasına kaydedilemedi (depolama kotası dolu olabilir).');
   }
   setActiveProjectId(project.id);
   if (typeof window !== 'undefined') {
@@ -728,5 +729,6 @@ export function deleteProject(id) {
     }
   } catch (err) {
     console.error('Proje silinemedi:', err);
+    throw new Error('Proje tarayıcı hafızasından silinemedi.');
   }
 }

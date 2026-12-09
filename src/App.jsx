@@ -678,7 +678,12 @@ export function App() {
           if (p) handleSwitchProject(p);
         }}
         onSaveProject={(proj) => {
-          saveProject(proj);
+          try {
+            saveProject(proj);
+          } catch (err) {
+            alert(err?.message || 'Proje kaydedilemedi.');
+            return;
+          }
           const updated = getAllProjects();
           setProjects(updated);
           const fresh = updated.find((p) => p.id === proj.id) || proj;
@@ -695,7 +700,12 @@ export function App() {
           }
         }}
         onDeleteProject={(id) => {
-          deleteProject(id);
+          try {
+            deleteProject(id);
+          } catch (err) {
+            alert(err?.message || 'Proje silinemedi.');
+            return;
+          }
           const updated = getAllProjects();
           setProjects(updated);
           // Sadece aktif proje silindiyse geçiş yap; başka bir proje silinince

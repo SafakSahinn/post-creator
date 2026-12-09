@@ -26,6 +26,7 @@ function writeAll(list) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
   } catch (err) {
     console.error('Dergi sayıları kaydedilemedi:', err);
+    throw new Error('Dergi sayısı tarayıcı hafızasına kaydedilemedi (depolama kotası dolu olabilir).');
   }
 }
 

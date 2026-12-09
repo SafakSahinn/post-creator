@@ -165,10 +165,25 @@ export async function getAvailableModels(apiKey) {
     for (let page = 0; page < 5; page++) {
       const url = new URL('https://generativelanguage.googleapis.com/v1beta/models');
       url.searchParams.set('pageSize', '100');
-      url.searchParams.set('key', key);
       if (pageToken) url.searchParams.set('pageToken', pageToken);
-      const res = await fetch(url.toString());
-      if (!res.ok) break;
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      let res;
+      try {
+        res = await fetch(url.toString(), {
+          headers: { 'x-goog-api-key': key },
+          signal: controller.signal
+        });
+      } finally {
+        clearTimeout(timer);
+      }
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        if (isAuthFailure(res.status, errText)) {
+          console.warn('Gemini API anahtarı geçersiz olduğu için modeller listelenemedi.');
+        }
+        break;
+      }
       const data = await res.json();
       collected.push(...(data.models || []));
       pageToken = data.nextPageToken || '';
@@ -227,6 +242,20 @@ function stripOuterJsonFence(rawText) {
     cleaned = cleaned.replace(/^```\s*/, '').replace(/\s*```$/, '').trim();
   }
   return cleaned;
+}
+
+function parseModelJson(rawText) {
+  const cleaned = stripOuterJsonFence(rawText);
+  try {
+    return JSON.parse(cleaned);
+  } catch (firstErr) {
+    const start = cleaned.indexOf('{');
+    const end = cleaned.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+    throw firstErr;
+  }
 }
 
 // Anahtarın kendisini saklamadan hangi anahtara ait olduğunu ayırt etmek için kısa parmak izi
@@ -318,10 +347,13 @@ export async function probeModel(apiKey, id, timeoutMs = 20000) {
   const dead = getDeadSet(apiKey);
   try {
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${id}:generateContent?key=${apiKey.trim()}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(id)}:generateContent`,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey.trim()
+        },
         body: JSON.stringify({ contents: [{ parts: [{ text: 'Sadece OK yaz.' }] }] }),
         signal: controller.signal
       }
@@ -361,6 +393,7 @@ export async function probeWorkingModels(apiKey, { force = false, onProgress } =
     if (cached) return cached.results;
   } else {
     getDeadSet(apiKey).clear();
+    modelChainCache.delete(keyFingerprint(apiKey));
   }
   const listed = await getAvailableModels(apiKey);
   if (!listed.length) throw new Error('Model listesi alınamadı. API anahtarınızı kontrol edin.');
@@ -436,6 +469,7 @@ export async function ensureWorkingModel(apiKey, current) {
 // önce kullanıcının seçtiği model, sonra tarama/canlı listedeki en yeni flash modeller.
 // Ölü (404) modeller hiç denenmez.
 const modelChainCache = new Map();
+const MODEL_CHAIN_TTL_MS = 10 * 60 * 1000;
 export async function resolveModelChain(apiKey, preferred) {
   const userModel = String(
     preferred ||
@@ -453,9 +487,13 @@ export async function resolveModelChain(apiKey, preferred) {
   if (cached) {
     pool = cached.results.filter((r) => r.status !== 'dead').map((r) => r.id);
   } else {
-    if (!modelChainCache.has(apiKey)) modelChainCache.set(apiKey, getAvailableModels(apiKey));
-    const available = await modelChainCache.get(apiKey);
-    if (!available.length) modelChainCache.delete(apiKey); // sonraki çağrıda yeniden dene
+    const fp = keyFingerprint(apiKey);
+    const entry = modelChainCache.get(fp);
+    const isFresh = entry && (Date.now() - entry.at) < MODEL_CHAIN_TTL_MS;
+    const promise = isFresh ? entry.promise : getAvailableModels(apiKey);
+    if (!isFresh) modelChainCache.set(fp, { at: Date.now(), promise });
+    const available = await promise;
+    if (!available.length) modelChainCache.delete(fp); // sonraki çağrıda yeniden dene
     pool = available.filter((m) => isTextModelId(m.id)).sort(compareModelsNewestFirst).map((m) => m.id);
   }
   const dead = getDeadSet(apiKey);
@@ -653,7 +691,7 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
     const timeoutId = setTimeout(() => controller.abort(), 45000);
 
     try {
-      const url = `https://generativelanguage.googleapis.com/v1beta/${currentModelFullName}:generateContent?key=${apiKey.trim()}`;
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(shortName)}:generateContent`;
 
       const payload = {
         contents: [
@@ -674,7 +712,10 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
 
       const res = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey.trim()
+        },
         body: JSON.stringify(payload),
         signal: controller.signal
       });
@@ -683,6 +724,9 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
 
       if (!res.ok) {
         const rawErr = await res.text().catch(() => '');
+        if (isAuthFailure(res.status, rawErr)) {
+          throw new Error("Gemini API Anahtarınız geçersiz. Lütfen sağ üstteki ayarlardan anahtarı kontrol edin.");
+        }
         let errorData = {};
         try {
           errorData = JSON.parse(rawErr);
@@ -700,8 +744,7 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
       const rawText = extractResponseText(data);
       if (!rawText) throw new Error("Yapay zekadan boş yanıt döndü.");
 
-      const cleaned = stripOuterJsonFence(rawText);
-      const parsed = JSON.parse(cleaned);
+      const parsed = parseModelJson(rawText);
 
       // Slide quotes fallback (3 slides: 2, 3 and 4)
       const rawSlideQuotes = Array.isArray(parsed.slideQuotes) && parsed.slideQuotes.length >= 3
@@ -753,7 +796,7 @@ ${project?.filterTypeLabel || 'Filtre / Dönem'}: ${decade}
       clearTimeout(timeoutId);
       lastError = err;
 
-      if (err.message && (err.message.includes("API key not valid") || err.message.includes("PERMISSION_DENIED"))) {
+      if (err.message && (err.message.includes("Anahtarınız geçersiz") || err.message.includes("API key not valid") || err.message.includes("API_KEY_INVALID") || err.message.includes("PERMISSION_DENIED"))) {
         throw new Error("Gemini API Anahtarınız geçersiz. Lütfen sağ üstteki ayarlardan anahtarı kontrol edin.");
       }
     }
@@ -813,14 +856,16 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
   const uniqueModels = await resolveModelChain(cleanKey, model);
 
   for (const mod of uniqueModels) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${cleanKey}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 45000);
     try {
-      recordApiRequest();
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': cleanKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
@@ -842,10 +887,11 @@ JSON Formatında Sadece Aşağıdaki Yapıyı Döndür:
         continue;
       }
       const data = await res.json();
+      recordApiRequest();
       const rawText = extractResponseText(data);
       if (!rawText) continue;
 
-      const parsed = JSON.parse(stripOuterJsonFence(rawText));
+      const parsed = parseModelJson(rawText);
       return parsed;
     } catch (e) {
       clearTimeout(timer);
@@ -895,14 +941,16 @@ Sadece şu JSON yapısını döndür:
 `;
 
   for (const mod of await resolveModelChain(activeKey, model)) {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${mod}:generateContent?key=${activeKey}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(mod)}:generateContent`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
     try {
-      recordApiRequest();
       const res = await fetch(endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': activeKey
+        },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { temperature: 0.3, responseMimeType: 'application/json' }
@@ -920,9 +968,10 @@ Sadece şu JSON yapısını döndür:
         continue;
       }
       const data = await res.json();
+      recordApiRequest();
       const rawText = extractResponseText(data);
       if (!rawText) continue;
-      const parsed = JSON.parse(stripOuterJsonFence(rawText));
+      const parsed = parseModelJson(rawText);
       const out = {};
       for (const row of parsed?.titles || []) {
         const short = String(row?.shortTitle || '').trim().replace(/^["'“”\s]+|["'“”.,;:\s]+$/g, '');

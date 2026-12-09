@@ -101,10 +101,20 @@ export function recordApiRequest() {
 export function resetQuotaStats() {
   try {
     const today = getTodayString();
+    let prevHistory = {};
+    try {
+      prevHistory = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}')?.history || {};
+    } catch {
+      prevHistory = {};
+    }
     const data = {
       date: today,
       requestsToday: 0,
-      lastRequestTime: null
+      lastRequestTime: null,
+      history: {
+        ...prevHistory,
+        [today]: 0
+      }
     };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     if (typeof window !== 'undefined') {

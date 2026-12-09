@@ -818,18 +818,26 @@ export function MagazineModal({
     if (issue) setEditorIssue(issue);
   };
   const handleSaveIssue = (draft) => {
-    const saved = saveIssue(draft);
-    setEditorIssue(null);
-    setIssueRefreshKey((k) => k + 1);
-    setActiveIssueId(saved.id);
-    setCurrentPage(0);
+    try {
+      const saved = saveIssue(draft);
+      setEditorIssue(null);
+      setIssueRefreshKey((k) => k + 1);
+      setActiveIssueId(saved.id);
+      setCurrentPage(0);
+    } catch (err) {
+      alert(err?.message || 'Dergi sayısı kaydedilemedi.');
+    }
   };
   const handleDeleteIssue = (issue) => {
     const label = issue.title ? `"${issue.title}" (Sayı #${issue.number})` : `Sayı #${issue.number}`;
     if (!window.confirm(`${label} silinsin mi? Gönderiler arşivde kalır, yalnızca bu sayı silinir.`)) return;
-    deleteIssue(issue.id);
-    if (activeIssueId === issue.id) setActiveIssueId(null);
-    setIssueRefreshKey((k) => k + 1);
+    try {
+      deleteIssue(issue.id);
+      if (activeIssueId === issue.id) setActiveIssueId(null);
+      setIssueRefreshKey((k) => k + 1);
+    } catch (err) {
+      alert(err?.message || 'Dergi sayısı silinemedi.');
+    }
   };
 
   // Arka kapaktaki "Bu Sayıda" listesi için kısa başlıklar: eksik olanları AI tek istekte üretir
