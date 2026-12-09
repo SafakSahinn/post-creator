@@ -5,6 +5,30 @@
 
 const DEFAULT_IMGUR_CLIENT_ID = '546c25a59c58ad7'; // Aktif Client-ID
 const META_API_VERSION = 'v21.0';
+const DEFAULT_META_TIMEOUT_MS = 30000;
+
+async function safeJson(res) {
+  try {
+    return await res.json();
+  } catch {
+    return {};
+  }
+}
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_META_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error('İstek zaman aşımına uğradı. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export function getStoredMetaAccessToken() {
   return localStorage.getItem('lore_meta_access_token') || '';
@@ -77,13 +101,13 @@ export async function fetchInstagramProfile(accessToken = getStoredMetaAccessTok
   const cleanToken = accessToken.trim();
   const cleanId = igAccountId.trim();
 
-  const url = `https://graph.facebook.com/${META_API_VERSION}/${cleanId}?fields=id,username,name,profile_picture_url,followers_count&access_token=${cleanToken}`;
+  const url = `https://graph.facebook.com/${META_API_VERSION}/${encodeURIComponent(cleanId)}?fields=id,username,name,profile_picture_url,followers_count&access_token=${encodeURIComponent(cleanToken)}`;
 
-  const res = await fetch(url);
-  const data = await res.json();
+  const res = await fetchWithTimeout(url, {}, 20000);
+  const data = await safeJson(res);
 
   if (!res.ok || data.error) {
-    const msg = data.error?.message || `Meta API Hatası (${res.status})`;
+    const msg = data.error?.message || `Meta API Hatası (HTTP ${res.status})`;
     throw new Error(msg);
   }
 
@@ -126,7 +150,13 @@ export async function ensureJpegDataUrl(dataUrl) {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => {
+      img.onload = null;
+      img.onerror = null;
+      reject(new Error('Slayt görseli zaman aşımına uğradı ve JPEG formatına dönüştürülemedi.'));
+    }, 15000);
     img.onload = () => {
+      clearTimeout(timer);
       try {
         // Eğer görsel zaten tam 1080x1350 JPEG ise, sıfır kayıp için orijinal %100 stüdyo karesini koru
         if (
@@ -171,10 +201,12 @@ export async function ensureJpegDataUrl(dataUrl) {
       }
     };
     img.onerror = () => {
-      if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+      clearTimeout(timer);
+      // Meta Instagram API yalnızca JPEG kabul eder; zaten JPEG değilse sessizce geçirme
+      if (typeof dataUrl === 'string' && /^data:image\/jpe?g;base64,/i.test(dataUrl)) {
         resolve(dataUrl);
       } else {
-        reject(new Error('Slayt görseli yüklenemedi.'));
+        reject(new Error('Slayt görseli yüklenemedi veya JPEG formatına dönüştürülemedi.'));
       }
     };
     img.src = dataUrl;
@@ -189,21 +221,26 @@ export async function ensureJpegDataUrl(dataUrl) {
 export async function uploadSlideToPublicUrl(dataUrl, customImgurKey = null) {
   const jpegUrl = await ensureJpegDataUrl(dataUrl);
   const blob = dataUrlToBlob(jpegUrl);
+  const failureReasons = [];
 
   // 1. Tercih: Yerel Vite sunucu köprüsü (/api/upload-slide) - Hızlı ve doğrudan
   try {
-    const bridgeRes = await fetch('/api/upload-slide', {
+    const bridgeRes = await fetchWithTimeout('/api/upload-slide', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dataUrl: jpegUrl })
-    });
-    if (bridgeRes.ok) {
-      const json = await bridgeRes.json();
-      if (json?.url) {
-        return json.url;
-      }
+    }, 35000);
+    const json = await safeJson(bridgeRes);
+    if (bridgeRes.ok && json?.url) {
+      return json.url;
+    }
+    if (bridgeRes.status === 404) {
+      failureReasons.push('Yerel yükleme köprüsü aktif değil (statik/GitHub Pages ortamı)');
+    } else {
+      failureReasons.push(json?.error || `Yerel köprü HTTP ${bridgeRes.status}`);
     }
   } catch (err) {
+    failureReasons.push(`Yerel köprü: ${err?.message || 'erişilemedi'}`);
     console.warn('Yerel köprü erişilemedi, Imgur deneniyor:', err);
   }
 
@@ -211,7 +248,7 @@ export async function uploadSlideToPublicUrl(dataUrl, customImgurKey = null) {
   const clientIds = Array.from(new Set([
     customImgurKey,
     getStoredImgurClientId(),
-    '546c25a59c58ad7'
+    DEFAULT_IMGUR_CLIENT_ID
   ].filter(Boolean)));
 
   for (const cid of clientIds) {
@@ -219,26 +256,32 @@ export async function uploadSlideToPublicUrl(dataUrl, customImgurKey = null) {
       const formData = new FormData();
       formData.append('image', blob, `slide_${Date.now()}.jpg`);
 
-      const res = await fetch('https://api.imgur.com/3/image', {
+      const res = await fetchWithTimeout('https://api.imgur.com/3/image', {
         method: 'POST',
         headers: {
           Authorization: `Client-ID ${cid}`
         },
         body: formData
-      });
+      }, 25000);
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json.data?.link) {
-          return json.data.link.replace(/^http:/, 'https:');
-        }
+      const json = await safeJson(res);
+      if (res.ok && json.data?.link) {
+        return json.data.link.replace(/^http:/, 'https:');
       }
+      const imgurErr = typeof json?.data?.error === 'string'
+        ? json.data.error
+        : json?.data?.error?.message || res.statusText;
+      failureReasons.push(`Imgur HTTP ${res.status}${imgurErr ? ` (${imgurErr})` : ''}`);
     } catch (err) {
+      failureReasons.push(`Imgur: ${err?.message || 'bağlantı hatası'}`);
       console.warn(`Imgur (${cid}) yüklemesi başarısız:`, err);
     }
   }
 
-  throw new Error('Slayt görseli Meta sunucularının erişebileceği genel bir JPEG bağlantısına dönüştürülemedi.');
+  const detail = failureReasons.length ? ` Ayrıntı: ${failureReasons.join(' | ')}` : '';
+  throw new Error(
+    `Slayt görseli Meta sunucularının erişebileceği genel bir JPEG bağlantısına dönüştürülemedi. Canlı sitede (GitHub Pages) güvenilir paylaşım için kendi Imgur Client-ID'nizi girin veya yerel geliştirme sunucusu (npm run dev) üzerinden paylaşın.${detail}`
+  );
 }
 
 /**
@@ -250,23 +293,57 @@ export async function uploadSlideToPublicUrl(dataUrl, customImgurKey = null) {
  * @param {Date|string|null} params.scheduledTime - null ise anında yayınlar; tarih verilirse Meta'da planlar
  * @param {Function} params.onProgress - Adım bildirim geri çağrısı
  */
-async function waitForContainerReady(creationId, accessToken, onProgress) {
-  for (let attempt = 0; attempt < 15; attempt++) {
-    const res = await fetch(
-      `https://graph.facebook.com/${META_API_VERSION}/${creationId}?fields=status_code,status&access_token=${encodeURIComponent(accessToken)}`
-    );
-    const data = await res.json().catch(() => ({}));
+async function waitForContainerReady(creationId, accessToken, onProgress, label = 'Meta medya') {
+  const maxAttempts = 15;
+  let lastStatus = 'UNKNOWN';
+
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    let res;
+    let data = {};
+    try {
+      res = await fetchWithTimeout(
+        `https://graph.facebook.com/${META_API_VERSION}/${encodeURIComponent(creationId)}?fields=status_code,status&access_token=${encodeURIComponent(accessToken)}`,
+        {},
+        15000
+      );
+      data = await safeJson(res);
+    } catch (err) {
+      if (attempt === maxAttempts - 1) {
+        throw new Error(`${label} durumu kontrol edilemedi: ${err?.message || 'ağ hatası'}`);
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+      continue;
+    }
+
+    if (!res.ok || data.error) {
+      const errMsg = data.error?.message || `HTTP ${res.status}`;
+      if ([400, 401, 403].includes(res.status) || data.error?.code === 190) {
+        throw new Error(`${label} durum sorgusu reddedildi: ${errMsg}`);
+      }
+      if (attempt === maxAttempts - 1) {
+        throw new Error(`${label} durumu doğrulanamadı: ${errMsg}`);
+      }
+      await new Promise((r) => setTimeout(r, 2000));
+      continue;
+    }
+
     const status = data?.status_code;
+    if (status) lastStatus = status;
     if (status === 'FINISHED' || status === 'PUBLISHED') return true;
     if (status === 'ERROR' || status === 'EXPIRED') {
-      throw new Error(`Meta konteyneri işlenemedi (${status}): ${data?.status || 'Bilinmeyen hata'}`);
+      throw new Error(`${label} işlenemedi (${status}): ${data?.status || 'Bilinmeyen hata'}`);
     }
     if (onProgress && attempt > 0) {
-      onProgress(`Meta medya işleniyor (${attempt + 1}/15)...`);
+      onProgress(`${label} işleniyor (${attempt + 1}/${maxAttempts})...`);
     }
-    await new Promise((r) => setTimeout(r, 2000));
+    if (attempt < maxAttempts - 1) {
+      await new Promise((r) => setTimeout(r, 2000));
+    }
   }
-  return true;
+
+  throw new Error(
+    `${label} işleme zaman aşımına uğradı (son durum: ${lastStatus}). Meta sunucuları yoğun olabilir, lütfen biraz sonra tekrar deneyin.`
+  );
 }
 
 export async function publishOrScheduleInstagramCarousel({
@@ -315,6 +392,8 @@ export async function publishOrScheduleInstagramCarousel({
     publicImageUrls.push(publicUrl);
   }
 
+  const safeAccountId = encodeURIComponent(igAccountId.trim());
+
   // ADIM 2: Her slayt için Meta Carousel Item Konteyneri oluştur (POST body ile, URL sınırı ve token sızıntısı olmadan)
   const itemContainerIds = [];
   for (let i = 0; i < publicImageUrls.length; i++) {
@@ -322,25 +401,33 @@ export async function publishOrScheduleInstagramCarousel({
       onProgress(`Meta sunucularına iletiliyor (${i + 1}/${publicImageUrls.length})...`);
     }
 
-    const itemUrl = `https://graph.facebook.com/${META_API_VERSION}/${igAccountId}/media`;
+    const itemUrl = `https://graph.facebook.com/${META_API_VERSION}/${safeAccountId}/media`;
     const params = new URLSearchParams({
       image_url: publicImageUrls[i],
       is_carousel_item: 'true',
       access_token: accessToken
     });
 
-    const res = await fetch(itemUrl, {
+    const res = await fetchWithTimeout(itemUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: params.toString()
-    });
-    const data = await res.json();
+    }, 30000);
+    const data = await safeJson(res);
 
     if (!res.ok || data.error || !data.id) {
-      throw new Error(`Slayt ${i + 1} Meta'ya yüklenemedi: ${data.error?.message || 'Bilinmeyen hata'}`);
+      throw new Error(`Slayt ${i + 1} Meta'ya yüklenemedi: ${data.error?.message || `HTTP ${res.status}`}`);
     }
 
     itemContainerIds.push(data.id);
+  }
+
+  // ADIM 2.5: Tüm slayt konteynerlerinin Meta tarafında işlenmesini bekle (erken parent oluşturma hatasını önler)
+  for (let i = 0; i < itemContainerIds.length; i++) {
+    if (onProgress) {
+      onProgress(`Slayt ${i + 1}/${itemContainerIds.length} Meta tarafından doğrulanıyor...`);
+    }
+    await waitForContainerReady(itemContainerIds[i], accessToken, onProgress, `Slayt ${i + 1}`);
   }
 
   // ADIM 3: Ana Carousel Paketini (Parent Container) Oluştur
@@ -348,7 +435,7 @@ export async function publishOrScheduleInstagramCarousel({
     onProgress('Carousel paketi ve açıklama metni oluşturuluyor...');
   }
 
-  const carouselUrl = `https://graph.facebook.com/${META_API_VERSION}/${igAccountId}/media`;
+  const carouselUrl = `https://graph.facebook.com/${META_API_VERSION}/${safeAccountId}/media`;
   const carouselParams = new URLSearchParams({
     media_type: 'CAROUSEL',
     children: itemContainerIds.join(','),
@@ -356,45 +443,45 @@ export async function publishOrScheduleInstagramCarousel({
     access_token: accessToken
   });
 
-  const carouselRes = await fetch(carouselUrl, {
+  const carouselRes = await fetchWithTimeout(carouselUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: carouselParams.toString()
-  });
-  const carouselData = await carouselRes.json();
+  }, 30000);
+  const carouselData = await safeJson(carouselRes);
 
   if (!carouselRes.ok || carouselData.error || !carouselData.id) {
-    throw new Error(`Carousel paketi oluşturulamadı: ${carouselData.error?.message || 'Bilinmeyen hata'}`);
+    throw new Error(`Carousel paketi oluşturulamadı: ${carouselData.error?.message || `HTTP ${carouselRes.status}`}`);
   }
 
   const creationId = carouselData.id;
 
-  // ADIM 4: Konteynerin Meta tarafında FINISHED durumuna gelmesini bekle
+  // ADIM 4: Ana Carousel konteynerinin Meta tarafında FINISHED durumuna gelmesini bekle
   if (onProgress) {
     onProgress('Meta carousel paketi hazırlanıyor...');
   }
-  await waitForContainerReady(creationId, accessToken, onProgress);
+  await waitForContainerReady(creationId, accessToken, onProgress, 'Carousel paketi');
 
   // ADIM 5: Anında Yayınla (Publish Immediate)
   if (onProgress) {
     onProgress('Instagram akışında yayınlanıyor...');
   }
 
-  const publishUrl = `https://graph.facebook.com/${META_API_VERSION}/${igAccountId}/media_publish`;
+  const publishUrl = `https://graph.facebook.com/${META_API_VERSION}/${safeAccountId}/media_publish`;
   const publishParams = new URLSearchParams({
     creation_id: creationId,
     access_token: accessToken
   });
 
-  const publishRes = await fetch(publishUrl, {
+  const publishRes = await fetchWithTimeout(publishUrl, {
     method: 'POST',
     headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
     body: publishParams.toString()
-  });
-  const publishData = await publishRes.json();
+  }, 30000);
+  const publishData = await safeJson(publishRes);
 
   if (!publishRes.ok || publishData.error || !publishData.id) {
-    throw new Error(`Gönderi yayınlanamadı: ${publishData.error?.message || 'Bilinmeyen hata'}`);
+    throw new Error(`Gönderi yayınlanamadı: ${publishData.error?.message || `HTTP ${publishRes.status}`}`);
   }
 
   if (onProgress) {
