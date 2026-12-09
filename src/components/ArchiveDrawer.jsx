@@ -270,8 +270,9 @@ export function ArchiveDrawer({
           driveWebViewLink: result.webViewLink
         });
       }
-      setDriveStatusMsg(`"${item.title?.slice(0, 25)}" (${result.uploadedImagesCount} görsel) Drive'a yüklendi!`);
-      setTimeout(() => setDriveStatusMsg(null), 3500);
+      const partialWarn = result.failedSlidesCount > 0 ? `, ${result.failedSlidesCount} slayt yüklenemedi` : '';
+      setDriveStatusMsg(`"${item.title?.slice(0, 25)}" (${result.uploadedImagesCount} görsel${partialWarn}) Drive'a yüklendi!`);
+      setTimeout(() => setDriveStatusMsg(null), result.failedSlidesCount > 0 ? 5500 : 3500);
     } catch (err) {
       console.error(err);
       setDriveStatusMsg(`Hata: ${err.message}`);

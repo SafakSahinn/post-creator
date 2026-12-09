@@ -4,6 +4,8 @@
  * indirip kalıcı Base64 dataURL formatına dönüştürür.
  */
 
+const IMAGE_FETCH_TIMEOUT_MS = 15000;
+
 export async function convertUrlToDataUrl(url) {
   if (!url || typeof url !== 'string') throw new Error('Geçersiz görsel bağlantısı.');
   const trimmed = url.trim();
@@ -12,9 +14,11 @@ export async function convertUrlToDataUrl(url) {
     throw new Error('Lütfen geçerli bir http/https görsel bağlantısı girin.');
   }
 
-  // 1. Doğrudan fetch denemesi (yalnız gerçek image/video MIME dönen yanıtlar kabul edilir)
+  // 1. Doğrudan fetch denemesi (zaman aşımı korumalı; yalnız gerçek image/video MIME dönen yanıtlar kabul edilir)
+  const controller = new AbortController();
+  const fetchTimer = setTimeout(() => controller.abort(), IMAGE_FETCH_TIMEOUT_MS);
   try {
-    const res = await fetch(trimmed, { mode: 'cors' });
+    const res = await fetch(trimmed, { mode: 'cors', signal: controller.signal });
     if (res.ok) {
       const blob = await res.blob();
       if (blob.type && (blob.type.startsWith('image/') || blob.type.startsWith('video/'))) {
@@ -27,7 +31,9 @@ export async function convertUrlToDataUrl(url) {
       }
     }
   } catch {
-    // CORS engeli durumunda Image denemesine geç
+    // CORS engeli veya zaman aşımı durumunda Image denemesine geç
+  } finally {
+    clearTimeout(fetchTimer);
   }
 
   // 2. Tarayıcı Image nesnesi + HTML5 Canvas denemesi (CORS destekliyse Base64'e çevir)
@@ -35,7 +41,13 @@ export async function convertUrlToDataUrl(url) {
     const canvasData = await new Promise((resolve, reject) => {
       const img = new Image();
       img.crossOrigin = 'anonymous';
+      const timer = setTimeout(() => {
+        img.onload = null;
+        img.onerror = null;
+        reject(new Error('Görsel yükleme zaman aşımına uğradı.'));
+      }, IMAGE_FETCH_TIMEOUT_MS);
       img.onload = () => {
+        clearTimeout(timer);
         try {
           const canvas = document.createElement('canvas');
           canvas.width = img.naturalWidth || 800;
@@ -47,7 +59,10 @@ export async function convertUrlToDataUrl(url) {
           reject(e);
         }
       };
-      img.onerror = () => reject(new Error('Görsel yüklenemedi.'));
+      img.onerror = () => {
+        clearTimeout(timer);
+        reject(new Error('Görsel yüklenemedi.'));
+      };
       img.src = trimmed;
     });
     return canvasData;
@@ -58,8 +73,19 @@ export async function convertUrlToDataUrl(url) {
   // 3. CORS olmadan doğrudan <img> yüklenebiliyorsa URL'yi doğrula ve döndür; bozuk/HTML sayfa linklerini reddet
   await new Promise((resolve, reject) => {
     const probe = new Image();
-    probe.onload = () => resolve(true);
-    probe.onerror = () => reject(new Error('Bu bağlantı geçerli bir görsel dosyası değil. Görsele sağ tıklayıp "Resmi Kopyala" → Ctrl+V yapabilirsiniz.'));
+    const timer = setTimeout(() => {
+      probe.onload = null;
+      probe.onerror = null;
+      reject(new Error('Görsel bağlantısı zaman aşımına uğradı. Görsele sağ tıklayıp "Resmi Kopyala" → Ctrl+V yapabilirsiniz.'));
+    }, IMAGE_FETCH_TIMEOUT_MS);
+    probe.onload = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    probe.onerror = () => {
+      clearTimeout(timer);
+      reject(new Error('Bu bağlantı geçerli bir görsel dosyası değil. Görsele sağ tıklayıp "Resmi Kopyala" → Ctrl+V yapabilirsiniz.'));
+    };
     probe.src = trimmed;
   });
 
